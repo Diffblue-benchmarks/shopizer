@@ -1,0 +1,75 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.shopizer</groupId>
+        <version>3.2.5</version>
+        <artifactId>shopizer</artifactId>
+    </parent>
+    <artifactId>mutation-aggregation-module</artifactId>
+    <version>3.2.5-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>shopizer</name>
+<!--    <url>https://thingsboard.io</url>-->
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <main.dir>${basedir}/..</main.dir>
+    </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.shopizer</groupId>
+      <artifactId>shopizer</artifactId>
+      <version>3.2.5-SNAPSHOT</version>
+    </dependency>
+    <dependency>
+      <groupId>com.shopizer</groupId>
+      <artifactId>sm-core-model</artifactId>
+      <version>3.2.5-SNAPSHOT</version>
+    </dependency>
+    <dependency>
+      <groupId>com.shopizer</groupId>
+      <artifactId>sm-core-modules</artifactId>
+      <version>3.2.5-SNAPSHOT</version>
+    </dependency>
+    <dependency>
+      <groupId>com.shopizer</groupId>
+      <artifactId>sm-core</artifactId>
+      <version>3.2.5-SNAPSHOT</version>
+    </dependency>
+    <dependency>
+      <groupId>com.shopizer</groupId>
+      <artifactId>sm-shop-model</artifactId>
+      <version>3.2.5-SNAPSHOT</version>
+    </dependency>
+    <dependency>
+      <groupId>com.shopizer</groupId>
+      <artifactId>sm-shop</artifactId>
+      <version>3.2.5-SNAPSHOT</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.pitest</groupId>
+        <artifactId>pitest-maven</artifactId>
+		<version>1.17.1</version>
+        <executions>
+          <execution>
+            <id>run-mutation-tests</id>
+            <phase>none</phase>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>report-aggregate</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
