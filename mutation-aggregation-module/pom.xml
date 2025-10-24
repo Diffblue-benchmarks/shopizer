@@ -5,12 +5,13 @@
         <version>3.2.5</version>
         <artifactId>shopizer</artifactId>
     </parent>
-    <artifactId>mutation-aggregation-module</artifactId>
-    <version>3.2.5-SNAPSHOT</version>
-    <packaging>pom</packaging>
 
-    <name>shopizer</name>
-<!--    <url>https://thingsboard.io</url>-->
+    <artifactId>mutation-aggregation-module</artifactId>
+    <version>3.2.5</version>
+<!--    <version>3.2.5-SNAPSHOT</version>-->
+    <packaging>pom</packaging>
+    <name>mutation-aggregation-module</name>
+    <url>http://www.shopizer.com</url>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -18,35 +19,35 @@
     </properties>
 
   <dependencies>
-    <dependency>
-      <groupId>com.shopizer</groupId>
-      <artifactId>shopizer</artifactId>
-      <version>3.2.5-SNAPSHOT</version>
-    </dependency>
+<!--    <dependency>-->
+<!--      <groupId>com.shopizer</groupId>-->
+<!--      <artifactId>shopizer</artifactId>-->
+<!--      <version>3.2.5-SNAPSHOT</version>-->
+<!--    </dependency>-->
     <dependency>
       <groupId>com.shopizer</groupId>
       <artifactId>sm-core-model</artifactId>
-      <version>3.2.5-SNAPSHOT</version>
+      <version>3.2.5</version>
     </dependency>
     <dependency>
       <groupId>com.shopizer</groupId>
       <artifactId>sm-core-modules</artifactId>
-      <version>3.2.5-SNAPSHOT</version>
+        <version>3.2.5</version>
     </dependency>
     <dependency>
       <groupId>com.shopizer</groupId>
       <artifactId>sm-core</artifactId>
-      <version>3.2.5-SNAPSHOT</version>
+        <version>3.2.5</version>
     </dependency>
     <dependency>
       <groupId>com.shopizer</groupId>
       <artifactId>sm-shop-model</artifactId>
-      <version>3.2.5-SNAPSHOT</version>
+        <version>3.2.5</version>
     </dependency>
     <dependency>
       <groupId>com.shopizer</groupId>
       <artifactId>sm-shop</artifactId>
-      <version>3.2.5-SNAPSHOT</version>
+        <version>3.2.5</version>
     </dependency>
   </dependencies>
 
