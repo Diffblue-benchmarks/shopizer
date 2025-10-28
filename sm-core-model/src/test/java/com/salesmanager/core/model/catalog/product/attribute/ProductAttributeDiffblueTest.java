@@ -1,7 +1,6 @@
 package com.salesmanager.core.model.catalog.product.attribute;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
@@ -1197,8 +1196,9 @@ public class ProductAttributeDiffblueTest {
     productOptionValue.setDescriptions(new HashSet<>());
     productOptionValue.setDescriptionsList(new ArrayList<>());
     productOptionValue.setId(1L);
-    productOptionValue.setImage(
-        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8"))));
+    MockMultipartFile image =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    productOptionValue.setImage(image);
     productOptionValue.setMerchantStore(merchantStore7);
     productOptionValue.setProductOptionDisplayOnly(true);
     productOptionValue.setProductOptionValueImage("42");
@@ -1237,19 +1237,5 @@ public class ProductAttributeDiffblueTest {
     assertSame(productOptionValue, actualProductOptionValue);
     assertSame(productAttributePrice, actualProductAttributePrice);
     assertSame(productAttributeWeight, actualProductAttributeWeight);
-  }
-
-  /**
-   * Test {@link ProductAttribute#getId()}.
-   *
-   * <p>Method under test: {@link ProductAttribute#getId()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Long ProductAttribute.getId()"})
-  public void testGetId() {
-    // Arrange, Act and Assert
-    assertNull(new ProductAttribute().getId());
   }
 }

@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
@@ -79,6 +80,44 @@ public class ProductAvailabilityDiffblueTest {
     assertTrue(actualProductAvailability.getProductStatus());
     assertTrue(actualProductAvailability.isNew());
     assertTrue(actualProductAvailability.getPrices().isEmpty());
+  }
+
+  /**
+   * Test {@link ProductAvailability#ProductAvailability(Product, MerchantStore)}.
+   *
+   * <p>Method under test: {@link ProductAvailability#ProductAvailability(Product, MerchantStore)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"void ProductAvailability.<init>(Product, MerchantStore)"})
+  public void testNewProductAvailability2() {
+    // Arrange
+    Product product = mock(Product.class);
+    MerchantStore store = mock(MerchantStore.class);
+
+    // Act
+    ProductAvailability actualProductAvailability = new ProductAvailability(product, store);
+
+    // Assert
+    assertEquals("*", actualProductAvailability.getRegion());
+    assertNull(actualProductAvailability.getDimensions());
+    assertNull(actualProductAvailability.getProductVariant());
+    assertNull(actualProductAvailability.getAvailable());
+    assertNull(actualProductAvailability.getId());
+    assertNull(actualProductAvailability.getOwner());
+    assertNull(actualProductAvailability.getRegionVariant());
+    assertNull(actualProductAvailability.getSku());
+    assertNull(actualProductAvailability.getProductDateAvailable());
+    assertEquals(0, actualProductAvailability.getProductQuantity().intValue());
+    assertEquals(0, actualProductAvailability.getProductQuantityOrderMax().intValue());
+    assertEquals(0, actualProductAvailability.getProductQuantityOrderMin().intValue());
+    assertFalse(actualProductAvailability.getProductIsAlwaysFreeShipping());
+    assertTrue(actualProductAvailability.getProductStatus());
+    assertTrue(actualProductAvailability.isNew());
+    assertTrue(actualProductAvailability.getPrices().isEmpty());
+    assertSame(product, actualProductAvailability.getProduct());
+    assertSame(store, actualProductAvailability.getMerchantStore());
   }
 
   /**
@@ -1790,7 +1829,8 @@ public class ProductAvailabilityDiffblueTest {
     productOptionValue.setDescriptions(new HashSet<>());
     productOptionValue.setDescriptionsList(new ArrayList<>());
     productOptionValue.setId(1L);
-    productOptionValue.setImage(new MockMultipartFile("Name", (InputStream) null));
+    MockMultipartFile image = new MockMultipartFile("Name", (InputStream) null);
+    productOptionValue.setImage(image);
     productOptionValue.setMerchantStore(merchantStore15);
     productOptionValue.setProductOptionDisplayOnly(true);
     productOptionValue.setProductOptionValueImage("42");
@@ -1977,7 +2017,8 @@ public class ProductAvailabilityDiffblueTest {
     productOptionValue2.setDescriptions(new HashSet<>());
     productOptionValue2.setDescriptionsList(new ArrayList<>());
     productOptionValue2.setId(1L);
-    productOptionValue2.setImage(new MockMultipartFile("Name", (InputStream) null));
+    MockMultipartFile image2 = new MockMultipartFile("Name", (InputStream) null);
+    productOptionValue2.setImage(image2);
     productOptionValue2.setMerchantStore(merchantStore18);
     productOptionValue2.setProductOptionDisplayOnly(true);
     productOptionValue2.setProductOptionValueImage("42");

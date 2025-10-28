@@ -129,7 +129,7 @@ public class LanguageFacadeImplDiffblueTest {
   @MethodsUnderTest({"List LanguageFacadeImpl.getLanguages()"})
   public void testGetLanguages_thenThrowServiceRuntimeException() throws ServiceException {
     // Arrange
-    when(languageService.getLanguages()).thenThrow(new ServiceException(1));
+    when(languageService.getLanguages()).thenThrow(new ServiceException());
 
     // Act and Assert
     assertThrows(ServiceRuntimeException.class, () -> languageFacadeImpl.getLanguages());

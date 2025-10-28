@@ -1214,10 +1214,11 @@ public class SaveProductImageEventDiffblueTest {
     product2.setType(type2);
     product2.setVariants(new HashSet<>());
 
+    SaveProductImageEvent saveProductImageEvent =
+        new SaveProductImageEvent("Source", productImage, product2);
+
     // Act and Assert
-    assertSame(
-        productImage,
-        new SaveProductImageEvent("Source", productImage, product2).getProductImage());
+    assertSame(productImage, saveProductImageEvent.getProductImage());
   }
 
   /**

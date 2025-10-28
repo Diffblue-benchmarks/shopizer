@@ -1,6 +1,7 @@
 package com.salesmanager.shop.store.api.v1.product;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
@@ -22,7 +23,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -61,6 +61,7 @@ public class ProductRelationshipApiDiffblueTest {
   public void testGetAll() throws Exception {
     // Arrange
     when(productService.getById(Mockito.<Long>any())).thenThrow(new RuntimeException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/product/{id}/related", 1L);
 
@@ -69,6 +70,6 @@ public class ProductRelationshipApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 }

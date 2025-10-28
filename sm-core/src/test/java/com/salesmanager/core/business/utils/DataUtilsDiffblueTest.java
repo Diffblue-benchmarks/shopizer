@@ -1971,8 +1971,11 @@ public class DataUtilsDiffblueTest {
     store.setWeightunitcode("42");
     store.setZone(zone3);
 
-    // Act and Assert
-    assertEquals(4.55d, DataUtils.getWeight(10.0d, store, "Base"), 0.0);
+    // Act
+    double actualWeight = DataUtils.getWeight(10.0d, store, "Base");
+
+    // Assert
+    assertEquals(4.55d, actualWeight, 0.0);
   }
 
   /**
@@ -2357,7 +2360,10 @@ public class DataUtilsDiffblueTest {
     store.setWeightunitcode("42");
     store.setZone(zone3);
 
-    // Act and Assert
-    assertEquals(3.9d, DataUtils.getMeasure(10.0d, store, "Base"), 0.0);
+    // Act
+    double actualMeasure = DataUtils.getMeasure(10.0d, store, "Base");
+
+    // Assert
+    assertEquals(3.9d, actualMeasure, 0.0);
   }
 }

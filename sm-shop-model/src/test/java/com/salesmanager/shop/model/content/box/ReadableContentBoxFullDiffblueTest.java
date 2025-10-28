@@ -21,6 +21,7 @@ public class ReadableContentBoxFullDiffblueTest {
    * <p>Methods under test:
    *
    * <ul>
+   *   <li>default or parameterless constructor of {@link ReadableContentBoxFull}
    *   <li>{@link ReadableContentBoxFull#setDescriptions(List)}
    *   <li>{@link ReadableContentBoxFull#getDescriptions()}
    * </ul>
@@ -29,42 +30,24 @@ public class ReadableContentBoxFullDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
+    "void ReadableContentBoxFull.<init>()",
     "List ReadableContentBoxFull.getDescriptions()",
     "void ReadableContentBoxFull.setDescriptions(List)"
   })
   public void testGettersAndSetters() {
-    // Arrange
-    ReadableContentBoxFull readableContentBoxFull = new ReadableContentBoxFull();
-    ArrayList<ContentDescription> descriptions = new ArrayList<>();
-
-    // Act
-    readableContentBoxFull.setDescriptions(descriptions);
-    List<ContentDescription> actualDescriptions = readableContentBoxFull.getDescriptions();
-
-    // Assert
-    assertTrue(actualDescriptions.isEmpty());
-    assertSame(descriptions, actualDescriptions);
-  }
-
-  /**
-   * Test new {@link ReadableContentBoxFull} (default constructor).
-   *
-   * <p>Method under test: default or parameterless constructor of {@link ReadableContentBoxFull}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"void ReadableContentBoxFull.<init>()"})
-  public void testNewReadableContentBoxFull() {
     // Arrange and Act
     ReadableContentBoxFull actualReadableContentBoxFull = new ReadableContentBoxFull();
+    ArrayList<ContentDescription> descriptions = new ArrayList<>();
+    actualReadableContentBoxFull.setDescriptions(descriptions);
+    List<ContentDescription> actualDescriptions = actualReadableContentBoxFull.getDescriptions();
 
     // Assert
     assertEquals("BOX", actualReadableContentBoxFull.getContentType());
     assertNull(actualReadableContentBoxFull.getDescription());
     assertNull(actualReadableContentBoxFull.getCode());
-    assertNull(actualReadableContentBoxFull.getDescriptions());
     assertEquals(0L, actualReadableContentBoxFull.getId().longValue());
     assertFalse(actualReadableContentBoxFull.isVisible());
+    assertTrue(actualDescriptions.isEmpty());
+    assertSame(descriptions, actualDescriptions);
   }
 }

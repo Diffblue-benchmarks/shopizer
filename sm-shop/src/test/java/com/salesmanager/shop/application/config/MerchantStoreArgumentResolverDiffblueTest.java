@@ -10,7 +10,6 @@ import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import com.salesmanager.core.model.merchant.MerchantStore;
-import com.salesmanager.shop.filter.XssHttpServletRequestWrapper;
 import com.salesmanager.shop.store.api.exception.UnauthorizedException;
 import com.salesmanager.shop.store.controller.store.facade.StoreFacade;
 import com.salesmanager.shop.store.controller.user.facade.UserFacade;
@@ -124,8 +123,7 @@ public class MerchantStoreArgumentResolverDiffblueTest {
             merchantStoreArgumentResolver.resolveArgument(
                 null,
                 mavContainer,
-                new ServletWebRequest(
-                    new XssHttpServletRequestWrapper(new MockHttpServletRequest())),
+                new ServletWebRequest(new MockHttpServletRequest()),
                 mock(WebDataBinderFactory.class)));
     verify(storeFacade).get("DEFAULT");
   }

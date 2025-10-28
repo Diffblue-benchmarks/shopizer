@@ -105,7 +105,7 @@ public class IntegrationConfigurationDiffblueTest {
     stringList.add("{");
 
     HashMap<String, List<String>> integrationOptions = new HashMap<>();
-    integrationOptions.put("foo", stringList);
+    integrationOptions.put("Key", stringList);
 
     IntegrationConfiguration integrationConfiguration = new IntegrationConfiguration();
     integrationConfiguration.setIntegrationOptions(integrationOptions);
@@ -113,7 +113,7 @@ public class IntegrationConfigurationDiffblueTest {
     // Act and Assert
     assertEquals(
         "{\"moduleCode\":\"null\",\"active\":false,\"defaultSelected\":false,\"environment\":\"null\",\"integrationOptions"
-            + "\":{\"foo\":[\"{\"]}}",
+            + "\":{\"Key\":[\"{\"]}}",
         integrationConfiguration.toJSONString());
   }
 
@@ -138,7 +138,7 @@ public class IntegrationConfigurationDiffblueTest {
     stringList.add("{");
 
     HashMap<String, List<String>> integrationOptions = new HashMap<>();
-    integrationOptions.put("foo", stringList);
+    integrationOptions.put("Key", stringList);
 
     IntegrationConfiguration integrationConfiguration = new IntegrationConfiguration();
     integrationConfiguration.setIntegrationOptions(integrationOptions);
@@ -146,7 +146,7 @@ public class IntegrationConfigurationDiffblueTest {
     // Act and Assert
     assertEquals(
         "{\"moduleCode\":\"null\",\"active\":false,\"defaultSelected\":false,\"environment\":\"null\",\"integrationOptions"
-            + "\":{\"foo\":[\"\"moduleCode\"\",\"{\"]}}",
+            + "\":{\"Key\":[\"\"moduleCode\"\",\"{\"]}}",
         integrationConfiguration.toJSONString());
   }
 
@@ -154,7 +154,7 @@ public class IntegrationConfigurationDiffblueTest {
    * Test {@link IntegrationConfiguration#toJSONString()}.
    *
    * <ul>
-   *   <li>Given {@link HashMap#HashMap()} {@code foo} is {@link ArrayList#ArrayList()}.
+   *   <li>Given {@link HashMap#HashMap()} {@code Key} is {@code 42}.
    *   <li>Then return a string.
    * </ul>
    *
@@ -164,39 +164,10 @@ public class IntegrationConfigurationDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String IntegrationConfiguration.toJSONString()"})
-  public void testToJSONString_givenHashMapFooIsArrayList_thenReturnAString() {
-    // Arrange
-    HashMap<String, List<String>> integrationOptions = new HashMap<>();
-    integrationOptions.put("foo", new ArrayList<>());
-
-    IntegrationConfiguration integrationConfiguration = new IntegrationConfiguration();
-    integrationConfiguration.setIntegrationOptions(integrationOptions);
-
-    // Act and Assert
-    assertEquals(
-        "{\"moduleCode\":\"null\",\"active\":false,\"defaultSelected\":false,\"environment\":\"null\",\"integrationOptions"
-            + "\":{\"foo\":[]}}",
-        integrationConfiguration.toJSONString());
-  }
-
-  /**
-   * Test {@link IntegrationConfiguration#toJSONString()}.
-   *
-   * <ul>
-   *   <li>Given {@link HashMap#HashMap()} {@code foo} is {@code foo}.
-   *   <li>Then return a string.
-   * </ul>
-   *
-   * <p>Method under test: {@link IntegrationConfiguration#toJSONString()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"String IntegrationConfiguration.toJSONString()"})
-  public void testToJSONString_givenHashMapFooIsFoo_thenReturnAString() {
+  public void testToJSONString_givenHashMapKeyIs42_thenReturnAString() {
     // Arrange
     HashMap<String, String> integrationKeys = new HashMap<>();
-    integrationKeys.put("foo", "foo");
+    integrationKeys.put("Key", "42");
 
     IntegrationConfiguration integrationConfiguration = new IntegrationConfiguration();
     integrationConfiguration.setIntegrationKeys(integrationKeys);
@@ -204,7 +175,36 @@ public class IntegrationConfigurationDiffblueTest {
     // Act and Assert
     assertEquals(
         "{\"moduleCode\":\"null\",\"active\":false,\"defaultSelected\":false,\"environment\":\"null\",\"integrationKeys\":{"
-            + "\"foo\":\"foo\"}}",
+            + "\"Key\":\"42\"}}",
+        integrationConfiguration.toJSONString());
+  }
+
+  /**
+   * Test {@link IntegrationConfiguration#toJSONString()}.
+   *
+   * <ul>
+   *   <li>Given {@link HashMap#HashMap()} {@code Key} is {@link ArrayList#ArrayList()}.
+   *   <li>Then return a string.
+   * </ul>
+   *
+   * <p>Method under test: {@link IntegrationConfiguration#toJSONString()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String IntegrationConfiguration.toJSONString()"})
+  public void testToJSONString_givenHashMapKeyIsArrayList_thenReturnAString() {
+    // Arrange
+    HashMap<String, List<String>> integrationOptions = new HashMap<>();
+    integrationOptions.put("Key", new ArrayList<>());
+
+    IntegrationConfiguration integrationConfiguration = new IntegrationConfiguration();
+    integrationConfiguration.setIntegrationOptions(integrationOptions);
+
+    // Act and Assert
+    assertEquals(
+        "{\"moduleCode\":\"null\",\"active\":false,\"defaultSelected\":false,\"environment\":\"null\",\"integrationOptions"
+            + "\":{\"Key\":[]}}",
         integrationConfiguration.toJSONString());
   }
 
@@ -226,7 +226,7 @@ public class IntegrationConfigurationDiffblueTest {
     // Arrange
     HashMap<String, List<String>> integrationOptions = new HashMap<>();
     integrationOptions.put("\"moduleCode\"", new ArrayList<>());
-    integrationOptions.put("foo", new ArrayList<>());
+    integrationOptions.put("Key", new ArrayList<>());
 
     IntegrationConfiguration integrationConfiguration = new IntegrationConfiguration();
     integrationConfiguration.setIntegrationOptions(integrationOptions);
@@ -234,7 +234,7 @@ public class IntegrationConfigurationDiffblueTest {
     // Act and Assert
     assertEquals(
         "{\"moduleCode\":\"null\",\"active\":false,\"defaultSelected\":false,\"environment\":\"null\",\"integrationOptions"
-            + "\":{\"\"moduleCode\"\":[],\"foo\":[]}}",
+            + "\":{\"\"moduleCode\"\":[],\"Key\":[]}}",
         integrationConfiguration.toJSONString());
   }
 

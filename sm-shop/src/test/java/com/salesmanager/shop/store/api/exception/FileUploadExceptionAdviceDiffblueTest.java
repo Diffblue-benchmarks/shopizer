@@ -22,6 +22,29 @@ public class FileUploadExceptionAdviceDiffblueTest {
    * Test {@link FileUploadExceptionAdvice#handleFileException(Exception)}.
    *
    * <ul>
+   *   <li>Then return Message is {@code An error occurred}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FileUploadExceptionAdvice#handleFileException(Exception)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"ErrorEntity FileUploadExceptionAdvice.handleFileException(Exception)"})
+  public void testHandleFileException_thenReturnMessageIsAnErrorOccurred() {
+    // Arrange and Act
+    ErrorEntity actualHandleFileExceptionResult =
+        fileUploadExceptionAdvice.handleFileException(new IOException("An error occurred"));
+
+    // Assert
+    assertEquals("An error occurred", actualHandleFileExceptionResult.getMessage());
+    assertNull(actualHandleFileExceptionResult.getErrorCode());
+  }
+
+  /**
+   * Test {@link FileUploadExceptionAdvice#handleFileException(Exception)}.
+   *
+   * <ul>
    *   <li>When {@link Exception#Exception()}.
    *   <li>Then return Message is {@code null}.
    * </ul>
@@ -40,29 +63,5 @@ public class FileUploadExceptionAdviceDiffblueTest {
     // Assert
     assertNull(actualHandleFileExceptionResult.getErrorCode());
     assertNull(actualHandleFileExceptionResult.getMessage());
-  }
-
-  /**
-   * Test {@link FileUploadExceptionAdvice#handleFileException(Exception)}.
-   *
-   * <ul>
-   *   <li>When {@link IOException#IOException(String)} with {@code foo}.
-   *   <li>Then return Message is {@code foo}.
-   * </ul>
-   *
-   * <p>Method under test: {@link FileUploadExceptionAdvice#handleFileException(Exception)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"ErrorEntity FileUploadExceptionAdvice.handleFileException(Exception)"})
-  public void testHandleFileException_whenIOExceptionWithFoo_thenReturnMessageIsFoo() {
-    // Arrange and Act
-    ErrorEntity actualHandleFileExceptionResult =
-        fileUploadExceptionAdvice.handleFileException(new IOException("foo"));
-
-    // Assert
-    assertEquals("foo", actualHandleFileExceptionResult.getMessage());
-    assertNull(actualHandleFileExceptionResult.getErrorCode());
   }
 }

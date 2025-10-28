@@ -79,7 +79,8 @@ public class BeanUtilsDiffblueTest {
           InvocationTargetException {
     // Arrange, Act and Assert
     assertThrows(
-        IllegalArgumentException.class, () -> BeanUtils.newInstance().getPropertyValue(null, null));
+        IllegalArgumentException.class,
+        () -> BeanUtils.newInstance().getPropertyValue("Bean", null));
   }
 
   /**
@@ -104,7 +105,7 @@ public class BeanUtilsDiffblueTest {
     // Arrange, Act and Assert
     assertThrows(
         IllegalArgumentException.class,
-        () -> BeanUtils.newInstance().getPropertyValue("Bean", null));
+        () -> BeanUtils.newInstance().getPropertyValue(null, "Property"));
   }
 
   /**

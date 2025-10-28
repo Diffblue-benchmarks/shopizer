@@ -1,6 +1,8 @@
 package com.salesmanager.shop.store.api;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
@@ -18,7 +20,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.ui.Model;
 
@@ -53,6 +54,7 @@ public class DefaultControllerDiffblueTest {
   public void testVersion() throws Exception {
     // Arrange
     when(environment.getProperty(Mockito.<String>any())).thenReturn("Property");
+
     MockHttpServletRequestBuilder requestBuilder = MockMvcRequestBuilders.get("/");
 
     // Act and Assert
@@ -60,10 +62,8 @@ public class DefaultControllerDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("text/plain;charset=ISO-8859-1"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"version\":\"Property\", \"build\":\"Property\"}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("text/plain;charset=ISO-8859-1"))
+        .andExpect(content().string("{\"version\":\"Property\", \"build\":\"Property\"}"));
   }
 }

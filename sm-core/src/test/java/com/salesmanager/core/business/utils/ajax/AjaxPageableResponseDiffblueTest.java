@@ -3,14 +3,29 @@ package com.salesmanager.core.business.utils.ajax;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.atLeast;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
 
+@RunWith(MockitoJUnitRunner.class)
 public class AjaxPageableResponseDiffblueTest {
+  @InjectMocks private AjaxPageableResponse ajaxPageableResponse;
+
+  @Mock private List<Map<String, String>> list;
+
   /**
    * Test {@link AjaxPageableResponse#getPageInfo()}.
    *
@@ -74,7 +89,7 @@ public class AjaxPageableResponseDiffblueTest {
   /**
    * Test {@link AjaxPageableResponse#toJSONString()}.
    * <ul>
-   *   <li>Then return {@code {"response":{"status":0,"startRow":0,"endRow":0,"totalRows":1,"data":[{"{":"{"}]}}}.</li>
+   *   <li>Then return {@code {"response":{"status":0,"startRow":0,"endRow":0,"totalRows":1,"data":[{"{":"42"}]}}}.</li>
    * </ul>
    * <p>
    * Method under test: {@link AjaxPageableResponse#toJSONString()}
@@ -83,17 +98,17 @@ public class AjaxPageableResponseDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String AjaxPageableResponse.toJSONString()"})
-  public void testToJSONString_thenReturnResponseStatus0StartRow0EndRow0TotalRows1Data2() {
+  public void testToJSONString_thenReturnResponseStatus0StartRow0EndRow0TotalRows1Data42() {
     // Arrange
     HashMap<String, String> dataEntry = new HashMap<>();
-    dataEntry.put("{", "{");
+    dataEntry.put("{", "42");
 
     AjaxPageableResponse ajaxPageableResponse = new AjaxPageableResponse();
     ajaxPageableResponse.addDataEntry(dataEntry);
 
     // Act and Assert
     assertEquals(
-        "{\"response\":{\"status\":0,\"startRow\":0,\"endRow\":0,\"totalRows\":1,\"data\":[{\"{\":\"{\"}]}}",
+        "{\"response\":{\"status\":0,\"startRow\":0,\"endRow\":0,\"totalRows\":1,\"data\":[{\"{\":\"42\"}]}}",
         ajaxPageableResponse.toJSONString());
   }
 
@@ -121,6 +136,37 @@ public class AjaxPageableResponseDiffblueTest {
     assertEquals(
         "{\"response\":{\"status\":0,\"startRow\":0,\"endRow\":0,\"totalRows\":2,\"data\":[{},{}]}}",
         ajaxPageableResponse.toJSONString());
+  }
+
+  /**
+   * Test {@link AjaxPageableResponse#toJSONString()}.
+   *
+   * <ul>
+   *   <li>Then return {@code
+   *       {"response":{"status":0,"startRow":0,"endRow":0,"totalRows":3,"data":[]}}}.
+   * </ul>
+   *
+   * <p>Method under test: {@link AjaxPageableResponse#toJSONString()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String AjaxPageableResponse.toJSONString()"})
+  public void testToJSONString_thenReturnResponseStatus0StartRow0EndRow0TotalRows3Data() {
+    // Arrange
+    ArrayList<Map<String, String>> mapList = new ArrayList<>();
+    when(list.iterator()).thenReturn(mapList.iterator());
+    when(list.size()).thenReturn(3);
+
+    // Act
+    String actualToJSONStringResult = ajaxPageableResponse.toJSONString();
+
+    // Assert
+    verify(list).iterator();
+    verify(list, atLeast(1)).size();
+    assertEquals(
+        "{\"response\":{\"status\":0,\"startRow\":0,\"endRow\":0,\"totalRows\":3,\"data\":[]}}",
+        actualToJSONStringResult);
   }
 
   /**

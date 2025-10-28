@@ -521,6 +521,7 @@ public class ReadableOrderProductDownloadPopulatorDiffblueTest {
     // Arrange
     ReadableOrderProductDownloadPopulator readableOrderProductDownloadPopulator =
         new ReadableOrderProductDownloadPopulator();
+
     OrderProductDownload source = mock(OrderProductDownload.class);
     when(source.getOrderProduct()).thenThrow(new RuntimeException());
 

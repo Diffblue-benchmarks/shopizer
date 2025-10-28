@@ -37,6 +37,10 @@ public class ReadableManufacturerMapperDiffblueTest {
    * Test {@link ReadableManufacturerMapper#convert(Manufacturer, MerchantStore, Language)} with
    * {@code Manufacturer}, {@code MerchantStore}, {@code Language}.
    *
+   * <ul>
+   *   <li>Then return {@code Code}.
+   * </ul>
+   *
    * <p>Method under test: {@link ReadableManufacturerMapper#convert(Manufacturer, MerchantStore,
    * Language)}
    */
@@ -46,7 +50,7 @@ public class ReadableManufacturerMapperDiffblueTest {
   @MethodsUnderTest({
     "ReadableManufacturer ReadableManufacturerMapper.convert(Manufacturer, MerchantStore, Language)"
   })
-  public void testConvertWithManufacturerMerchantStoreLanguage() {
+  public void testConvertWithManufacturerMerchantStoreLanguage_thenReturnCode() {
     // Arrange
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
@@ -563,6 +567,7 @@ public class ReadableManufacturerMapperDiffblueTest {
    * {@code Manufacturer}, {@code MerchantStore}, {@code Language}.
    *
    * <ul>
+   *   <li>When {@code null}.
    *   <li>Then return {@code Code}.
    * </ul>
    *
@@ -575,7 +580,7 @@ public class ReadableManufacturerMapperDiffblueTest {
   @MethodsUnderTest({
     "ReadableManufacturer ReadableManufacturerMapper.convert(Manufacturer, MerchantStore, Language)"
   })
-  public void testConvertWithManufacturerMerchantStoreLanguage_thenReturnCode() {
+  public void testConvertWithManufacturerMerchantStoreLanguage_whenNull_thenReturnCode() {
     // Arrange
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
@@ -1595,7 +1600,11 @@ public class ReadableManufacturerMapperDiffblueTest {
     language.setId(1);
     language.setSortOrder(1);
 
-    // Act and Assert
-    assertSame(destination, readableManufacturerMapper.merge(source, destination, store, language));
+    // Act
+    ReadableManufacturer actualMergeResult =
+        readableManufacturerMapper.merge(source, destination, store, language);
+
+    // Assert
+    assertSame(destination, actualMergeResult);
   }
 }

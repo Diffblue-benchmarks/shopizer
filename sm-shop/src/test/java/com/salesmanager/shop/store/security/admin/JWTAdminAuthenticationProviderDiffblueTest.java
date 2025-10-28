@@ -5,6 +5,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
@@ -24,7 +25,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.cache.NullUserCache;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.annotation.DirtiesContext.ClassMode;
 
+@DirtiesContext(classMode = ClassMode.AFTER_EACH_TEST_METHOD)
 @RunWith(MockitoJUnitRunner.class)
 public class JWTAdminAuthenticationProviderDiffblueTest {
   @InjectMocks private JWTAdminAuthenticationProvider jWTAdminAuthenticationProvider;
@@ -67,32 +71,8 @@ public class JWTAdminAuthenticationProviderDiffblueTest {
   /**
    * Test {@link JWTAdminAuthenticationProvider#authenticate(Authentication)}.
    *
-   * <p>Method under test: {@link JWTAdminAuthenticationProvider#authenticate(Authentication)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Authentication JWTAdminAuthenticationProvider.authenticate(Authentication)"})
-  public void testAuthenticate() throws AuthenticationException {
-    // Arrange
-    when(userDetailsService.loadUserByUsername(Mockito.<String>any()))
-        .thenThrow(new BadCredentialsException("Msg"));
-
-    // Act and Assert
-    assertThrows(
-        BadCredentialsException.class,
-        () ->
-            jWTAdminAuthenticationProvider.authenticate(
-                new UsernamePasswordAuthenticationToken("Principal", "Credentials")));
-    verify(userDetailsService).loadUserByUsername("Principal");
-  }
-
-  /**
-   * Test {@link JWTAdminAuthenticationProvider#authenticate(Authentication)}.
-   *
    * <ul>
-   *   <li>Given {@link UserDetailsService} {@link UserDetailsService#loadUserByUsername(String)}
-   *       return {@code null}.
+   *   <li>Then calls {@link JWTAdminServicesImpl#loadUserByUsername(String)}.
    * </ul>
    *
    * <p>Method under test: {@link JWTAdminAuthenticationProvider#authenticate(Authentication)}
@@ -101,10 +81,41 @@ public class JWTAdminAuthenticationProviderDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Authentication JWTAdminAuthenticationProvider.authenticate(Authentication)"})
-  public void testAuthenticate_givenUserDetailsServiceLoadUserByUsernameReturnNull()
-      throws AuthenticationException {
+  public void testAuthenticate_thenCallsLoadUserByUsername() throws AuthenticationException {
     // Arrange
-    when(userDetailsService.loadUserByUsername(Mockito.<String>any())).thenReturn(null);
+    JWTAdminServicesImpl jwtAdminDetailsService = mock(JWTAdminServicesImpl.class);
+    when(jwtAdminDetailsService.loadUserByUsername(Mockito.<String>any())).thenReturn(null);
+
+    JWTAdminAuthenticationProvider jwtAdminAuthenticationProvider =
+        new JWTAdminAuthenticationProvider();
+    jwtAdminAuthenticationProvider.setJwtAdminDetailsService(jwtAdminDetailsService);
+
+    // Act and Assert
+    assertThrows(
+        BadCredentialsException.class,
+        () ->
+            jwtAdminAuthenticationProvider.authenticate(
+                new UsernamePasswordAuthenticationToken("Principal", "Credentials")));
+    verify(jwtAdminDetailsService).loadUserByUsername("Principal");
+  }
+
+  /**
+   * Test {@link JWTAdminAuthenticationProvider#authenticate(Authentication)}.
+   *
+   * <ul>
+   *   <li>Then calls {@link UserDetailsService#loadUserByUsername(String)}.
+   * </ul>
+   *
+   * <p>Method under test: {@link JWTAdminAuthenticationProvider#authenticate(Authentication)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"Authentication JWTAdminAuthenticationProvider.authenticate(Authentication)"})
+  public void testAuthenticate_thenCallsLoadUserByUsername2() throws AuthenticationException {
+    // Arrange
+    when(userDetailsService.loadUserByUsername(Mockito.<String>any()))
+        .thenThrow(new BadCredentialsException("Msg"));
 
     // Act and Assert
     assertThrows(
@@ -126,10 +137,12 @@ public class JWTAdminAuthenticationProviderDiffblueTest {
   @MethodsUnderTest({"boolean JWTAdminAuthenticationProvider.supports(Class)"})
   public void testSupports() {
     // Arrange
+    JWTAdminAuthenticationProvider jwtAdminAuthenticationProvider =
+        new JWTAdminAuthenticationProvider();
     Class<Object> authentication = Object.class;
 
     // Act and Assert
-    assertTrue(jWTAdminAuthenticationProvider.supports(authentication));
+    assertTrue(jwtAdminAuthenticationProvider.supports(authentication));
   }
 
   /**

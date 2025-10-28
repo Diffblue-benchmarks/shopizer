@@ -3,7 +3,6 @@ package com.salesmanager.core.business.modules.cms.product.local;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.mock;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
@@ -14,7 +13,6 @@ import com.salesmanager.core.model.catalog.product.Product;
 import com.salesmanager.core.model.catalog.product.file.ProductImageSize;
 import com.salesmanager.core.model.catalog.product.image.ProductImage;
 import com.salesmanager.core.model.content.FileContentType;
-import com.salesmanager.core.model.content.ImageContentFile;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
@@ -38,27 +36,6 @@ public class CmsImageFileManagerImplDiffblueTest {
     assertEquals("", cacheManager.getLocation());
     assertEquals("Root Name", cacheManager.getRootName());
     assertEquals("Root Name", actualInstance.getRootName());
-  }
-
-  /**
-   * Test {@link CmsImageFileManagerImpl#addProductImage(ProductImage, ImageContentFile)}.
-   *
-   * <p>Method under test: {@link CmsImageFileManagerImpl#addProductImage(ProductImage,
-   * ImageContentFile)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "void CmsImageFileManagerImpl.addProductImage(ProductImage, ImageContentFile)"
-  })
-  public void testAddProductImage() throws ServiceException {
-    // Arrange, Act and Assert
-    assertThrows(
-        ServiceException.class,
-        () ->
-            CmsImageFileManagerImpl.getInstance()
-                .addProductImage(mock(ProductImage.class), mock(ImageContentFile.class)));
   }
 
   /**

@@ -1,34 +1,491 @@
 package com.salesmanager.shop.utils;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.mockito.Mockito.atLeast;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.salesmanager.core.model.common.audit.AuditSection;
+import com.salesmanager.core.model.catalog.product.Product;
 import com.salesmanager.core.model.merchant.MerchantStore;
-import com.salesmanager.core.model.reference.country.Country;
-import com.salesmanager.core.model.reference.currency.Currency;
-import com.salesmanager.core.model.reference.geozone.GeoZone;
-import com.salesmanager.core.model.reference.language.Language;
-import com.salesmanager.core.model.reference.zone.Zone;
 import com.salesmanager.shop.model.catalog.manufacturer.Manufacturer;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashSet;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
-import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.annotation.DirtiesContext.ClassMode;
 
-@DirtiesContext(classMode = ClassMode.AFTER_EACH_TEST_METHOD)
 @RunWith(MockitoJUnitRunner.class)
 public class LocalImageFilePathUtilsDiffblueTest {
   @InjectMocks private LocalImageFilePathUtils localImageFilePathUtils;
+
+  @Mock private ServerConfig serverConfig;
+
+  /**
+   * Test {@link LocalImageFilePathUtils#getBasePath(MerchantStore)}.
+   *
+   * <ul>
+   *   <li>Given {@code Domain Name}.
+   *   <li>Then return {@code Domain Name/static}.
+   * </ul>
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#getBasePath(MerchantStore)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String LocalImageFilePathUtils.getBasePath(MerchantStore)"})
+  public void testGetBasePath_givenDomainName_thenReturnDomainNameStatic() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getDomainName()).thenReturn("Domain Name");
+
+    // Act
+    String actualBasePath = localImageFilePathUtils.getBasePath(store);
+
+    // Assert
+    verify(store, atLeast(1)).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals("Domain Name/static", actualBasePath);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#getBasePath(MerchantStore)}.
+   *
+   * <ul>
+   *   <li>Given {@code null}.
+   *   <li>Then return {@code http://localhost/static}.
+   * </ul>
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#getBasePath(MerchantStore)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String LocalImageFilePathUtils.getBasePath(MerchantStore)"})
+  public void testGetBasePath_givenNull_thenReturnHttpLocalhostStatic() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getDomainName()).thenReturn(null);
+
+    // Act
+    String actualBasePath = localImageFilePathUtils.getBasePath(store);
+
+    // Assert
+    verify(store).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals("http://localhost/static", actualBasePath);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#getBasePath(MerchantStore)}.
+   *
+   * <ul>
+   *   <li>Then return {@code https://example.org/example/static}.
+   * </ul>
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#getBasePath(MerchantStore)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String LocalImageFilePathUtils.getBasePath(MerchantStore)"})
+  public void testGetBasePath_thenReturnHttpsExampleOrgExampleStatic() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    LocalImageFilePathUtils localImageFilePathUtils = new LocalImageFilePathUtils();
+    localImageFilePathUtils.setContentUrlPath("https://example.org/example");
+
+    // Act and Assert
+    assertEquals(
+        "https://example.org/example/static",
+        localImageFilePathUtils.getBasePath(mock(MerchantStore.class)));
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore, String)} with {@code
+   * store}, {@code imageName}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore,
+   * String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String LocalImageFilePathUtils.buildStaticimageUtils(MerchantStore, String)"})
+  public void testBuildStaticimageUtilsWithStoreImageName() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    LocalImageFilePathUtils localImageFilePathUtils = new LocalImageFilePathUtils();
+    localImageFilePathUtils.setContentUrlPath("https://example.org/example");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticimageUtilsResult =
+        localImageFilePathUtils.buildStaticimageUtils(store, "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    assertEquals(
+        "https://example.org/example/static/files/Code/IMAGE/Image Name",
+        actualBuildStaticimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore, String)} with {@code
+   * store}, {@code imageName}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore,
+   * String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String LocalImageFilePathUtils.buildStaticimageUtils(MerchantStore, String)"})
+  public void testBuildStaticimageUtilsWithStoreImageName2() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn("Domain Name");
+
+    // Act
+    String actualBuildStaticimageUtilsResult =
+        localImageFilePathUtils.buildStaticimageUtils(store, "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    verify(store, atLeast(1)).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "Domain Name/static/files/Code/IMAGE/Image Name", actualBuildStaticimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore, String)} with {@code
+   * store}, {@code imageName}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore,
+   * String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String LocalImageFilePathUtils.buildStaticimageUtils(MerchantStore, String)"})
+  public void testBuildStaticimageUtilsWithStoreImageName3() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn(null);
+
+    // Act
+    String actualBuildStaticimageUtilsResult =
+        localImageFilePathUtils.buildStaticimageUtils(store, "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "http://localhost/static/files/Code/IMAGE/Image Name", actualBuildStaticimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore, String)} with {@code
+   * store}, {@code imageName}.
+   *
+   * <ul>
+   *   <li>When empty string.
+   * </ul>
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore,
+   * String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String LocalImageFilePathUtils.buildStaticimageUtils(MerchantStore, String)"})
+  public void testBuildStaticimageUtilsWithStoreImageName_whenEmptyString() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    LocalImageFilePathUtils localImageFilePathUtils = new LocalImageFilePathUtils();
+    localImageFilePathUtils.setContentUrlPath("https://example.org/example");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticimageUtilsResult =
+        localImageFilePathUtils.buildStaticimageUtils(store, "");
+
+    // Assert
+    verify(store).getCode();
+    assertEquals(
+        "https://example.org/example/static/files/Code/IMAGE/", actualBuildStaticimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore, String)} with {@code
+   * store}, {@code imageName}.
+   *
+   * <ul>
+   *   <li>When space.
+   * </ul>
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore,
+   * String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String LocalImageFilePathUtils.buildStaticimageUtils(MerchantStore, String)"})
+  public void testBuildStaticimageUtilsWithStoreImageName_whenSpace() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    LocalImageFilePathUtils localImageFilePathUtils = new LocalImageFilePathUtils();
+    localImageFilePathUtils.setContentUrlPath("https://example.org/example");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticimageUtilsResult =
+        localImageFilePathUtils.buildStaticimageUtils(store, " ");
+
+    // Assert
+    verify(store).getCode();
+    assertEquals(
+        "https://example.org/example/static/files/Code/IMAGE/", actualBuildStaticimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore, String, String)} with
+   * {@code store}, {@code type}, {@code imageName}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore,
+   * String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildStaticimageUtils(MerchantStore, String, String)"
+  })
+  public void testBuildStaticimageUtilsWithStoreTypeImageName() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    LocalImageFilePathUtils localImageFilePathUtils = new LocalImageFilePathUtils();
+    localImageFilePathUtils.setContentUrlPath("https://example.org/example");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticimageUtilsResult =
+        localImageFilePathUtils.buildStaticimageUtils(store, "Type", "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    assertEquals(
+        "https://example.org/example/static/files/Code/Type/Image Name",
+        actualBuildStaticimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore, String, String)} with
+   * {@code store}, {@code type}, {@code imageName}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore,
+   * String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildStaticimageUtils(MerchantStore, String, String)"
+  })
+  public void testBuildStaticimageUtilsWithStoreTypeImageName2() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn("Domain Name");
+
+    // Act
+    String actualBuildStaticimageUtilsResult =
+        localImageFilePathUtils.buildStaticimageUtils(store, "Type", "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    verify(store, atLeast(1)).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "Domain Name/static/files/Code/Type/Image Name", actualBuildStaticimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore, String, String)} with
+   * {@code store}, {@code type}, {@code imageName}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore,
+   * String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildStaticimageUtils(MerchantStore, String, String)"
+  })
+  public void testBuildStaticimageUtilsWithStoreTypeImageName3() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn(null);
+
+    // Act
+    String actualBuildStaticimageUtilsResult =
+        localImageFilePathUtils.buildStaticimageUtils(store, "Type", "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "http://localhost/static/files/Code/Type/Image Name", actualBuildStaticimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore, String, String)} with
+   * {@code store}, {@code type}, {@code imageName}.
+   *
+   * <ul>
+   *   <li>When empty string.
+   * </ul>
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore,
+   * String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildStaticimageUtils(MerchantStore, String, String)"
+  })
+  public void testBuildStaticimageUtilsWithStoreTypeImageName_whenEmptyString() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    LocalImageFilePathUtils localImageFilePathUtils = new LocalImageFilePathUtils();
+    localImageFilePathUtils.setContentUrlPath("https://example.org/example");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticimageUtilsResult =
+        localImageFilePathUtils.buildStaticimageUtils(store, "Type", "");
+
+    // Assert
+    verify(store).getCode();
+    assertEquals(
+        "https://example.org/example/static/files/Code/Type/", actualBuildStaticimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore, String, String)} with
+   * {@code store}, {@code type}, {@code imageName}.
+   *
+   * <ul>
+   *   <li>When space.
+   * </ul>
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildStaticimageUtils(MerchantStore,
+   * String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildStaticimageUtils(MerchantStore, String, String)"
+  })
+  public void testBuildStaticimageUtilsWithStoreTypeImageName_whenSpace() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    LocalImageFilePathUtils localImageFilePathUtils = new LocalImageFilePathUtils();
+    localImageFilePathUtils.setContentUrlPath("https://example.org/example");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticimageUtilsResult =
+        localImageFilePathUtils.buildStaticimageUtils(store, "Type", " ");
+
+    // Assert
+    verify(store).getCode();
+    assertEquals(
+        "https://example.org/example/static/files/Code/Type/", actualBuildStaticimageUtilsResult);
+  }
 
   /**
    * Test {@link LocalImageFilePathUtils#buildManufacturerimageUtils(MerchantStore, Manufacturer,
@@ -44,300 +501,350 @@ public class LocalImageFilePathUtilsDiffblueTest {
     "String LocalImageFilePathUtils.buildManufacturerimageUtils(MerchantStore, Manufacturer, String)"
   })
   public void testBuildManufacturerimageUtils() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
     // Arrange
-    localImageFilePathUtils.setContentUrlPath("foo");
+    LocalImageFilePathUtils localImageFilePathUtils = new LocalImageFilePathUtils();
+    localImageFilePathUtils.setContentUrlPath("https://example.org/example");
 
-    AuditSection audit = new AuditSection();
-    audit.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setModifiedBy("JaneDoe");
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
 
-    GeoZone geoZone = new GeoZone();
-    geoZone.setCode("Code");
-    geoZone.setCountries(new ArrayList<>());
-    geoZone.setDescriptions(new ArrayList<>());
-    geoZone.setId(1L);
-    geoZone.setName("Name");
+    Manufacturer manufacturer = mock(Manufacturer.class);
+    when(manufacturer.getId()).thenReturn(1L);
 
-    Country country = new Country();
-    country.setDescriptions(new HashSet<>());
-    country.setGeoZone(geoZone);
-    country.setId(1);
-    country.setIsoCode("Iso Code");
-    country.setName("Name");
-    country.setSupported(true);
-    country.setZones(new HashSet<>());
+    // Act
+    String actualBuildManufacturerimageUtilsResult =
+        localImageFilePathUtils.buildManufacturerimageUtils(store, manufacturer, "Image Name");
 
-    Currency currency = new Currency();
-    currency.setId(1L);
-    currency.setName("Name");
-    currency.setSupported(true);
-
-    AuditSection auditSection = new AuditSection();
-    auditSection.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setModifiedBy("JaneDoe");
-
-    Language defaultLanguage = new Language();
-    defaultLanguage.setAuditSection(auditSection);
-    defaultLanguage.setCode("Code");
-    defaultLanguage.setId(1);
-    defaultLanguage.setSortOrder(1);
-
-    AuditSection audit2 = new AuditSection();
-    audit2.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit2.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit2.setModifiedBy("JaneDoe");
-
-    GeoZone geoZone2 = new GeoZone();
-    geoZone2.setCode("Code");
-    geoZone2.setCountries(new ArrayList<>());
-    geoZone2.setDescriptions(new ArrayList<>());
-    geoZone2.setId(1L);
-    geoZone2.setName("Name");
-
-    Country country2 = new Country();
-    country2.setDescriptions(new HashSet<>());
-    country2.setGeoZone(geoZone2);
-    country2.setId(1);
-    country2.setIsoCode("Iso Code");
-    country2.setName("Name");
-    country2.setSupported(true);
-    country2.setZones(new HashSet<>());
-
-    Currency currency2 = new Currency();
-    currency2.setId(1L);
-    currency2.setName("Name");
-    currency2.setSupported(true);
-
-    AuditSection auditSection2 = new AuditSection();
-    auditSection2.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection2.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection2.setModifiedBy("JaneDoe");
-
-    Language defaultLanguage2 = new Language();
-    defaultLanguage2.setAuditSection(auditSection2);
-    defaultLanguage2.setCode("Code");
-    defaultLanguage2.setId(1);
-    defaultLanguage2.setSortOrder(1);
-
-    AuditSection audit3 = new AuditSection();
-    audit3.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit3.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit3.setModifiedBy("JaneDoe");
-
-    Country country3 = new Country();
-    country3.setDescriptions(new HashSet<>());
-    country3.setGeoZone(new GeoZone());
-    country3.setId(1);
-    country3.setIsoCode("Iso Code");
-    country3.setName("Name");
-    country3.setSupported(true);
-    country3.setZones(new HashSet<>());
-
-    Currency currency3 = new Currency();
-    currency3.setId(1L);
-    currency3.setName("Name");
-    currency3.setSupported(true);
-
-    Language defaultLanguage3 = new Language();
-    defaultLanguage3.setAuditSection(new AuditSection());
-    defaultLanguage3.setCode("Code");
-    defaultLanguage3.setId(1);
-    defaultLanguage3.setSortOrder(1);
-
-    MerchantStore parent = new MerchantStore();
-    parent.setAuditSection(new AuditSection());
-    parent.setCode("Code");
-    parent.setContinueshoppingurl("https://example.org/example");
-    parent.setCountry(new Country());
-    parent.setCurrency(new Currency());
-    parent.setCurrencyFormatNational(true);
-    parent.setDateBusinessSince("2020-03-01");
-    parent.setDefaultLanguage(new Language());
-    parent.setDomainName("Domain Name");
-    parent.setId(1);
-    parent.setInBusinessSince(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    parent.setInvoiceTemplate("Invoice Template");
-    parent.setLanguages(new ArrayList<>());
-    parent.setParent(new MerchantStore());
-    parent.setRetailer(true);
-    parent.setSeizeunitcode("42");
-    parent.setStoreEmailAddress("42 Main St");
-    parent.setStoreLogo("Store Logo");
-    parent.setStoreTemplate("Store Template");
-    parent.setStoreaddress("42 Main St");
-    parent.setStorecity("Storecity");
-    parent.setStorename("Storename");
-    parent.setStorephone("6625550144");
-    parent.setStorepostalcode("Storepostalcode");
-    parent.setStores(new HashSet<>());
-    parent.setStorestateprovince("Storestateprovince");
-    parent.setUseCache(true);
-    parent.setWeightunitcode("42");
-    parent.setZone(new Zone());
-
-    Zone zone = new Zone();
-    zone.setCode("Code");
-    zone.setCountry(new Country());
-    zone.setDescriptons(new ArrayList<>());
-    zone.setId(1L);
-    zone.setName("Name");
-
-    MerchantStore parent2 = new MerchantStore();
-    parent2.setAuditSection(audit3);
-    parent2.setCode("Code");
-    parent2.setContinueshoppingurl("https://example.org/example");
-    parent2.setCountry(country3);
-    parent2.setCurrency(currency3);
-    parent2.setCurrencyFormatNational(true);
-    parent2.setDateBusinessSince("2020-03-01");
-    parent2.setDefaultLanguage(defaultLanguage3);
-    parent2.setDomainName("Domain Name");
-    parent2.setId(1);
-    parent2.setInBusinessSince(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    parent2.setInvoiceTemplate("Invoice Template");
-    parent2.setLanguages(new ArrayList<>());
-    parent2.setParent(parent);
-    parent2.setRetailer(true);
-    parent2.setSeizeunitcode("42");
-    parent2.setStoreEmailAddress("42 Main St");
-    parent2.setStoreLogo("Store Logo");
-    parent2.setStoreTemplate("Store Template");
-    parent2.setStoreaddress("42 Main St");
-    parent2.setStorecity("Storecity");
-    parent2.setStorename("Storename");
-    parent2.setStorephone("6625550144");
-    parent2.setStorepostalcode("Storepostalcode");
-    parent2.setStores(new HashSet<>());
-    parent2.setStorestateprovince("Storestateprovince");
-    parent2.setUseCache(true);
-    parent2.setWeightunitcode("42");
-    parent2.setZone(zone);
-
-    Country country4 = new Country();
-    country4.setDescriptions(new HashSet<>());
-    country4.setGeoZone(new GeoZone());
-    country4.setId(1);
-    country4.setIsoCode("Iso Code");
-    country4.setName("Name");
-    country4.setSupported(true);
-    country4.setZones(new HashSet<>());
-
-    Zone zone2 = new Zone();
-    zone2.setCode("Code");
-    zone2.setCountry(country4);
-    zone2.setDescriptons(new ArrayList<>());
-    zone2.setId(1L);
-    zone2.setName("Name");
-
-    MerchantStore parent3 = new MerchantStore();
-    parent3.setAuditSection(audit2);
-    parent3.setCode("Code");
-    parent3.setContinueshoppingurl("https://example.org/example");
-    parent3.setCountry(country2);
-    parent3.setCurrency(currency2);
-    parent3.setCurrencyFormatNational(true);
-    parent3.setDateBusinessSince("2020-03-01");
-    parent3.setDefaultLanguage(defaultLanguage2);
-    parent3.setDomainName("Domain Name");
-    parent3.setId(1);
-    parent3.setInBusinessSince(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    parent3.setInvoiceTemplate("Invoice Template");
-    parent3.setLanguages(new ArrayList<>());
-    parent3.setParent(parent2);
-    parent3.setRetailer(true);
-    parent3.setSeizeunitcode("42");
-    parent3.setStoreEmailAddress("42 Main St");
-    parent3.setStoreLogo("Store Logo");
-    parent3.setStoreTemplate("Store Template");
-    parent3.setStoreaddress("42 Main St");
-    parent3.setStorecity("Storecity");
-    parent3.setStorename("Storename");
-    parent3.setStorephone("6625550144");
-    parent3.setStorepostalcode("Storepostalcode");
-    parent3.setStores(new HashSet<>());
-    parent3.setStorestateprovince("Storestateprovince");
-    parent3.setUseCache(true);
-    parent3.setWeightunitcode("42");
-    parent3.setZone(zone2);
-
-    GeoZone geoZone3 = new GeoZone();
-    geoZone3.setCode("Code");
-    geoZone3.setCountries(new ArrayList<>());
-    geoZone3.setDescriptions(new ArrayList<>());
-    geoZone3.setId(1L);
-    geoZone3.setName("Name");
-
-    Country country5 = new Country();
-    country5.setDescriptions(new HashSet<>());
-    country5.setGeoZone(geoZone3);
-    country5.setId(1);
-    country5.setIsoCode("Iso Code");
-    country5.setName("Name");
-    country5.setSupported(true);
-    country5.setZones(new HashSet<>());
-
-    Zone zone3 = new Zone();
-    zone3.setCode("Code");
-    zone3.setCountry(country5);
-    zone3.setDescriptons(new ArrayList<>());
-    zone3.setId(1L);
-    zone3.setName("Name");
-
-    MerchantStore store = new MerchantStore();
-    store.setAuditSection(audit);
-    store.setCode("Code");
-    store.setContinueshoppingurl("https://example.org/example");
-    store.setCountry(country);
-    store.setCurrency(currency);
-    store.setCurrencyFormatNational(true);
-    store.setDateBusinessSince("2020-03-01");
-    store.setDefaultLanguage(defaultLanguage);
-    store.setId(1);
-    store.setInBusinessSince(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    store.setInvoiceTemplate("Invoice Template");
-    store.setLanguages(new ArrayList<>());
-    store.setParent(parent3);
-    store.setRetailer(true);
-    store.setSeizeunitcode("42");
-    store.setStoreEmailAddress("42 Main St");
-    store.setStoreLogo("Store Logo");
-    store.setStoreTemplate("Store Template");
-    store.setStoreaddress("42 Main St");
-    store.setStorecity("Storecity");
-    store.setStorename("Storename");
-    store.setStorephone("6625550144");
-    store.setStorepostalcode("Storepostalcode");
-    store.setStores(new HashSet<>());
-    store.setStorestateprovince("Storestateprovince");
-    store.setUseCache(true);
-    store.setWeightunitcode("42");
-    store.setZone(zone3);
-    store.setDomainName(null);
-
-    Manufacturer manufacturer = new Manufacturer();
-    manufacturer.setCode("Code");
-    manufacturer.setId(1L);
-
-    // Act and Assert
+    // Assert
+    verify(store).getCode();
+    verify(manufacturer).getId();
     assertEquals(
-        "foo/static/Code/MANUFACTURER/1/Image Name",
-        localImageFilePathUtils.buildManufacturerimageUtils(store, manufacturer, "Image Name"));
+        "https://example.org/example/static/Code/MANUFACTURER/1/Image Name",
+        actualBuildManufacturerimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildManufacturerimageUtils(MerchantStore, Manufacturer,
+   * String)}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildManufacturerimageUtils(MerchantStore,
+   * Manufacturer, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildManufacturerimageUtils(MerchantStore, Manufacturer, String)"
+  })
+  public void testBuildManufacturerimageUtils2() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn("Domain Name");
+
+    Manufacturer manufacturer = mock(Manufacturer.class);
+    when(manufacturer.getId()).thenReturn(1L);
+
+    // Act
+    String actualBuildManufacturerimageUtilsResult =
+        localImageFilePathUtils.buildManufacturerimageUtils(store, manufacturer, "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    verify(store, atLeast(1)).getDomainName();
+    verify(manufacturer).getId();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "Domain Name/static/Code/MANUFACTURER/1/Image Name",
+        actualBuildManufacturerimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildManufacturerimageUtils(MerchantStore, Manufacturer,
+   * String)}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildManufacturerimageUtils(MerchantStore,
+   * Manufacturer, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildManufacturerimageUtils(MerchantStore, Manufacturer, String)"
+  })
+  public void testBuildManufacturerimageUtils3() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn(null);
+
+    Manufacturer manufacturer = mock(Manufacturer.class);
+    when(manufacturer.getId()).thenReturn(1L);
+
+    // Act
+    String actualBuildManufacturerimageUtilsResult =
+        localImageFilePathUtils.buildManufacturerimageUtils(store, manufacturer, "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(manufacturer).getId();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "http://localhost/static/Code/MANUFACTURER/1/Image Name",
+        actualBuildManufacturerimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildProductimageUtils(MerchantStore, Product, String)}
+   * with {@code store}, {@code product}, {@code imageName}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildProductimageUtils(MerchantStore,
+   * Product, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildProductimageUtils(MerchantStore, Product, String)"
+  })
+  public void testBuildProductimageUtilsWithStoreProductImageName() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    LocalImageFilePathUtils localImageFilePathUtils = new LocalImageFilePathUtils();
+    localImageFilePathUtils.setContentUrlPath("https://example.org/example");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+
+    Product product = mock(Product.class);
+    when(product.getSku()).thenReturn("Sku");
+
+    // Act
+    String actualBuildProductimageUtilsResult =
+        localImageFilePathUtils.buildProductimageUtils(store, product, "Image Name");
+
+    // Assert
+    verify(product).getSku();
+    verify(store).getCode();
+    assertEquals(
+        "https://example.org/example/static/products/Code/Sku/LARGE/Image Name",
+        actualBuildProductimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildProductimageUtils(MerchantStore, Product, String)}
+   * with {@code store}, {@code product}, {@code imageName}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildProductimageUtils(MerchantStore,
+   * Product, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildProductimageUtils(MerchantStore, Product, String)"
+  })
+  public void testBuildProductimageUtilsWithStoreProductImageName2() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn("Domain Name");
+
+    Product product = mock(Product.class);
+    when(product.getSku()).thenReturn("Sku");
+
+    // Act
+    String actualBuildProductimageUtilsResult =
+        localImageFilePathUtils.buildProductimageUtils(store, product, "Image Name");
+
+    // Assert
+    verify(product).getSku();
+    verify(store).getCode();
+    verify(store, atLeast(1)).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "Domain Name/static/products/Code/Sku/LARGE/Image Name",
+        actualBuildProductimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildProductimageUtils(MerchantStore, Product, String)}
+   * with {@code store}, {@code product}, {@code imageName}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildProductimageUtils(MerchantStore,
+   * Product, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildProductimageUtils(MerchantStore, Product, String)"
+  })
+  public void testBuildProductimageUtilsWithStoreProductImageName3() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn(null);
+
+    Product product = mock(Product.class);
+    when(product.getSku()).thenReturn("Sku");
+
+    // Act
+    String actualBuildProductimageUtilsResult =
+        localImageFilePathUtils.buildProductimageUtils(store, product, "Image Name");
+
+    // Assert
+    verify(product).getSku();
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "http://localhost/static/products/Code/Sku/LARGE/Image Name",
+        actualBuildProductimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildProductimageUtils(MerchantStore, String, String)} with
+   * {@code store}, {@code sku}, {@code imageName}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildProductimageUtils(MerchantStore,
+   * String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildProductimageUtils(MerchantStore, String, String)"
+  })
+  public void testBuildProductimageUtilsWithStoreSkuImageName() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    LocalImageFilePathUtils localImageFilePathUtils = new LocalImageFilePathUtils();
+    localImageFilePathUtils.setContentUrlPath("https://example.org/example");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildProductimageUtilsResult =
+        localImageFilePathUtils.buildProductimageUtils(store, "Sku", "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    assertEquals(
+        "https://example.org/example/static/products/Code/Sku/LARGE/Image Name",
+        actualBuildProductimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildProductimageUtils(MerchantStore, String, String)} with
+   * {@code store}, {@code sku}, {@code imageName}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildProductimageUtils(MerchantStore,
+   * String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildProductimageUtils(MerchantStore, String, String)"
+  })
+  public void testBuildProductimageUtilsWithStoreSkuImageName2() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn("Domain Name");
+
+    // Act
+    String actualBuildProductimageUtilsResult =
+        localImageFilePathUtils.buildProductimageUtils(store, "Sku", "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    verify(store, atLeast(1)).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "Domain Name/static/products/Code/Sku/LARGE/Image Name",
+        actualBuildProductimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildProductimageUtils(MerchantStore, String, String)} with
+   * {@code store}, {@code sku}, {@code imageName}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildProductimageUtils(MerchantStore,
+   * String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildProductimageUtils(MerchantStore, String, String)"
+  })
+  public void testBuildProductimageUtilsWithStoreSkuImageName3() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn(null);
+
+    // Act
+    String actualBuildProductimageUtilsResult =
+        localImageFilePathUtils.buildProductimageUtils(store, "Sku", "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "http://localhost/static/products/Code/Sku/LARGE/Image Name",
+        actualBuildProductimageUtilsResult);
   }
 
   /**
@@ -354,296 +861,214 @@ public class LocalImageFilePathUtilsDiffblueTest {
     "String LocalImageFilePathUtils.buildLargeProductimageUtils(MerchantStore, String, String)"
   })
   public void testBuildLargeProductimageUtils() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
     // Arrange
-    localImageFilePathUtils.setContentUrlPath("foo");
+    LocalImageFilePathUtils localImageFilePathUtils = new LocalImageFilePathUtils();
+    localImageFilePathUtils.setContentUrlPath("https://example.org/example");
 
-    AuditSection audit = new AuditSection();
-    audit.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setModifiedBy("JaneDoe");
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
 
-    GeoZone geoZone = new GeoZone();
-    geoZone.setCode("Code");
-    geoZone.setCountries(new ArrayList<>());
-    geoZone.setDescriptions(new ArrayList<>());
-    geoZone.setId(1L);
-    geoZone.setName("Name");
+    // Act
+    String actualBuildLargeProductimageUtilsResult =
+        localImageFilePathUtils.buildLargeProductimageUtils(store, "Sku", "Image Name");
 
-    Country country = new Country();
-    country.setDescriptions(new HashSet<>());
-    country.setGeoZone(geoZone);
-    country.setId(1);
-    country.setIsoCode("Iso Code");
-    country.setName("Name");
-    country.setSupported(true);
-    country.setZones(new HashSet<>());
-
-    Currency currency = new Currency();
-    currency.setId(1L);
-    currency.setName("Name");
-    currency.setSupported(true);
-
-    AuditSection auditSection = new AuditSection();
-    auditSection.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setModifiedBy("JaneDoe");
-
-    Language defaultLanguage = new Language();
-    defaultLanguage.setAuditSection(auditSection);
-    defaultLanguage.setCode("Code");
-    defaultLanguage.setId(1);
-    defaultLanguage.setSortOrder(1);
-
-    AuditSection audit2 = new AuditSection();
-    audit2.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit2.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit2.setModifiedBy("JaneDoe");
-
-    GeoZone geoZone2 = new GeoZone();
-    geoZone2.setCode("Code");
-    geoZone2.setCountries(new ArrayList<>());
-    geoZone2.setDescriptions(new ArrayList<>());
-    geoZone2.setId(1L);
-    geoZone2.setName("Name");
-
-    Country country2 = new Country();
-    country2.setDescriptions(new HashSet<>());
-    country2.setGeoZone(geoZone2);
-    country2.setId(1);
-    country2.setIsoCode("Iso Code");
-    country2.setName("Name");
-    country2.setSupported(true);
-    country2.setZones(new HashSet<>());
-
-    Currency currency2 = new Currency();
-    currency2.setId(1L);
-    currency2.setName("Name");
-    currency2.setSupported(true);
-
-    AuditSection auditSection2 = new AuditSection();
-    auditSection2.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection2.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection2.setModifiedBy("JaneDoe");
-
-    Language defaultLanguage2 = new Language();
-    defaultLanguage2.setAuditSection(auditSection2);
-    defaultLanguage2.setCode("Code");
-    defaultLanguage2.setId(1);
-    defaultLanguage2.setSortOrder(1);
-
-    AuditSection audit3 = new AuditSection();
-    audit3.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit3.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit3.setModifiedBy("JaneDoe");
-
-    Country country3 = new Country();
-    country3.setDescriptions(new HashSet<>());
-    country3.setGeoZone(new GeoZone());
-    country3.setId(1);
-    country3.setIsoCode("Iso Code");
-    country3.setName("Name");
-    country3.setSupported(true);
-    country3.setZones(new HashSet<>());
-
-    Currency currency3 = new Currency();
-    currency3.setId(1L);
-    currency3.setName("Name");
-    currency3.setSupported(true);
-
-    Language defaultLanguage3 = new Language();
-    defaultLanguage3.setAuditSection(new AuditSection());
-    defaultLanguage3.setCode("Code");
-    defaultLanguage3.setId(1);
-    defaultLanguage3.setSortOrder(1);
-
-    MerchantStore parent = new MerchantStore();
-    parent.setAuditSection(new AuditSection());
-    parent.setCode("Code");
-    parent.setContinueshoppingurl("https://example.org/example");
-    parent.setCountry(new Country());
-    parent.setCurrency(new Currency());
-    parent.setCurrencyFormatNational(true);
-    parent.setDateBusinessSince("2020-03-01");
-    parent.setDefaultLanguage(new Language());
-    parent.setDomainName("Domain Name");
-    parent.setId(1);
-    parent.setInBusinessSince(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    parent.setInvoiceTemplate("Invoice Template");
-    parent.setLanguages(new ArrayList<>());
-    parent.setParent(new MerchantStore());
-    parent.setRetailer(true);
-    parent.setSeizeunitcode("42");
-    parent.setStoreEmailAddress("42 Main St");
-    parent.setStoreLogo("Store Logo");
-    parent.setStoreTemplate("Store Template");
-    parent.setStoreaddress("42 Main St");
-    parent.setStorecity("Storecity");
-    parent.setStorename("Storename");
-    parent.setStorephone("6625550144");
-    parent.setStorepostalcode("Storepostalcode");
-    parent.setStores(new HashSet<>());
-    parent.setStorestateprovince("Storestateprovince");
-    parent.setUseCache(true);
-    parent.setWeightunitcode("42");
-    parent.setZone(new Zone());
-
-    Zone zone = new Zone();
-    zone.setCode("Code");
-    zone.setCountry(new Country());
-    zone.setDescriptons(new ArrayList<>());
-    zone.setId(1L);
-    zone.setName("Name");
-
-    MerchantStore parent2 = new MerchantStore();
-    parent2.setAuditSection(audit3);
-    parent2.setCode("Code");
-    parent2.setContinueshoppingurl("https://example.org/example");
-    parent2.setCountry(country3);
-    parent2.setCurrency(currency3);
-    parent2.setCurrencyFormatNational(true);
-    parent2.setDateBusinessSince("2020-03-01");
-    parent2.setDefaultLanguage(defaultLanguage3);
-    parent2.setDomainName("Domain Name");
-    parent2.setId(1);
-    parent2.setInBusinessSince(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    parent2.setInvoiceTemplate("Invoice Template");
-    parent2.setLanguages(new ArrayList<>());
-    parent2.setParent(parent);
-    parent2.setRetailer(true);
-    parent2.setSeizeunitcode("42");
-    parent2.setStoreEmailAddress("42 Main St");
-    parent2.setStoreLogo("Store Logo");
-    parent2.setStoreTemplate("Store Template");
-    parent2.setStoreaddress("42 Main St");
-    parent2.setStorecity("Storecity");
-    parent2.setStorename("Storename");
-    parent2.setStorephone("6625550144");
-    parent2.setStorepostalcode("Storepostalcode");
-    parent2.setStores(new HashSet<>());
-    parent2.setStorestateprovince("Storestateprovince");
-    parent2.setUseCache(true);
-    parent2.setWeightunitcode("42");
-    parent2.setZone(zone);
-
-    Country country4 = new Country();
-    country4.setDescriptions(new HashSet<>());
-    country4.setGeoZone(new GeoZone());
-    country4.setId(1);
-    country4.setIsoCode("Iso Code");
-    country4.setName("Name");
-    country4.setSupported(true);
-    country4.setZones(new HashSet<>());
-
-    Zone zone2 = new Zone();
-    zone2.setCode("Code");
-    zone2.setCountry(country4);
-    zone2.setDescriptons(new ArrayList<>());
-    zone2.setId(1L);
-    zone2.setName("Name");
-
-    MerchantStore parent3 = new MerchantStore();
-    parent3.setAuditSection(audit2);
-    parent3.setCode("Code");
-    parent3.setContinueshoppingurl("https://example.org/example");
-    parent3.setCountry(country2);
-    parent3.setCurrency(currency2);
-    parent3.setCurrencyFormatNational(true);
-    parent3.setDateBusinessSince("2020-03-01");
-    parent3.setDefaultLanguage(defaultLanguage2);
-    parent3.setDomainName("Domain Name");
-    parent3.setId(1);
-    parent3.setInBusinessSince(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    parent3.setInvoiceTemplate("Invoice Template");
-    parent3.setLanguages(new ArrayList<>());
-    parent3.setParent(parent2);
-    parent3.setRetailer(true);
-    parent3.setSeizeunitcode("42");
-    parent3.setStoreEmailAddress("42 Main St");
-    parent3.setStoreLogo("Store Logo");
-    parent3.setStoreTemplate("Store Template");
-    parent3.setStoreaddress("42 Main St");
-    parent3.setStorecity("Storecity");
-    parent3.setStorename("Storename");
-    parent3.setStorephone("6625550144");
-    parent3.setStorepostalcode("Storepostalcode");
-    parent3.setStores(new HashSet<>());
-    parent3.setStorestateprovince("Storestateprovince");
-    parent3.setUseCache(true);
-    parent3.setWeightunitcode("42");
-    parent3.setZone(zone2);
-
-    GeoZone geoZone3 = new GeoZone();
-    geoZone3.setCode("Code");
-    geoZone3.setCountries(new ArrayList<>());
-    geoZone3.setDescriptions(new ArrayList<>());
-    geoZone3.setId(1L);
-    geoZone3.setName("Name");
-
-    Country country5 = new Country();
-    country5.setDescriptions(new HashSet<>());
-    country5.setGeoZone(geoZone3);
-    country5.setId(1);
-    country5.setIsoCode("Iso Code");
-    country5.setName("Name");
-    country5.setSupported(true);
-    country5.setZones(new HashSet<>());
-
-    Zone zone3 = new Zone();
-    zone3.setCode("Code");
-    zone3.setCountry(country5);
-    zone3.setDescriptons(new ArrayList<>());
-    zone3.setId(1L);
-    zone3.setName("Name");
-
-    MerchantStore store = new MerchantStore();
-    store.setAuditSection(audit);
-    store.setCode("Code");
-    store.setContinueshoppingurl("https://example.org/example");
-    store.setCountry(country);
-    store.setCurrency(currency);
-    store.setCurrencyFormatNational(true);
-    store.setDateBusinessSince("2020-03-01");
-    store.setDefaultLanguage(defaultLanguage);
-    store.setId(1);
-    store.setInBusinessSince(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    store.setInvoiceTemplate("Invoice Template");
-    store.setLanguages(new ArrayList<>());
-    store.setParent(parent3);
-    store.setRetailer(true);
-    store.setSeizeunitcode("42");
-    store.setStoreEmailAddress("42 Main St");
-    store.setStoreLogo("Store Logo");
-    store.setStoreTemplate("Store Template");
-    store.setStoreaddress("42 Main St");
-    store.setStorecity("Storecity");
-    store.setStorename("Storename");
-    store.setStorephone("6625550144");
-    store.setStorepostalcode("Storepostalcode");
-    store.setStores(new HashSet<>());
-    store.setStorestateprovince("Storestateprovince");
-    store.setUseCache(true);
-    store.setWeightunitcode("42");
-    store.setZone(zone3);
-    store.setDomainName(null);
-
-    // Act and Assert
+    // Assert
+    verify(store).getCode();
     assertEquals(
-        "foo/static/products/Code/Sku/LARGE/Image Name",
-        localImageFilePathUtils.buildLargeProductimageUtils(store, "Sku", "Image Name"));
+        "https://example.org/example/static/products/Code/Sku/LARGE/Image Name",
+        actualBuildLargeProductimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildLargeProductimageUtils(MerchantStore, String,
+   * String)}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildLargeProductimageUtils(MerchantStore,
+   * String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildLargeProductimageUtils(MerchantStore, String, String)"
+  })
+  public void testBuildLargeProductimageUtils2() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn("Domain Name");
+
+    // Act
+    String actualBuildLargeProductimageUtilsResult =
+        localImageFilePathUtils.buildLargeProductimageUtils(store, "Sku", "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    verify(store, atLeast(1)).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "Domain Name/static/products/Code/Sku/LARGE/Image Name",
+        actualBuildLargeProductimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildLargeProductimageUtils(MerchantStore, String,
+   * String)}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildLargeProductimageUtils(MerchantStore,
+   * String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildLargeProductimageUtils(MerchantStore, String, String)"
+  })
+  public void testBuildLargeProductimageUtils3() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn(null);
+
+    // Act
+    String actualBuildLargeProductimageUtilsResult =
+        localImageFilePathUtils.buildLargeProductimageUtils(store, "Sku", "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "http://localhost/static/products/Code/Sku/LARGE/Image Name",
+        actualBuildLargeProductimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildStoreLogoFilePath(MerchantStore)}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildStoreLogoFilePath(MerchantStore)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String LocalImageFilePathUtils.buildStoreLogoFilePath(MerchantStore)"})
+  public void testBuildStoreLogoFilePath() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    LocalImageFilePathUtils localImageFilePathUtils = new LocalImageFilePathUtils();
+    localImageFilePathUtils.setContentUrlPath("https://example.org/example");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getStoreLogo()).thenReturn("Store Logo");
+
+    // Act
+    String actualBuildStoreLogoFilePathResult =
+        localImageFilePathUtils.buildStoreLogoFilePath(store);
+
+    // Assert
+    verify(store).getCode();
+    verify(store).getStoreLogo();
+    assertEquals(
+        "https://example.org/example/static/files/Code/LOGO/Store Logo",
+        actualBuildStoreLogoFilePathResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildStoreLogoFilePath(MerchantStore)}.
+   *
+   * <ul>
+   *   <li>Then return {@code Domain Name/static/files/Code/LOGO/Store Logo}.
+   * </ul>
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildStoreLogoFilePath(MerchantStore)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String LocalImageFilePathUtils.buildStoreLogoFilePath(MerchantStore)"})
+  public void testBuildStoreLogoFilePath_thenReturnDomainNameStaticFilesCodeLogoStoreLogo() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn("Domain Name");
+    when(store.getStoreLogo()).thenReturn("Store Logo");
+
+    // Act
+    String actualBuildStoreLogoFilePathResult =
+        localImageFilePathUtils.buildStoreLogoFilePath(store);
+
+    // Assert
+    verify(store).getCode();
+    verify(store, atLeast(1)).getDomainName();
+    verify(store).getStoreLogo();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "Domain Name/static/files/Code/LOGO/Store Logo", actualBuildStoreLogoFilePathResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildStoreLogoFilePath(MerchantStore)}.
+   *
+   * <ul>
+   *   <li>Then return {@code http://localhost/static/files/Code/LOGO/Store Logo}.
+   * </ul>
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#buildStoreLogoFilePath(MerchantStore)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String LocalImageFilePathUtils.buildStoreLogoFilePath(MerchantStore)"})
+  public void testBuildStoreLogoFilePath_thenReturnHttpLocalhostStaticFilesCodeLogoStoreLogo() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn(null);
+    when(store.getStoreLogo()).thenReturn("Store Logo");
+
+    // Act
+    String actualBuildStoreLogoFilePathResult =
+        localImageFilePathUtils.buildStoreLogoFilePath(store);
+
+    // Assert
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(store).getStoreLogo();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "http://localhost/static/files/Code/LOGO/Store Logo", actualBuildStoreLogoFilePathResult);
   }
 
   /**
@@ -659,295 +1084,113 @@ public class LocalImageFilePathUtilsDiffblueTest {
     "String LocalImageFilePathUtils.buildProductPropertyimageUtils(MerchantStore, String)"
   })
   public void testBuildProductPropertyimageUtils() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
     // Arrange
-    localImageFilePathUtils.setContentUrlPath("foo");
+    LocalImageFilePathUtils localImageFilePathUtils = new LocalImageFilePathUtils();
+    localImageFilePathUtils.setContentUrlPath("https://example.org/example");
 
-    AuditSection audit = new AuditSection();
-    audit.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setModifiedBy("JaneDoe");
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
 
-    GeoZone geoZone = new GeoZone();
-    geoZone.setCode("Code");
-    geoZone.setCountries(new ArrayList<>());
-    geoZone.setDescriptions(new ArrayList<>());
-    geoZone.setId(1L);
-    geoZone.setName("Name");
+    // Act
+    String actualBuildProductPropertyimageUtilsResult =
+        localImageFilePathUtils.buildProductPropertyimageUtils(store, "Image Name");
 
-    Country country = new Country();
-    country.setDescriptions(new HashSet<>());
-    country.setGeoZone(geoZone);
-    country.setId(1);
-    country.setIsoCode("Iso Code");
-    country.setName("Name");
-    country.setSupported(true);
-    country.setZones(new HashSet<>());
-
-    Currency currency = new Currency();
-    currency.setId(1L);
-    currency.setName("Name");
-    currency.setSupported(true);
-
-    AuditSection auditSection = new AuditSection();
-    auditSection.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setModifiedBy("JaneDoe");
-
-    Language defaultLanguage = new Language();
-    defaultLanguage.setAuditSection(auditSection);
-    defaultLanguage.setCode("Code");
-    defaultLanguage.setId(1);
-    defaultLanguage.setSortOrder(1);
-
-    AuditSection audit2 = new AuditSection();
-    audit2.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit2.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit2.setModifiedBy("JaneDoe");
-
-    GeoZone geoZone2 = new GeoZone();
-    geoZone2.setCode("Code");
-    geoZone2.setCountries(new ArrayList<>());
-    geoZone2.setDescriptions(new ArrayList<>());
-    geoZone2.setId(1L);
-    geoZone2.setName("Name");
-
-    Country country2 = new Country();
-    country2.setDescriptions(new HashSet<>());
-    country2.setGeoZone(geoZone2);
-    country2.setId(1);
-    country2.setIsoCode("Iso Code");
-    country2.setName("Name");
-    country2.setSupported(true);
-    country2.setZones(new HashSet<>());
-
-    Currency currency2 = new Currency();
-    currency2.setId(1L);
-    currency2.setName("Name");
-    currency2.setSupported(true);
-
-    AuditSection auditSection2 = new AuditSection();
-    auditSection2.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection2.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection2.setModifiedBy("JaneDoe");
-
-    Language defaultLanguage2 = new Language();
-    defaultLanguage2.setAuditSection(auditSection2);
-    defaultLanguage2.setCode("Code");
-    defaultLanguage2.setId(1);
-    defaultLanguage2.setSortOrder(1);
-
-    AuditSection audit3 = new AuditSection();
-    audit3.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit3.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit3.setModifiedBy("JaneDoe");
-
-    Country country3 = new Country();
-    country3.setDescriptions(new HashSet<>());
-    country3.setGeoZone(new GeoZone());
-    country3.setId(1);
-    country3.setIsoCode("Iso Code");
-    country3.setName("Name");
-    country3.setSupported(true);
-    country3.setZones(new HashSet<>());
-
-    Currency currency3 = new Currency();
-    currency3.setId(1L);
-    currency3.setName("Name");
-    currency3.setSupported(true);
-
-    Language defaultLanguage3 = new Language();
-    defaultLanguage3.setAuditSection(new AuditSection());
-    defaultLanguage3.setCode("Code");
-    defaultLanguage3.setId(1);
-    defaultLanguage3.setSortOrder(1);
-
-    MerchantStore parent = new MerchantStore();
-    parent.setAuditSection(new AuditSection());
-    parent.setCode("Code");
-    parent.setContinueshoppingurl("https://example.org/example");
-    parent.setCountry(new Country());
-    parent.setCurrency(new Currency());
-    parent.setCurrencyFormatNational(true);
-    parent.setDateBusinessSince("2020-03-01");
-    parent.setDefaultLanguage(new Language());
-    parent.setDomainName("Domain Name");
-    parent.setId(1);
-    parent.setInBusinessSince(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    parent.setInvoiceTemplate("Invoice Template");
-    parent.setLanguages(new ArrayList<>());
-    parent.setParent(new MerchantStore());
-    parent.setRetailer(true);
-    parent.setSeizeunitcode("42");
-    parent.setStoreEmailAddress("42 Main St");
-    parent.setStoreLogo("Store Logo");
-    parent.setStoreTemplate("Store Template");
-    parent.setStoreaddress("42 Main St");
-    parent.setStorecity("Storecity");
-    parent.setStorename("Storename");
-    parent.setStorephone("6625550144");
-    parent.setStorepostalcode("Storepostalcode");
-    parent.setStores(new HashSet<>());
-    parent.setStorestateprovince("Storestateprovince");
-    parent.setUseCache(true);
-    parent.setWeightunitcode("42");
-    parent.setZone(new Zone());
-
-    Zone zone = new Zone();
-    zone.setCode("Code");
-    zone.setCountry(new Country());
-    zone.setDescriptons(new ArrayList<>());
-    zone.setId(1L);
-    zone.setName("Name");
-
-    MerchantStore parent2 = new MerchantStore();
-    parent2.setAuditSection(audit3);
-    parent2.setCode("Code");
-    parent2.setContinueshoppingurl("https://example.org/example");
-    parent2.setCountry(country3);
-    parent2.setCurrency(currency3);
-    parent2.setCurrencyFormatNational(true);
-    parent2.setDateBusinessSince("2020-03-01");
-    parent2.setDefaultLanguage(defaultLanguage3);
-    parent2.setDomainName("Domain Name");
-    parent2.setId(1);
-    parent2.setInBusinessSince(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    parent2.setInvoiceTemplate("Invoice Template");
-    parent2.setLanguages(new ArrayList<>());
-    parent2.setParent(parent);
-    parent2.setRetailer(true);
-    parent2.setSeizeunitcode("42");
-    parent2.setStoreEmailAddress("42 Main St");
-    parent2.setStoreLogo("Store Logo");
-    parent2.setStoreTemplate("Store Template");
-    parent2.setStoreaddress("42 Main St");
-    parent2.setStorecity("Storecity");
-    parent2.setStorename("Storename");
-    parent2.setStorephone("6625550144");
-    parent2.setStorepostalcode("Storepostalcode");
-    parent2.setStores(new HashSet<>());
-    parent2.setStorestateprovince("Storestateprovince");
-    parent2.setUseCache(true);
-    parent2.setWeightunitcode("42");
-    parent2.setZone(zone);
-
-    Country country4 = new Country();
-    country4.setDescriptions(new HashSet<>());
-    country4.setGeoZone(new GeoZone());
-    country4.setId(1);
-    country4.setIsoCode("Iso Code");
-    country4.setName("Name");
-    country4.setSupported(true);
-    country4.setZones(new HashSet<>());
-
-    Zone zone2 = new Zone();
-    zone2.setCode("Code");
-    zone2.setCountry(country4);
-    zone2.setDescriptons(new ArrayList<>());
-    zone2.setId(1L);
-    zone2.setName("Name");
-
-    MerchantStore parent3 = new MerchantStore();
-    parent3.setAuditSection(audit2);
-    parent3.setCode("Code");
-    parent3.setContinueshoppingurl("https://example.org/example");
-    parent3.setCountry(country2);
-    parent3.setCurrency(currency2);
-    parent3.setCurrencyFormatNational(true);
-    parent3.setDateBusinessSince("2020-03-01");
-    parent3.setDefaultLanguage(defaultLanguage2);
-    parent3.setDomainName("Domain Name");
-    parent3.setId(1);
-    parent3.setInBusinessSince(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    parent3.setInvoiceTemplate("Invoice Template");
-    parent3.setLanguages(new ArrayList<>());
-    parent3.setParent(parent2);
-    parent3.setRetailer(true);
-    parent3.setSeizeunitcode("42");
-    parent3.setStoreEmailAddress("42 Main St");
-    parent3.setStoreLogo("Store Logo");
-    parent3.setStoreTemplate("Store Template");
-    parent3.setStoreaddress("42 Main St");
-    parent3.setStorecity("Storecity");
-    parent3.setStorename("Storename");
-    parent3.setStorephone("6625550144");
-    parent3.setStorepostalcode("Storepostalcode");
-    parent3.setStores(new HashSet<>());
-    parent3.setStorestateprovince("Storestateprovince");
-    parent3.setUseCache(true);
-    parent3.setWeightunitcode("42");
-    parent3.setZone(zone2);
-
-    GeoZone geoZone3 = new GeoZone();
-    geoZone3.setCode("Code");
-    geoZone3.setCountries(new ArrayList<>());
-    geoZone3.setDescriptions(new ArrayList<>());
-    geoZone3.setId(1L);
-    geoZone3.setName("Name");
-
-    Country country5 = new Country();
-    country5.setDescriptions(new HashSet<>());
-    country5.setGeoZone(geoZone3);
-    country5.setId(1);
-    country5.setIsoCode("Iso Code");
-    country5.setName("Name");
-    country5.setSupported(true);
-    country5.setZones(new HashSet<>());
-
-    Zone zone3 = new Zone();
-    zone3.setCode("Code");
-    zone3.setCountry(country5);
-    zone3.setDescriptons(new ArrayList<>());
-    zone3.setId(1L);
-    zone3.setName("Name");
-
-    MerchantStore store = new MerchantStore();
-    store.setAuditSection(audit);
-    store.setCode("Code");
-    store.setContinueshoppingurl("https://example.org/example");
-    store.setCountry(country);
-    store.setCurrency(currency);
-    store.setCurrencyFormatNational(true);
-    store.setDateBusinessSince("2020-03-01");
-    store.setDefaultLanguage(defaultLanguage);
-    store.setId(1);
-    store.setInBusinessSince(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    store.setInvoiceTemplate("Invoice Template");
-    store.setLanguages(new ArrayList<>());
-    store.setParent(parent3);
-    store.setRetailer(true);
-    store.setSeizeunitcode("42");
-    store.setStoreEmailAddress("42 Main St");
-    store.setStoreLogo("Store Logo");
-    store.setStoreTemplate("Store Template");
-    store.setStoreaddress("42 Main St");
-    store.setStorecity("Storecity");
-    store.setStorename("Storename");
-    store.setStorephone("6625550144");
-    store.setStorepostalcode("Storepostalcode");
-    store.setStores(new HashSet<>());
-    store.setStorestateprovince("Storestateprovince");
-    store.setUseCache(true);
-    store.setWeightunitcode("42");
-    store.setZone(zone3);
-    store.setDomainName(null);
-
-    // Act and Assert
+    // Assert
+    verify(store).getCode();
     assertEquals(
-        "foo/static/files/Code/PROPERTY/Image Name",
-        localImageFilePathUtils.buildProductPropertyimageUtils(store, "Image Name"));
+        "https://example.org/example/static/files/Code/PROPERTY/Image Name",
+        actualBuildProductPropertyimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildProductPropertyimageUtils(MerchantStore, String)}.
+   *
+   * <p>Method under test: {@link
+   * LocalImageFilePathUtils#buildProductPropertyimageUtils(MerchantStore, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildProductPropertyimageUtils(MerchantStore, String)"
+  })
+  public void testBuildProductPropertyimageUtils2() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn("Domain Name");
+
+    // Act
+    String actualBuildProductPropertyimageUtilsResult =
+        localImageFilePathUtils.buildProductPropertyimageUtils(store, "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    verify(store, atLeast(1)).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "Domain Name/static/files/Code/PROPERTY/Image Name",
+        actualBuildProductPropertyimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#buildProductPropertyimageUtils(MerchantStore, String)}.
+   *
+   * <p>Method under test: {@link
+   * LocalImageFilePathUtils#buildProductPropertyimageUtils(MerchantStore, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String LocalImageFilePathUtils.buildProductPropertyimageUtils(MerchantStore, String)"
+  })
+  public void testBuildProductPropertyimageUtils3() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(serverConfig.getApplicationHost()).thenReturn("localhost");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+    when(store.getDomainName()).thenReturn(null);
+
+    // Act
+    String actualBuildProductPropertyimageUtilsResult =
+        localImageFilePathUtils.buildProductPropertyimageUtils(store, "Image Name");
+
+    // Assert
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(serverConfig).getApplicationHost();
+    assertEquals(
+        "http://localhost/static/files/Code/PROPERTY/Image Name",
+        actualBuildProductPropertyimageUtilsResult);
+  }
+
+  /**
+   * Test {@link LocalImageFilePathUtils#getContextPath()}.
+   *
+   * <p>Method under test: {@link LocalImageFilePathUtils#getContextPath()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String LocalImageFilePathUtils.getContextPath()"})
+  public void testGetContextPath() {
+    // Arrange, Act and Assert
+    assertNull(new LocalImageFilePathUtils().getContextPath());
   }
 }

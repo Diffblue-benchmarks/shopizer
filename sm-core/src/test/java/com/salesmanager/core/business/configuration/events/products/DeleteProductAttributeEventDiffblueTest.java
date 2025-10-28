@@ -669,8 +669,9 @@ public class DeleteProductAttributeEventDiffblueTest {
     productOptionValue.setDescriptions(new HashSet<>());
     productOptionValue.setDescriptionsList(new ArrayList<>());
     productOptionValue.setId(1L);
-    productOptionValue.setImage(
-        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8"))));
+    MockMultipartFile image =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    productOptionValue.setImage(image);
     productOptionValue.setMerchantStore(merchantStore7);
     productOptionValue.setProductOptionDisplayOnly(true);
     productOptionValue.setProductOptionValueImage("42");
@@ -1466,10 +1467,10 @@ public class DeleteProductAttributeEventDiffblueTest {
     product2.setType(type2);
     product2.setVariants(new HashSet<>());
 
+    DeleteProductAttributeEvent deleteProductAttributeEvent =
+        new DeleteProductAttributeEvent("Source", productAttribute, product2);
+
     // Act and Assert
-    assertSame(
-        productAttribute,
-        new DeleteProductAttributeEvent("Source", productAttribute, product2)
-            .getProductAttribute());
+    assertSame(productAttribute, deleteProductAttributeEvent.getProductAttribute());
   }
 }

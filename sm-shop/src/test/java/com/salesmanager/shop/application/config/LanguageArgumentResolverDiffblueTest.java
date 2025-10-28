@@ -12,7 +12,6 @@ import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import com.salesmanager.core.model.common.audit.AuditSection;
 import com.salesmanager.core.model.reference.language.Language;
-import com.salesmanager.shop.filter.XssHttpServletRequestWrapper;
 import com.salesmanager.shop.utils.LanguageUtils;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -136,7 +135,7 @@ public class LanguageArgumentResolverDiffblueTest {
         languageArgumentResolver.resolveArgument(
             null,
             mavContainer,
-            new ServletWebRequest(new XssHttpServletRequestWrapper(new MockHttpServletRequest())),
+            new ServletWebRequest(new MockHttpServletRequest()),
             mock(WebDataBinderFactory.class));
 
     // Assert

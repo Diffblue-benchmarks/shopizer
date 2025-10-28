@@ -1,27 +1,23 @@
 package com.salesmanager.shop.admin.security;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import com.salesmanager.core.business.services.user.UserService;
-import com.salesmanager.shop.filter.XssHttpServletRequestWrapper;
+import java.util.Collection;
+import java.util.Set;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import org.apache.catalina.filters.AddDefaultCharsetFilter;
-import org.apache.catalina.filters.AddDefaultCharsetFilter.ResponseWrapper;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.web.DefaultRedirectStrategy;
 import org.springframework.security.web.RedirectStrategy;
 import org.springframework.test.context.ContextConfiguration;
@@ -71,11 +67,6 @@ public class UserAuthenticationSuccessHandlerDiffblueTest {
    * Test {@link UserAuthenticationSuccessHandler#redirectAfterSuccess(HttpServletRequest,
    * HttpServletResponse)}.
    *
-   * <ul>
-   *   <li>Given {@code https://example.org/example}.
-   *   <li>Then calls {@link ResponseWrapper#encodeRedirectURL(String)}.
-   * </ul>
-   *
    * <p>Method under test: {@link
    * UserAuthenticationSuccessHandler#redirectAfterSuccess(HttpServletRequest, HttpServletResponse)}
    */
@@ -85,22 +76,22 @@ public class UserAuthenticationSuccessHandlerDiffblueTest {
   @MethodsUnderTest({
     "void UserAuthenticationSuccessHandler.redirectAfterSuccess(HttpServletRequest, HttpServletResponse)"
   })
-  public void testRedirectAfterSuccess_givenHttpsExampleOrgExample_thenCallsEncodeRedirectURL()
-      throws Exception {
+  public void testRedirectAfterSuccess() throws Exception {
     // Arrange
-    XssHttpServletRequestWrapper request =
-        new XssHttpServletRequestWrapper(new MockHttpServletRequest());
-    ResponseWrapper response = mock(ResponseWrapper.class);
-    when(response.encodeRedirectURL(Mockito.<String>any()))
-        .thenReturn("https://example.org/example");
-    doNothing().when(response).sendRedirect(Mockito.<String>any());
+    MockHttpServletRequest request = new MockHttpServletRequest();
+    MockHttpServletResponse response = new MockHttpServletResponse();
 
     // Act
     userAuthenticationSuccessHandler.redirectAfterSuccess(request, response);
 
     // Assert
-    verify(response).encodeRedirectURL("/admin/home.html");
-    verify(response).sendRedirect("https://example.org/example");
+    Collection<String> headerNames = response.getHeaderNames();
+    assertEquals(1, headerNames.size());
+    assertTrue(headerNames instanceof Set);
+    assertEquals("/admin/home.html", response.getRedirectedUrl());
+    assertEquals(302, response.getStatus());
+    assertTrue(headerNames.contains("Location"));
+    assertTrue(response.isCommitted());
   }
 
   /**

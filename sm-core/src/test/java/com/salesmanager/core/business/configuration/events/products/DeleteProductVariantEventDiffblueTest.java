@@ -755,7 +755,8 @@ public class DeleteProductVariantEventDiffblueTest {
     productOptionValue.setDescriptions(new HashSet<>());
     productOptionValue.setDescriptionsList(new ArrayList<>());
     productOptionValue.setId(1L);
-    productOptionValue.setImage(new MockMultipartFile("Name", (InputStream) null));
+    MockMultipartFile image = new MockMultipartFile("Name", (InputStream) null);
+    productOptionValue.setImage(image);
     productOptionValue.setMerchantStore(merchantStore9);
     productOptionValue.setProductOptionDisplayOnly(true);
     productOptionValue.setProductOptionValueImage("42");
@@ -955,7 +956,8 @@ public class DeleteProductVariantEventDiffblueTest {
     productOptionValue2.setDescriptions(new HashSet<>());
     productOptionValue2.setDescriptionsList(new ArrayList<>());
     productOptionValue2.setId(1L);
-    productOptionValue2.setImage(new MockMultipartFile("Name", (InputStream) null));
+    MockMultipartFile image2 = new MockMultipartFile("Name", (InputStream) null);
+    productOptionValue2.setImage(image2);
     productOptionValue2.setMerchantStore(merchantStore12);
     productOptionValue2.setProductOptionDisplayOnly(true);
     productOptionValue2.setProductOptionValueImage("42");
@@ -1760,7 +1762,10 @@ public class DeleteProductVariantEventDiffblueTest {
     product2.setType(type2);
     product2.setVariants(new HashSet<>());
 
+    DeleteProductVariantEvent deleteProductVariantEvent =
+        new DeleteProductVariantEvent("Source", variant, product2);
+
     // Act and Assert
-    assertSame(variant, new DeleteProductVariantEvent("Source", variant, product2).getVariant());
+    assertSame(variant, deleteProductVariantEvent.getVariant());
   }
 }

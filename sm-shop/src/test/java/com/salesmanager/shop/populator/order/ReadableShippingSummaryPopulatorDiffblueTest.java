@@ -44,6 +44,7 @@ public class ReadableShippingSummaryPopulatorDiffblueTest {
     ReadableShippingSummaryPopulator readableShippingSummaryPopulator =
         new ReadableShippingSummaryPopulator();
     readableShippingSummaryPopulator.setPricingService(new PricingServiceImpl());
+
     ShippingSummary source = mock(ShippingSummary.class);
     when(source.isShippingQuote()).thenThrow(new RuntimeException());
 
@@ -79,8 +80,10 @@ public class ReadableShippingSummaryPopulatorDiffblueTest {
     ReadableShippingSummaryPopulator readableShippingSummaryPopulator =
         new ReadableShippingSummaryPopulator();
     readableShippingSummaryPopulator.setPricingService(new PricingServiceImpl());
+
     ShippingSummary source = mock(ShippingSummary.class);
     when(source.isShippingQuote()).thenReturn(true);
+
     ReadableShippingSummary target = mock(ReadableShippingSummary.class);
     doThrow(new RuntimeException()).when(target).setShippingQuote(anyBoolean());
 

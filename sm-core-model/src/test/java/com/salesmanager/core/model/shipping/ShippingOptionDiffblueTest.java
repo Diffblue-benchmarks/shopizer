@@ -14,40 +14,7 @@ public class ShippingOptionDiffblueTest {
    * Test {@link ShippingOption#getOptionPrice()}.
    *
    * <ul>
-   *   <li>Given {@link ShippingOption} (default constructor) OptionPriceText is empty string.
-   * </ul>
-   *
-   * <p>Method under test: {@link ShippingOption#getOptionPrice()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"BigDecimal ShippingOption.getOptionPrice()"})
-  public void testGetOptionPrice_givenShippingOptionOptionPriceTextIsEmptyString() {
-    // Arrange
-    ShippingOption shippingOption = new ShippingOption();
-    shippingOption.setDescription("The characteristics of someone or something");
-    shippingOption.setEstimatedNumberOfDays("42");
-    shippingOption.setNote("Note");
-    shippingOption.setOptionCode("Option Code");
-    shippingOption.setOptionDeliveryDate("2020-03-01");
-    shippingOption.setOptionId("42");
-    shippingOption.setOptionName("Option Name");
-    shippingOption.setOptionShippingDate("2020-03-01");
-    shippingOption.setShippingModuleCode("Shipping Module Code");
-    shippingOption.setShippingQuoteOptionId(1L);
-    shippingOption.setOptionPrice(null);
-    shippingOption.setOptionPriceText("");
-
-    // Act and Assert
-    assertNull(shippingOption.getOptionPrice());
-  }
-
-  /**
-   * Test {@link ShippingOption#getOptionPrice()}.
-   *
-   * <ul>
-   *   <li>Given {@link ShippingOption} (default constructor) OptionPriceText is {@code foo}.
+   *   <li>Given {@link ShippingOption} (default constructor) OptionPrice is {@code null}.
    *   <li>Then return {@code null}.
    * </ul>
    *
@@ -57,41 +24,7 @@ public class ShippingOptionDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"BigDecimal ShippingOption.getOptionPrice()"})
-  public void testGetOptionPrice_givenShippingOptionOptionPriceTextIsFoo_thenReturnNull() {
-    // Arrange
-    ShippingOption shippingOption = new ShippingOption();
-    shippingOption.setDescription("The characteristics of someone or something");
-    shippingOption.setEstimatedNumberOfDays("42");
-    shippingOption.setNote("Note");
-    shippingOption.setOptionCode("Option Code");
-    shippingOption.setOptionDeliveryDate("2020-03-01");
-    shippingOption.setOptionId("42");
-    shippingOption.setOptionName("Option Name");
-    shippingOption.setOptionShippingDate("2020-03-01");
-    shippingOption.setShippingModuleCode("Shipping Module Code");
-    shippingOption.setShippingQuoteOptionId(1L);
-    shippingOption.setOptionPrice(null);
-    shippingOption.setOptionPriceText("foo");
-
-    // Act and Assert
-    assertNull(shippingOption.getOptionPrice());
-  }
-
-  /**
-   * Test {@link ShippingOption#getOptionPrice()}.
-   *
-   * <ul>
-   *   <li>Given {@link ShippingOption} (default constructor) OptionPriceText is space.
-   *   <li>Then return {@code null}.
-   * </ul>
-   *
-   * <p>Method under test: {@link ShippingOption#getOptionPrice()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"BigDecimal ShippingOption.getOptionPrice()"})
-  public void testGetOptionPrice_givenShippingOptionOptionPriceTextIsSpace_thenReturnNull() {
+  public void testGetOptionPrice_givenShippingOptionOptionPriceIsNull_thenReturnNull() {
     // Arrange
     ShippingOption shippingOption = new ShippingOption();
     shippingOption.setDescription("The characteristics of someone or something");
@@ -106,6 +39,51 @@ public class ShippingOptionDiffblueTest {
     shippingOption.setShippingQuoteOptionId(1L);
     shippingOption.setOptionPrice(null);
     shippingOption.setOptionPriceText(" ");
+
+    // Act and Assert
+    assertNull(shippingOption.getOptionPrice());
+  }
+
+  /**
+   * Test {@link ShippingOption#getOptionPrice()}.
+   *
+   * <ul>
+   *   <li>Given {@link ShippingOption} (default constructor) OptionPriceText is empty string.
+   * </ul>
+   *
+   * <p>Method under test: {@link ShippingOption#getOptionPrice()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"BigDecimal ShippingOption.getOptionPrice()"})
+  public void testGetOptionPrice_givenShippingOptionOptionPriceTextIsEmptyString() {
+    // Arrange
+    ShippingOption shippingOption = new ShippingOption();
+    shippingOption.setOptionPriceText("");
+
+    // Act and Assert
+    assertNull(shippingOption.getOptionPrice());
+  }
+
+  /**
+   * Test {@link ShippingOption#getOptionPrice()}.
+   *
+   * <ul>
+   *   <li>Given {@link ShippingOption} (default constructor) OptionPriceText is {@code Option Price
+   *       Text}.
+   * </ul>
+   *
+   * <p>Method under test: {@link ShippingOption#getOptionPrice()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"BigDecimal ShippingOption.getOptionPrice()"})
+  public void testGetOptionPrice_givenShippingOptionOptionPriceTextIsOptionPriceText() {
+    // Arrange
+    ShippingOption shippingOption = new ShippingOption();
+    shippingOption.setOptionPriceText("Option Price Text");
 
     // Act and Assert
     assertNull(shippingOption.getOptionPrice());
@@ -182,17 +160,6 @@ public class ShippingOptionDiffblueTest {
   public void testGetOptionPrice_thenReturnBigDecimalWith42() {
     // Arrange
     ShippingOption shippingOption = new ShippingOption();
-    shippingOption.setDescription("The characteristics of someone or something");
-    shippingOption.setEstimatedNumberOfDays("42");
-    shippingOption.setNote("Note");
-    shippingOption.setOptionCode("Option Code");
-    shippingOption.setOptionDeliveryDate("2020-03-01");
-    shippingOption.setOptionId("42");
-    shippingOption.setOptionName("Option Name");
-    shippingOption.setOptionShippingDate("2020-03-01");
-    shippingOption.setShippingModuleCode("Shipping Module Code");
-    shippingOption.setShippingQuoteOptionId(1L);
-    shippingOption.setOptionPrice(null);
     shippingOption.setOptionPriceText("42");
 
     // Act

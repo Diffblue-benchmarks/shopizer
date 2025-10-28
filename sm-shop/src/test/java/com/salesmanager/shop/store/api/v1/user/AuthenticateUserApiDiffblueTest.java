@@ -1,10 +1,12 @@
 package com.salesmanager.shop.store.api.v1.user;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.shop.store.api.exception.FileUploadExceptionAdvice;
 import com.salesmanager.shop.store.api.exception.RestErrorHandler;
 import com.salesmanager.shop.store.controller.error.ShopErrorController;
@@ -37,7 +39,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -86,24 +87,28 @@ public class AuthenticateUserApiDiffblueTest {
     // Arrange
     when(jWTTokenUtil.generateToken(Mockito.<UserDetails>any())).thenReturn("ABC123");
     when(authenticationManager.authenticate(Mockito.<Authentication>any())).thenReturn(null);
-    when(userDetailsService.loadUserByUsername(Mockito.<String>any()))
-        .thenReturn(new CustomerDetails("janedoe", "iloveyou", new ArrayList<>()));
+    CustomerDetails customerDetails = new CustomerDetails("janedoe", "iloveyou", new ArrayList<>());
+    when(userDetailsService.loadUserByUsername(Mockito.<String>any())).thenReturn(customerDetails);
 
     AuthenticationRequest authenticationRequest = new AuthenticationRequest();
     authenticationRequest.setPassword("iloveyou");
     authenticationRequest.setUsername("janedoe");
-    String content = new ObjectMapper().writeValueAsString(authenticationRequest);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/login")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(authenticationRequest));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(authenticateUserApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound());
+        .andExpect(status().isNotFound());
   }
 
   /**
@@ -132,18 +137,22 @@ public class AuthenticateUserApiDiffblueTest {
     AuthenticationRequest authenticationRequest = new AuthenticationRequest();
     authenticationRequest.setPassword("iloveyou");
     authenticationRequest.setUsername("janedoe");
-    String content = new ObjectMapper().writeValueAsString(authenticationRequest);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/login")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(authenticationRequest));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(authenticateUserApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound());
+        .andExpect(status().isNotFound());
   }
 
   /**
@@ -167,37 +176,43 @@ public class AuthenticateUserApiDiffblueTest {
     when(authenticationManager.authenticate(Mockito.<Authentication>any()))
         .thenReturn(new TestingAuthenticationToken("Principal", "Credentials"));
     ArrayList<GrantedAuthority> authorities = new ArrayList<>();
-    when(userDetailsService.loadUserByUsername(Mockito.<String>any()))
-        .thenReturn(
-            new JWTUser(
-                1L,
-                "janedoe",
-                "Jane",
-                "Doe",
-                "jane.doe@example.org",
-                "iloveyou",
-                authorities,
-                true,
-                Date.from(
-                    LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant())));
+    Date lastPasswordResetDate =
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant());
+
+    JWTUser jwtUser =
+        new JWTUser(
+            1L,
+            "janedoe",
+            "Jane",
+            "Doe",
+            "jane.doe@example.org",
+            "iloveyou",
+            authorities,
+            true,
+            lastPasswordResetDate);
+    when(userDetailsService.loadUserByUsername(Mockito.<String>any())).thenReturn(jwtUser);
 
     AuthenticationRequest authenticationRequest = new AuthenticationRequest();
     authenticationRequest.setPassword("iloveyou");
     authenticationRequest.setUsername("janedoe");
-    String content = new ObjectMapper().writeValueAsString(authenticationRequest);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/login")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(authenticationRequest));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(authenticateUserApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"id\":1,\"token\":\"ABC123\"}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"id\":1,\"token\":\"ABC123\"}"));
   }
 
   /**
@@ -223,20 +238,24 @@ public class AuthenticateUserApiDiffblueTest {
     AuthenticationRequest authenticationRequest = new AuthenticationRequest();
     authenticationRequest.setPassword("iloveyou");
     authenticationRequest.setUsername("janedoe");
-    String content = new ObjectMapper().writeValueAsString(authenticationRequest);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/login")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(authenticationRequest));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(authenticateUserApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("text/plain;charset=ISO-8859-1"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"message\":\"Bad credentials\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("text/plain;charset=ISO-8859-1"))
+        .andExpect(content().string("{\"message\":\"Bad credentials\"}"));
   }
 
   /**
@@ -262,19 +281,22 @@ public class AuthenticateUserApiDiffblueTest {
         .thenReturn(false);
     when(jWTTokenUtil.getUsernameFromToken(Mockito.<String>any())).thenReturn("janedoe");
     ArrayList<GrantedAuthority> authorities = new ArrayList<>();
-    when(userDetailsService.loadUserByUsername(Mockito.<String>any()))
-        .thenReturn(
-            new JWTUser(
-                1L,
-                "janedoe",
-                "Jane",
-                "Doe",
-                "jane.doe@example.org",
-                "iloveyou",
-                authorities,
-                true,
-                Date.from(
-                    LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant())));
+    Date lastPasswordResetDate =
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant());
+
+    JWTUser jwtUser =
+        new JWTUser(
+            1L,
+            "janedoe",
+            "Jane",
+            "Doe",
+            "jane.doe@example.org",
+            "iloveyou",
+            authorities,
+            true,
+            lastPasswordResetDate);
+    when(userDetailsService.loadUserByUsername(Mockito.<String>any())).thenReturn(jwtUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/auth/refresh");
 
@@ -283,7 +305,7 @@ public class AuthenticateUserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400));
+        .andExpect(status().is(400));
   }
 
   /**
@@ -309,19 +331,22 @@ public class AuthenticateUserApiDiffblueTest {
         .thenReturn(true);
     when(jWTTokenUtil.getUsernameFromToken(Mockito.<String>any())).thenReturn("janedoe");
     ArrayList<GrantedAuthority> authorities = new ArrayList<>();
-    when(userDetailsService.loadUserByUsername(Mockito.<String>any()))
-        .thenReturn(
-            new JWTUser(
-                1L,
-                "janedoe",
-                "Jane",
-                "Doe",
-                "jane.doe@example.org",
-                "iloveyou",
-                authorities,
-                true,
-                Date.from(
-                    LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant())));
+    Date lastPasswordResetDate =
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant());
+
+    JWTUser jwtUser =
+        new JWTUser(
+            1L,
+            "janedoe",
+            "Jane",
+            "Doe",
+            "jane.doe@example.org",
+            "iloveyou",
+            authorities,
+            true,
+            lastPasswordResetDate);
+    when(userDetailsService.loadUserByUsername(Mockito.<String>any())).thenReturn(jwtUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/auth/refresh");
 
@@ -330,8 +355,8 @@ public class AuthenticateUserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"id\":1,\"token\":\"ABC123\"}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"id\":1,\"token\":\"ABC123\"}"));
   }
 }

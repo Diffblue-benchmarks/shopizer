@@ -59,13 +59,13 @@ public class StaticContentFileManagerImplDiffblueTest {
 
     StaticContentFileManagerImpl staticContentFileManagerImpl = new StaticContentFileManagerImpl();
     staticContentFileManagerImpl.setUploadFile(uploadFile);
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
 
     InputContentFile inputContentFile = new InputContentFile();
     inputContentFile.setFile(new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
     inputContentFile.setFileContentType(FileContentType.STATIC_FILE);
     inputContentFile.setFileName("foo.txt");
-    inputContentFile.setMimeType("Mime Type");
+    inputContentFile.setMimeType("text/plain");
     inputContentFile.setPath("Path");
 
     // Act
@@ -107,7 +107,7 @@ public class StaticContentFileManagerImplDiffblueTest {
 
     StaticContentFileManagerImpl staticContentFileManagerImpl = new StaticContentFileManagerImpl();
     staticContentFileManagerImpl.setRemoveFile(removeFile);
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
 
     // Act
     staticContentFileManagerImpl.removeFile(
@@ -144,7 +144,8 @@ public class StaticContentFileManagerImplDiffblueTest {
     outputContentFile.setFile(new ByteArrayOutputStream());
     outputContentFile.setFileContentType(FileContentType.STATIC_FILE);
     outputContentFile.setFileName("foo.txt");
-    outputContentFile.setMimeType("Mime Type");
+    outputContentFile.setMimeType("text/plain");
+
     S3StaticContentAssetsManagerImpl getFile = mock(S3StaticContentAssetsManagerImpl.class);
     when(getFile.getFile(
             Mockito.<String>any(),
@@ -155,7 +156,7 @@ public class StaticContentFileManagerImplDiffblueTest {
 
     StaticContentFileManagerImpl staticContentFileManagerImpl = new StaticContentFileManagerImpl();
     staticContentFileManagerImpl.setGetFile(getFile);
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
 
     // Act
     OutputContentFile actualFile =
@@ -195,7 +196,7 @@ public class StaticContentFileManagerImplDiffblueTest {
     // Arrange
     StaticContentFileManagerImpl staticContentFileManagerImpl = new StaticContentFileManagerImpl();
     staticContentFileManagerImpl.setGetFile(CmsStaticContentFileManagerImpl.getInstance());
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
 
     // Act and Assert
     assertTrue(
@@ -229,7 +230,7 @@ public class StaticContentFileManagerImplDiffblueTest {
 
     StaticContentFileManagerImpl staticContentFileManagerImpl = new StaticContentFileManagerImpl();
     staticContentFileManagerImpl.setGetFile(getFile);
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
 
     // Act
     List<OutputContentFile> actualFiles =
@@ -264,7 +265,7 @@ public class StaticContentFileManagerImplDiffblueTest {
 
     StaticContentFileManagerImpl staticContentFileManagerImpl = new StaticContentFileManagerImpl();
     staticContentFileManagerImpl.setRemoveFile(removeFile);
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
 
     // Act
     staticContentFileManagerImpl.removeFiles("Merchant Store Code", path);
@@ -300,7 +301,7 @@ public class StaticContentFileManagerImplDiffblueTest {
 
     StaticContentFileManagerImpl staticContentFileManagerImpl = new StaticContentFileManagerImpl();
     staticContentFileManagerImpl.setRemoveFolder(removeFolder);
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
 
     // Act
     staticContentFileManagerImpl.removeFolder("Merchant Store Code", "Folder Name", path);
@@ -335,7 +336,7 @@ public class StaticContentFileManagerImplDiffblueTest {
 
     StaticContentFileManagerImpl staticContentFileManagerImpl = new StaticContentFileManagerImpl();
     staticContentFileManagerImpl.setAddFolder(addFolder);
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
 
     // Act
     staticContentFileManagerImpl.addFolder("Merchant Store Code", "Folder Name", path);
@@ -368,7 +369,7 @@ public class StaticContentFileManagerImplDiffblueTest {
 
     StaticContentFileManagerImpl staticContentFileManagerImpl = new StaticContentFileManagerImpl();
     staticContentFileManagerImpl.setListFolder(listFolder);
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
 
     // Act
     List<String> actualListFoldersResult =

@@ -23,10 +23,10 @@ public class ContentFileDiffblueTest {
     ImageContentFile imageContentFile = new ImageContentFile();
 
     // Act
-    imageContentFile.setMimeType("Mime Type");
+    imageContentFile.setMimeType("text/plain");
 
     // Assert
-    assertEquals("Mime Type", imageContentFile.getMimeType());
+    assertEquals("text/plain", imageContentFile.getMimeType());
   }
 
   /**

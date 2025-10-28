@@ -4,10 +4,15 @@ import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.google.api.client.http.HttpHeaders;
+import com.google.api.client.http.HttpResponseException;
+import com.google.api.client.http.HttpResponseException.Builder;
 import com.salesmanager.core.business.services.catalog.product.manufacturer.ManufacturerService;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
@@ -34,7 +39,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -78,7 +82,17 @@ public class ProductManufacturerApiDiffblueTest {
   })
   public void testCreate_thenStatusFiveHundredThree() throws Exception {
     // Arrange
-    doThrow(new Exception())
+    Builder builder = new Builder(1, "https://example.org/example", new HttpHeaders());
+
+    Builder setContentResult = builder.setContent("https://example.org/example");
+    HttpResponseException httpResponseException =
+        setContentResult
+            .setHeaders(new HttpHeaders())
+            .setMessage("https://example.org/example")
+            .setStatusCode(1)
+            .setStatusMessage("https://example.org/example")
+            .build();
+    doThrow(httpResponseException)
         .when(manufacturerFacade)
         .saveOrUpdateManufacturer(
             Mockito.<PersistableManufacturer>any(),
@@ -90,18 +104,22 @@ public class ProductManufacturerApiDiffblueTest {
     persistableManufacturer.setDescriptions(new ArrayList<>());
     persistableManufacturer.setId(1L);
     persistableManufacturer.setOrder(1);
-    String content = new ObjectMapper().writeValueAsString(persistableManufacturer);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/manufacturer")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableManufacturer));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productManufacturerApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 
   /**
@@ -135,22 +153,25 @@ public class ProductManufacturerApiDiffblueTest {
     persistableManufacturer.setDescriptions(new ArrayList<>());
     persistableManufacturer.setId(1L);
     persistableManufacturer.setOrder(1);
-    String content = new ObjectMapper().writeValueAsString(persistableManufacturer);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/manufacturer")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableManufacturer));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productManufacturerApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isCreated())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isCreated())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"id\":1,\"code\":\"Code\",\"order\":1,\"descriptions\":[]}"));
+            content().string("{\"id\":1,\"code\":\"Code\",\"order\":1,\"descriptions\":[]}"));
   }
 
   /**
@@ -180,6 +201,7 @@ public class ProductManufacturerApiDiffblueTest {
     when(manufacturerFacade.getManufacturer(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(readableManufacturer);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/manufacturer/{id}", 1L);
 
@@ -188,10 +210,10 @@ public class ProductManufacturerApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"code\":\"Code\",\"order\":1,\"description\":{\"id\":0,\"language\":null,\"name\":null,\"description\":null"
                         + ",\"friendlyUrl\":null,\"keyWords\":null,\"highlights\":null,\"metaDescription\":null,\"title\":null}}"));
@@ -215,9 +237,19 @@ public class ProductManufacturerApiDiffblueTest {
   })
   public void testGet_thenStatusFiveHundredThree() throws Exception {
     // Arrange
+    Builder builder = new Builder(1, "https://example.org/example", new HttpHeaders());
+
+    Builder setContentResult = builder.setContent("https://example.org/example");
     when(manufacturerFacade.getManufacturer(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
-        .thenThrow(new Exception());
+        .thenThrow(
+            setContentResult
+                .setHeaders(new HttpHeaders())
+                .setMessage("https://example.org/example")
+                .setStatusCode(1)
+                .setStatusMessage("https://example.org/example")
+                .build());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/manufacturer/{id}", 1L);
 
@@ -226,7 +258,7 @@ public class ProductManufacturerApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 
   /**
@@ -257,6 +289,7 @@ public class ProductManufacturerApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenReturn(readableManufacturerList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/manufacturers");
 
@@ -265,10 +298,10 @@ public class ProductManufacturerApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"manufacturers\":[]}"));
   }
@@ -291,6 +324,7 @@ public class ProductManufacturerApiDiffblueTest {
     when(manufacturerFacade.getByProductInCategory(
             Mockito.<MerchantStore>any(), Mockito.<Language>any(), Mockito.<Long>any()))
         .thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/category/{id}/manufacturer", 1L);
 
@@ -299,9 +333,9 @@ public class ProductManufacturerApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -332,6 +366,7 @@ public class ProductManufacturerApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenReturn(readableManufacturerList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/manufacturers");
 
@@ -340,10 +375,10 @@ public class ProductManufacturerApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"manufacturers\":[]}"));
   }
@@ -363,6 +398,7 @@ public class ProductManufacturerApiDiffblueTest {
     // Arrange
     when(manufacturerFacade.manufacturerExist(Mockito.<MerchantStore>any(), Mockito.<String>any()))
         .thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/manufacturer/unique").param("code", "foo");
 
@@ -371,9 +407,9 @@ public class ProductManufacturerApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"exists\":true}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"exists\":true}"));
   }
 
   /**
@@ -395,7 +431,17 @@ public class ProductManufacturerApiDiffblueTest {
   })
   public void testUpdate_thenStatusFiveHundredThree() throws Exception {
     // Arrange
-    doThrow(new Exception())
+    Builder builder = new Builder(1, "https://example.org/example", new HttpHeaders());
+
+    Builder setContentResult = builder.setContent("https://example.org/example");
+    HttpResponseException httpResponseException =
+        setContentResult
+            .setHeaders(new HttpHeaders())
+            .setMessage("https://example.org/example")
+            .setStatusCode(1)
+            .setStatusMessage("https://example.org/example")
+            .build();
+    doThrow(httpResponseException)
         .when(manufacturerFacade)
         .saveOrUpdateManufacturer(
             Mockito.<PersistableManufacturer>any(),
@@ -407,18 +453,22 @@ public class ProductManufacturerApiDiffblueTest {
     persistableManufacturer.setDescriptions(new ArrayList<>());
     persistableManufacturer.setId(1L);
     persistableManufacturer.setOrder(1);
-    String content = new ObjectMapper().writeValueAsString(persistableManufacturer);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/manufacturer/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableManufacturer));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productManufacturerApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 
   /**
@@ -452,18 +502,22 @@ public class ProductManufacturerApiDiffblueTest {
     persistableManufacturer.setDescriptions(new ArrayList<>());
     persistableManufacturer.setId(1L);
     persistableManufacturer.setOrder(1);
-    String content = new ObjectMapper().writeValueAsString(persistableManufacturer);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/manufacturer/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableManufacturer));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productManufacturerApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -481,6 +535,7 @@ public class ProductManufacturerApiDiffblueTest {
   public void testDelete() throws Exception {
     // Arrange
     when(manufacturerService.getById(Mockito.<Long>any())).thenThrow(new RuntimeException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/manufacturer/{id}", 1L);
 
@@ -489,6 +544,6 @@ public class ProductManufacturerApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 }

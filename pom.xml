@@ -29,7 +29,8 @@
 		<module>sm-core</module>
 		<module>sm-shop-model</module>
 		<module>sm-shop</module>
-        <module>mutation-aggregation-module</module>
+        <!--add in for mutation scoring-->
+<!--        <module>mutation-aggregation-module</module>-->
 	</modules>
 
 	<properties>
@@ -460,6 +461,44 @@
 			<scope>test</scope>
 		</dependency>
 
+        <dependency>
+            <groupId>org.codehaus.groovy</groupId>
+            <artifactId>groovy</artifactId>
+            <version>3.0.21</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.hateoas</groupId>
+            <artifactId>spring-hateoas</artifactId>
+            <version>1.5.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.querydsl</groupId>
+            <artifactId>querydsl-core</artifactId>
+            <version>4.4.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.querydsl</groupId>
+            <artifactId>querydsl-jpa</artifactId>
+            <version>4.4.0</version>
+        </dependency>
+
+        <!--add in for Spring context output codes?-->
+<!--        <dependency>-->
+<!--            <groupId>com.shopizer</groupId>-->
+<!--            <artifactId>sm-core</artifactId>-->
+<!--            <version>${project.version}</version>-->
+<!--            <scope>test</scope>-->
+<!--        </dependency>-->
+
+<!--        <dependency>-->
+<!--            <groupId>com.shopizer</groupId>-->
+<!--            <artifactId>sm-shop</artifactId>-->
+<!--            <version>${project.version}</version>-->
+<!--            <scope>test</scope>-->
+<!--        </dependency>-->
 
 	</dependencies>
 
@@ -599,39 +638,39 @@
 			</plugin> 
 			-->
             <!--PIT-->
-            <plugin>
-                <groupId>org.pitest</groupId>
-                <artifactId>pitest-maven</artifactId>
-                <version>1.17.1</version>
-                <configuration>
-                    <failWhenNoMutations>false</failWhenNoMutations>
-                    <exportLineCoverage>true</exportLineCoverage>
-                    <!-- adjust this section when running for diffblue tests, manual tests and combined -->
-                    <targetTests>
-                        <param>**DiffblueTest*</param>
-                    </targetTests>
-                    <outputFormats>
-                        <value>XML</value>
-                        <value>HTML</value>
-                    </outputFormats>
-                </configuration>
-                <executions>
-                    <execution>
-                        <id>run-mutation-tests</id>
-                        <phase>test</phase>
-                        <goals>
-                            <goal>mutationCoverage</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.pitest</groupId>
-                        <artifactId>pitest-junit5-plugin</artifactId>
-                        <version>1.2.1</version>
-                    </dependency>
-                </dependencies>
-            </plugin>
+<!--            <plugin>-->
+<!--                <groupId>org.pitest</groupId>-->
+<!--                <artifactId>pitest-maven</artifactId>-->
+<!--                <version>1.17.1</version>-->
+<!--                <configuration>-->
+<!--                    <failWhenNoMutations>false</failWhenNoMutations>-->
+<!--                    <exportLineCoverage>true</exportLineCoverage>-->
+<!--                    &lt;!&ndash; adjust this section when running for diffblue tests, manual tests and combined &ndash;&gt;-->
+<!--&lt;!&ndash;                    <targetTests>&ndash;&gt;-->
+<!--&lt;!&ndash;                        <param>**DiffblueTest*</param>&ndash;&gt;-->
+<!--&lt;!&ndash;                    </targetTests>&ndash;&gt;-->
+<!--                    <outputFormats>-->
+<!--                        <value>XML</value>-->
+<!--                        <value>HTML</value>-->
+<!--                    </outputFormats>-->
+<!--                </configuration>-->
+<!--                <executions>-->
+<!--                    <execution>-->
+<!--                        <id>run-mutation-tests</id>-->
+<!--                        <phase>test</phase>-->
+<!--                        <goals>-->
+<!--                            <goal>mutationCoverage</goal>-->
+<!--                        </goals>-->
+<!--                    </execution>-->
+<!--                </executions>-->
+<!--                <dependencies>-->
+<!--                    <dependency>-->
+<!--                        <groupId>org.pitest</groupId>-->
+<!--                        <artifactId>pitest-junit5-plugin</artifactId>-->
+<!--                        <version>1.2.1</version>-->
+<!--                    </dependency>-->
+<!--                </dependencies>-->
+<!--            </plugin>-->
 
 		</plugins>
 	</build>

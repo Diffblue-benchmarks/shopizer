@@ -3,6 +3,7 @@ package com.salesmanager.shop.populator.order;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
@@ -12,7 +13,7 @@ import com.salesmanager.shop.utils.LabelUtils;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.springframework.beans.BeansException;
-import org.springframework.boot.web.reactive.context.AnnotationConfigReactiveWebApplicationContext;
+import org.springframework.context.ApplicationContext;
 
 public class ReadableOrderSummaryPopulatorDiffblueTest {
   /**
@@ -59,7 +60,7 @@ public class ReadableOrderSummaryPopulatorDiffblueTest {
     ReadableOrderSummaryPopulator actualReadableOrderSummaryPopulator =
         new ReadableOrderSummaryPopulator();
     LabelUtils messages = new LabelUtils();
-    messages.setApplicationContext(new AnnotationConfigReactiveWebApplicationContext());
+    messages.setApplicationContext(mock(ApplicationContext.class));
     actualReadableOrderSummaryPopulator.setMessages(messages);
     PricingServiceImpl pricingService = new PricingServiceImpl();
     actualReadableOrderSummaryPopulator.setPricingService(pricingService);

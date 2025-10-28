@@ -2,12 +2,6 @@ package com.salesmanager.core.business.repositories.user;
 
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
-import static org.mockito.ArgumentMatchers.isA;
-import static org.mockito.Mockito.anyBoolean;
-import static org.mockito.Mockito.anyInt;
-import static org.mockito.Mockito.atLeast;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
@@ -19,19 +13,27 @@ import com.salesmanager.core.model.common.CriteriaOrderBy;
 import com.salesmanager.core.model.common.GenericEntityList;
 import com.salesmanager.core.model.user.User;
 import java.util.ArrayList;
-import java.util.List;
+import javax.persistence.EntityManager;
 import javax.persistence.NoResultException;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.junit.MockitoJUnitRunner;
 
+@RunWith(MockitoJUnitRunner.class)
 public class UserRepositoryImplDiffblueTest {
+  @Mock private EntityManager entityManager;
+
+  @InjectMocks private UserRepositoryImpl userRepositoryImpl;
+
   /**
    * Test {@link UserRepositoryImpl#listByCriteria(Criteria)}.
    *
    * <ul>
-   *   <li>Given empty string.
-   *   <li>When {@link Criteria} {@link Criteria#getStoreCode()} return empty string.
+   *   <li>Given {@code Criteria Order By Field}.
    * </ul>
    *
    * <p>Method under test: {@link UserRepositoryImpl#listByCriteria(Criteria)}
@@ -40,28 +42,11 @@ public class UserRepositoryImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"GenericEntityList UserRepositoryImpl.listByCriteria(Criteria)"})
-  public void testListByCriteria_givenEmptyString_whenCriteriaGetStoreCodeReturnEmptyString()
-      throws ServiceException {
+  public void testListByCriteria_givenCriteriaOrderByField() throws ServiceException {
     // Arrange
-    UserRepositoryImpl userRepositoryImpl = new UserRepositoryImpl();
-    Criteria criteria = mock(Criteria.class);
-    when(criteria.getOrderBy()).thenThrow(new NoResultException("An error occurred"));
-    when(criteria.getCriteriaOrderByField()).thenReturn("Criteria Order By Field");
-    when(criteria.getStoreCode()).thenReturn("");
-    doNothing().when(criteria).setCode(Mockito.<String>any());
-    doNothing().when(criteria).setCriteriaOrderByField(Mockito.<String>any());
-    doNothing().when(criteria).setLanguage(Mockito.<String>any());
-    doNothing().when(criteria).setLegacyPagination(anyBoolean());
-    doNothing().when(criteria).setMaxCount(anyInt());
-    doNothing().when(criteria).setName(Mockito.<String>any());
-    doNothing().when(criteria).setOrderBy(Mockito.<CriteriaOrderBy>any());
-    doNothing().when(criteria).setPageSize(anyInt());
-    doNothing().when(criteria).setSearch(Mockito.<String>any());
-    doNothing().when(criteria).setStartIndex(anyInt());
-    doNothing().when(criteria).setStartPage(anyInt());
-    doNothing().when(criteria).setStoreCode(Mockito.<String>any());
-    doNothing().when(criteria).setStoreIds(Mockito.<List<Integer>>any());
-    doNothing().when(criteria).setUser(Mockito.<String>any());
+    when(entityManager.createQuery(Mockito.<String>any())).thenThrow(new NoResultException());
+
+    Criteria criteria = new Criteria();
     criteria.setCode("Code");
     criteria.setCriteriaOrderByField("Criteria Order By Field");
     criteria.setLanguage("en");
@@ -82,23 +67,9 @@ public class UserRepositoryImplDiffblueTest {
         userRepositoryImpl.listByCriteria(criteria);
 
     // Assert
-    verify(criteria, atLeast(1)).getCriteriaOrderByField();
-    verify(criteria).getOrderBy();
-    verify(criteria).getStoreCode();
-    verify(criteria).setCode("Code");
-    verify(criteria).setCriteriaOrderByField("Criteria Order By Field");
-    verify(criteria).setLanguage("en");
-    verify(criteria).setLegacyPagination(true);
-    verify(criteria).setMaxCount(3);
-    verify(criteria).setName("Name");
-    verify(criteria).setOrderBy(CriteriaOrderBy.ASC);
-    verify(criteria).setPageSize(3);
-    verify(criteria).setSearch("Search");
-    verify(criteria).setStartIndex(1);
-    verify(criteria).setStartPage(1);
-    verify(criteria).setStoreCode("Store Code");
-    verify(criteria).setStoreIds(isA(List.class));
-    verify(criteria).setUser("User");
+    verify(entityManager)
+        .createQuery(
+            "select count(distinct u) from User as u join u.merchantStore um where um.code=:storeCode");
     assertNull(actualListByCriteriaResult);
   }
 
@@ -106,8 +77,8 @@ public class UserRepositoryImplDiffblueTest {
    * Test {@link UserRepositoryImpl#listByCriteria(Criteria)}.
    *
    * <ul>
-   *   <li>Given {@link RuntimeException#RuntimeException()}.
-   *   <li>Then throw {@link ServiceException}.
+   *   <li>Given empty string.
+   *   <li>When {@link Criteria} (default constructor) StoreCode is empty string.
    * </ul>
    *
    * <p>Method under test: {@link UserRepositoryImpl#listByCriteria(Criteria)}
@@ -116,30 +87,59 @@ public class UserRepositoryImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"GenericEntityList UserRepositoryImpl.listByCriteria(Criteria)"})
-  public void testListByCriteria_givenRuntimeException_thenThrowServiceException()
+  public void testListByCriteria_givenEmptyString_whenCriteriaStoreCodeIsEmptyString()
       throws ServiceException {
     // Arrange
-    UserRepositoryImpl userRepositoryImpl = new UserRepositoryImpl();
-    Criteria criteria = mock(Criteria.class);
-    when(criteria.getOrderBy()).thenThrow(new RuntimeException());
-    when(criteria.getCriteriaOrderByField()).thenReturn("Criteria Order By Field");
-    when(criteria.getStoreCode()).thenReturn("Store Code");
-    doNothing().when(criteria).setCode(Mockito.<String>any());
-    doNothing().when(criteria).setCriteriaOrderByField(Mockito.<String>any());
-    doNothing().when(criteria).setLanguage(Mockito.<String>any());
-    doNothing().when(criteria).setLegacyPagination(anyBoolean());
-    doNothing().when(criteria).setMaxCount(anyInt());
-    doNothing().when(criteria).setName(Mockito.<String>any());
-    doNothing().when(criteria).setOrderBy(Mockito.<CriteriaOrderBy>any());
-    doNothing().when(criteria).setPageSize(anyInt());
-    doNothing().when(criteria).setSearch(Mockito.<String>any());
-    doNothing().when(criteria).setStartIndex(anyInt());
-    doNothing().when(criteria).setStartPage(anyInt());
-    doNothing().when(criteria).setStoreCode(Mockito.<String>any());
-    doNothing().when(criteria).setStoreIds(Mockito.<List<Integer>>any());
-    doNothing().when(criteria).setUser(Mockito.<String>any());
+    when(entityManager.createQuery(Mockito.<String>any())).thenThrow(new NoResultException());
+
+    Criteria criteria = new Criteria();
     criteria.setCode("Code");
     criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setLanguage("en");
+    criteria.setLegacyPagination(true);
+    criteria.setMaxCount(3);
+    criteria.setName("Name");
+    criteria.setOrderBy(CriteriaOrderBy.ASC);
+    criteria.setPageSize(3);
+    criteria.setSearch("Search");
+    criteria.setStartIndex(1);
+    criteria.setStartPage(1);
+    criteria.setStoreCode("");
+    criteria.setStoreIds(new ArrayList<>());
+    criteria.setUser("User");
+
+    // Act
+    GenericEntityList<User> actualListByCriteriaResult =
+        userRepositoryImpl.listByCriteria(criteria);
+
+    // Assert
+    verify(entityManager)
+        .createQuery("select count(distinct u) from User as u join u.merchantStore um");
+    assertNull(actualListByCriteriaResult);
+  }
+
+  /**
+   * Test {@link UserRepositoryImpl#listByCriteria(Criteria)}.
+   *
+   * <ul>
+   *   <li>Given {@code null}.
+   *   <li>When {@link Criteria} (default constructor) CriteriaOrderByField is {@code null}.
+   * </ul>
+   *
+   * <p>Method under test: {@link UserRepositoryImpl#listByCriteria(Criteria)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"GenericEntityList UserRepositoryImpl.listByCriteria(Criteria)"})
+  public void testListByCriteria_givenNull_whenCriteriaCriteriaOrderByFieldIsNull()
+      throws ServiceException {
+    // Arrange
+    when(entityManager.createQuery(Mockito.<String>any())).thenThrow(new NoResultException());
+
+    Criteria criteria = new Criteria();
+    criteria.setCode("Code");
+    criteria.setCriteriaOrderByField(null);
     criteria.setLanguage("en");
     criteria.setLegacyPagination(true);
     criteria.setMaxCount(3);
@@ -153,25 +153,15 @@ public class UserRepositoryImplDiffblueTest {
     criteria.setStoreIds(new ArrayList<>());
     criteria.setUser("User");
 
-    // Act and Assert
-    assertThrows(ServiceException.class, () -> userRepositoryImpl.listByCriteria(criteria));
-    verify(criteria, atLeast(1)).getCriteriaOrderByField();
-    verify(criteria).getOrderBy();
-    verify(criteria).getStoreCode();
-    verify(criteria).setCode("Code");
-    verify(criteria).setCriteriaOrderByField("Criteria Order By Field");
-    verify(criteria).setLanguage("en");
-    verify(criteria).setLegacyPagination(true);
-    verify(criteria).setMaxCount(3);
-    verify(criteria).setName("Name");
-    verify(criteria).setOrderBy(CriteriaOrderBy.ASC);
-    verify(criteria).setPageSize(3);
-    verify(criteria).setSearch("Search");
-    verify(criteria).setStartIndex(1);
-    verify(criteria).setStartPage(1);
-    verify(criteria).setStoreCode("Store Code");
-    verify(criteria).setStoreIds(isA(List.class));
-    verify(criteria).setUser("User");
+    // Act
+    GenericEntityList<User> actualListByCriteriaResult =
+        userRepositoryImpl.listByCriteria(criteria);
+
+    // Assert
+    verify(entityManager)
+        .createQuery(
+            "select count(distinct u) from User as u join u.merchantStore um where um.code=:storeCode");
+    assertNull(actualListByCriteriaResult);
   }
 
   /**
@@ -179,7 +169,7 @@ public class UserRepositoryImplDiffblueTest {
    *
    * <ul>
    *   <li>Given space.
-   *   <li>When {@link Criteria} {@link Criteria#getStoreCode()} return space.
+   *   <li>When {@link Criteria} (default constructor) StoreCode is space.
    *   <li>Then return {@code null}.
    * </ul>
    *
@@ -189,65 +179,34 @@ public class UserRepositoryImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"GenericEntityList UserRepositoryImpl.listByCriteria(Criteria)"})
-  public void testListByCriteria_givenSpace_whenCriteriaGetStoreCodeReturnSpace_thenReturnNull()
+  public void testListByCriteria_givenSpace_whenCriteriaStoreCodeIsSpace_thenReturnNull()
       throws ServiceException {
     // Arrange
-    UserRepositoryImpl userRepositoryImpl = new UserRepositoryImpl();
-    Criteria criteria = mock(Criteria.class);
-    when(criteria.getOrderBy()).thenThrow(new NoResultException("An error occurred"));
-    when(criteria.getCriteriaOrderByField()).thenReturn("Criteria Order By Field");
-    when(criteria.getStoreCode()).thenReturn(" ");
-    doNothing().when(criteria).setCode(Mockito.<String>any());
-    doNothing().when(criteria).setCriteriaOrderByField(Mockito.<String>any());
-    doNothing().when(criteria).setLanguage(Mockito.<String>any());
-    doNothing().when(criteria).setLegacyPagination(anyBoolean());
-    doNothing().when(criteria).setMaxCount(anyInt());
-    doNothing().when(criteria).setName(Mockito.<String>any());
-    doNothing().when(criteria).setOrderBy(Mockito.<CriteriaOrderBy>any());
-    doNothing().when(criteria).setPageSize(anyInt());
-    doNothing().when(criteria).setSearch(Mockito.<String>any());
-    doNothing().when(criteria).setStartIndex(anyInt());
-    doNothing().when(criteria).setStartPage(anyInt());
-    doNothing().when(criteria).setStoreCode(Mockito.<String>any());
-    doNothing().when(criteria).setStoreIds(Mockito.<List<Integer>>any());
-    doNothing().when(criteria).setUser(Mockito.<String>any());
+    when(entityManager.createQuery(Mockito.<String>any())).thenThrow(new NoResultException());
+
+    Criteria criteria = new Criteria();
     criteria.setCode("Code");
-    criteria.setCriteriaOrderByField("Criteria Order By Field");
     criteria.setLanguage("en");
-    criteria.setLegacyPagination(true);
-    criteria.setMaxCount(3);
     criteria.setName("Name");
     criteria.setOrderBy(CriteriaOrderBy.ASC);
     criteria.setPageSize(3);
-    criteria.setSearch("Search");
     criteria.setStartIndex(1);
-    criteria.setStartPage(1);
-    criteria.setStoreCode("Store Code");
     criteria.setStoreIds(new ArrayList<>());
     criteria.setUser("User");
+    criteria.setStoreCode(" ");
+    criteria.setCriteriaOrderByField(" ");
+    criteria.setSearch(" ");
+    criteria.setLegacyPagination(false);
+    criteria.setMaxCount(0);
+    criteria.setStartPage(0);
 
     // Act
     GenericEntityList<User> actualListByCriteriaResult =
         userRepositoryImpl.listByCriteria(criteria);
 
     // Assert
-    verify(criteria, atLeast(1)).getCriteriaOrderByField();
-    verify(criteria).getOrderBy();
-    verify(criteria).getStoreCode();
-    verify(criteria).setCode("Code");
-    verify(criteria).setCriteriaOrderByField("Criteria Order By Field");
-    verify(criteria).setLanguage("en");
-    verify(criteria).setLegacyPagination(true);
-    verify(criteria).setMaxCount(3);
-    verify(criteria).setName("Name");
-    verify(criteria).setOrderBy(CriteriaOrderBy.ASC);
-    verify(criteria).setPageSize(3);
-    verify(criteria).setSearch("Search");
-    verify(criteria).setStartIndex(1);
-    verify(criteria).setStartPage(1);
-    verify(criteria).setStoreCode("Store Code");
-    verify(criteria).setStoreIds(isA(List.class));
-    verify(criteria).setUser("User");
+    verify(entityManager)
+        .createQuery("select count(distinct u) from User as u join u.merchantStore um");
     assertNull(actualListByCriteriaResult);
   }
 
@@ -266,27 +225,11 @@ public class UserRepositoryImplDiffblueTest {
   @MethodsUnderTest({"GenericEntityList UserRepositoryImpl.listByCriteria(Criteria)"})
   public void testListByCriteria_givenWhereUmCodeStoreCode() throws ServiceException {
     // Arrange
-    UserRepositoryImpl userRepositoryImpl = new UserRepositoryImpl();
-    Criteria criteria = mock(Criteria.class);
-    when(criteria.getOrderBy()).thenThrow(new NoResultException("An error occurred"));
-    when(criteria.getCriteriaOrderByField()).thenReturn("  where um.code=:storeCode");
-    when(criteria.getStoreCode()).thenReturn("Store Code");
-    doNothing().when(criteria).setCode(Mockito.<String>any());
-    doNothing().when(criteria).setCriteriaOrderByField(Mockito.<String>any());
-    doNothing().when(criteria).setLanguage(Mockito.<String>any());
-    doNothing().when(criteria).setLegacyPagination(anyBoolean());
-    doNothing().when(criteria).setMaxCount(anyInt());
-    doNothing().when(criteria).setName(Mockito.<String>any());
-    doNothing().when(criteria).setOrderBy(Mockito.<CriteriaOrderBy>any());
-    doNothing().when(criteria).setPageSize(anyInt());
-    doNothing().when(criteria).setSearch(Mockito.<String>any());
-    doNothing().when(criteria).setStartIndex(anyInt());
-    doNothing().when(criteria).setStartPage(anyInt());
-    doNothing().when(criteria).setStoreCode(Mockito.<String>any());
-    doNothing().when(criteria).setStoreIds(Mockito.<List<Integer>>any());
-    doNothing().when(criteria).setUser(Mockito.<String>any());
+    when(entityManager.createQuery(Mockito.<String>any())).thenThrow(new NoResultException());
+
+    Criteria criteria = new Criteria();
     criteria.setCode("Code");
-    criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setCriteriaOrderByField("  where um.code=:storeCode");
     criteria.setLanguage("en");
     criteria.setLegacyPagination(true);
     criteria.setMaxCount(3);
@@ -305,23 +248,9 @@ public class UserRepositoryImplDiffblueTest {
         userRepositoryImpl.listByCriteria(criteria);
 
     // Assert
-    verify(criteria, atLeast(1)).getCriteriaOrderByField();
-    verify(criteria).getOrderBy();
-    verify(criteria).getStoreCode();
-    verify(criteria).setCode("Code");
-    verify(criteria).setCriteriaOrderByField("Criteria Order By Field");
-    verify(criteria).setLanguage("en");
-    verify(criteria).setLegacyPagination(true);
-    verify(criteria).setMaxCount(3);
-    verify(criteria).setName("Name");
-    verify(criteria).setOrderBy(CriteriaOrderBy.ASC);
-    verify(criteria).setPageSize(3);
-    verify(criteria).setSearch("Search");
-    verify(criteria).setStartIndex(1);
-    verify(criteria).setStartPage(1);
-    verify(criteria).setStoreCode("Store Code");
-    verify(criteria).setStoreIds(isA(List.class));
-    verify(criteria).setUser("User");
+    verify(entityManager)
+        .createQuery(
+            "select count(distinct u) from User as u join u.merchantStore um where um.code=:storeCode");
     assertNull(actualListByCriteriaResult);
   }
 
@@ -329,7 +258,7 @@ public class UserRepositoryImplDiffblueTest {
    * Test {@link UserRepositoryImpl#listByCriteria(Criteria)}.
    *
    * <ul>
-   *   <li>Then return {@code null}.
+   *   <li>Then throw {@link ServiceException}.
    * </ul>
    *
    * <p>Method under test: {@link UserRepositoryImpl#listByCriteria(Criteria)}
@@ -338,29 +267,54 @@ public class UserRepositoryImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"GenericEntityList UserRepositoryImpl.listByCriteria(Criteria)"})
-  public void testListByCriteria_thenReturnNull() throws ServiceException {
+  public void testListByCriteria_thenThrowServiceException() throws ServiceException {
     // Arrange
-    UserRepositoryImpl userRepositoryImpl = new UserRepositoryImpl();
-    Criteria criteria = mock(Criteria.class);
-    when(criteria.getOrderBy()).thenThrow(new NoResultException("An error occurred"));
-    when(criteria.getCriteriaOrderByField()).thenReturn("Criteria Order By Field");
-    when(criteria.getStoreCode()).thenReturn("Store Code");
-    doNothing().when(criteria).setCode(Mockito.<String>any());
-    doNothing().when(criteria).setCriteriaOrderByField(Mockito.<String>any());
-    doNothing().when(criteria).setLanguage(Mockito.<String>any());
-    doNothing().when(criteria).setLegacyPagination(anyBoolean());
-    doNothing().when(criteria).setMaxCount(anyInt());
-    doNothing().when(criteria).setName(Mockito.<String>any());
-    doNothing().when(criteria).setOrderBy(Mockito.<CriteriaOrderBy>any());
-    doNothing().when(criteria).setPageSize(anyInt());
-    doNothing().when(criteria).setSearch(Mockito.<String>any());
-    doNothing().when(criteria).setStartIndex(anyInt());
-    doNothing().when(criteria).setStartPage(anyInt());
-    doNothing().when(criteria).setStoreCode(Mockito.<String>any());
-    doNothing().when(criteria).setStoreIds(Mockito.<List<Integer>>any());
-    doNothing().when(criteria).setUser(Mockito.<String>any());
+    when(entityManager.createQuery(Mockito.<String>any())).thenThrow(new RuntimeException());
+
+    Criteria criteria = new Criteria();
     criteria.setCode("Code");
     criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setLanguage("en");
+    criteria.setLegacyPagination(true);
+    criteria.setMaxCount(3);
+    criteria.setName("Name");
+    criteria.setOrderBy(CriteriaOrderBy.ASC);
+    criteria.setPageSize(3);
+    criteria.setSearch("Search");
+    criteria.setStartIndex(1);
+    criteria.setStartPage(1);
+    criteria.setStoreCode("Store Code");
+    criteria.setStoreIds(new ArrayList<>());
+    criteria.setUser("User");
+
+    // Act and Assert
+    assertThrows(ServiceException.class, () -> userRepositoryImpl.listByCriteria(criteria));
+    verify(entityManager)
+        .createQuery(
+            "select count(distinct u) from User as u join u.merchantStore um where um.code=:storeCode");
+  }
+
+  /**
+   * Test {@link UserRepositoryImpl#listByCriteria(Criteria)}.
+   *
+   * <ul>
+   *   <li>When {@link Criteria} (default constructor) CriteriaOrderByField is empty string.
+   * </ul>
+   *
+   * <p>Method under test: {@link UserRepositoryImpl#listByCriteria(Criteria)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"GenericEntityList UserRepositoryImpl.listByCriteria(Criteria)"})
+  public void testListByCriteria_whenCriteriaCriteriaOrderByFieldIsEmptyString()
+      throws ServiceException {
+    // Arrange
+    when(entityManager.createQuery(Mockito.<String>any())).thenThrow(new NoResultException());
+
+    Criteria criteria = new Criteria();
+    criteria.setCode("Code");
+    criteria.setCriteriaOrderByField("");
     criteria.setLanguage("en");
     criteria.setLegacyPagination(true);
     criteria.setMaxCount(3);
@@ -379,23 +333,9 @@ public class UserRepositoryImplDiffblueTest {
         userRepositoryImpl.listByCriteria(criteria);
 
     // Assert
-    verify(criteria, atLeast(1)).getCriteriaOrderByField();
-    verify(criteria).getOrderBy();
-    verify(criteria).getStoreCode();
-    verify(criteria).setCode("Code");
-    verify(criteria).setCriteriaOrderByField("Criteria Order By Field");
-    verify(criteria).setLanguage("en");
-    verify(criteria).setLegacyPagination(true);
-    verify(criteria).setMaxCount(3);
-    verify(criteria).setName("Name");
-    verify(criteria).setOrderBy(CriteriaOrderBy.ASC);
-    verify(criteria).setPageSize(3);
-    verify(criteria).setSearch("Search");
-    verify(criteria).setStartIndex(1);
-    verify(criteria).setStartPage(1);
-    verify(criteria).setStoreCode("Store Code");
-    verify(criteria).setStoreIds(isA(List.class));
-    verify(criteria).setUser("User");
+    verify(entityManager)
+        .createQuery(
+            "select count(distinct u) from User as u join u.merchantStore um where um.code=:storeCode");
     assertNull(actualListByCriteriaResult);
   }
 }

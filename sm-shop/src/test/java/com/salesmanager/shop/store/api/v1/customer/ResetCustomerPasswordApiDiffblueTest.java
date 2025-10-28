@@ -2,10 +2,12 @@ package com.salesmanager.shop.store.api.v1.customer;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.shop.store.api.exception.FileUploadExceptionAdvice;
@@ -27,7 +29,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -80,22 +81,24 @@ public class ResetCustomerPasswordApiDiffblueTest {
     ResetPasswordRequest resetPasswordRequest = new ResetPasswordRequest();
     resetPasswordRequest.setReturnUrl("https://example.org/example");
     resetPasswordRequest.setUsername("janedoe");
-    String content = new ObjectMapper().writeValueAsString(resetPasswordRequest);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/customer/password/reset/request")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(resetPasswordRequest));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(resetCustomerPasswordApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -128,18 +131,22 @@ public class ResetCustomerPasswordApiDiffblueTest {
     ResetPasswordRequest resetPasswordRequest = new ResetPasswordRequest();
     resetPasswordRequest.setReturnUrl("https://example.org/example");
     resetPasswordRequest.setUsername("janedoe");
-    String content = new ObjectMapper().writeValueAsString(resetPasswordRequest);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/customer/password/reset/request")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(resetPasswordRequest));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(resetCustomerPasswordApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -164,6 +171,7 @@ public class ResetCustomerPasswordApiDiffblueTest {
     doThrow(new RestApiException("An error occurred"))
         .when(customerFacade)
         .verifyPasswordRequestToken(Mockito.<String>any(), Mockito.<String>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/customer/{store}/reset/{token}", "Store", "ABC123");
 
@@ -172,11 +180,9 @@ public class ResetCustomerPasswordApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -201,6 +207,7 @@ public class ResetCustomerPasswordApiDiffblueTest {
     doNothing()
         .when(customerFacade)
         .verifyPasswordRequestToken(Mockito.<String>any(), Mockito.<String>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/customer/{store}/reset/{token}", "Store", "ABC123");
 
@@ -209,7 +216,7 @@ public class ResetCustomerPasswordApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -242,22 +249,28 @@ public class ResetCustomerPasswordApiDiffblueTest {
     passwordRequest.setPassword("");
     passwordRequest.setRepeatPassword("iloveyou");
     passwordRequest.setUsername("janedoe");
-    String content = new ObjectMapper().writeValueAsString(passwordRequest);
+
+    MockHttpServletRequestBuilder postResult =
+        MockMvcRequestBuilders.post("/api/v1/customer/{store}/password/{token}", "Store", "ABC123");
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.post("/api/v1/customer/{store}/password/{token}", "Store", "ABC123")
+        postResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(passwordRequest));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(resetCustomerPasswordApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"400\",\"message\":\"Password don't match\"}"));
+            content().string("{\"errorCode\":\"400\",\"message\":\"Password don't match\"}"));
   }
 
   /**
@@ -290,22 +303,28 @@ public class ResetCustomerPasswordApiDiffblueTest {
     passwordRequest.setPassword("?");
     passwordRequest.setRepeatPassword("iloveyou");
     passwordRequest.setUsername("janedoe");
-    String content = new ObjectMapper().writeValueAsString(passwordRequest);
+
+    MockHttpServletRequestBuilder postResult =
+        MockMvcRequestBuilders.post("/api/v1/customer/{store}/password/{token}", "Store", "ABC123");
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.post("/api/v1/customer/{store}/password/{token}", "Store", "ABC123")
+        postResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(passwordRequest));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(resetCustomerPasswordApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"400\",\"message\":\"Password don't match\"}"));
+            content().string("{\"errorCode\":\"400\",\"message\":\"Password don't match\"}"));
   }
 
   /**
@@ -337,22 +356,27 @@ public class ResetCustomerPasswordApiDiffblueTest {
     passwordRequest.setPassword("iloveyou");
     passwordRequest.setRepeatPassword("iloveyou");
     passwordRequest.setUsername("janedoe");
-    String content = new ObjectMapper().writeValueAsString(passwordRequest);
+
+    MockHttpServletRequestBuilder postResult =
+        MockMvcRequestBuilders.post("/api/v1/customer/{store}/password/{token}", "Store", "ABC123");
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.post("/api/v1/customer/{store}/password/{token}", "Store", "ABC123")
+        postResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(passwordRequest));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(resetCustomerPasswordApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -385,18 +409,25 @@ public class ResetCustomerPasswordApiDiffblueTest {
     passwordRequest.setPassword("iloveyou");
     passwordRequest.setRepeatPassword("iloveyou");
     passwordRequest.setUsername("janedoe");
-    String content = new ObjectMapper().writeValueAsString(passwordRequest);
+
+    MockHttpServletRequestBuilder postResult =
+        MockMvcRequestBuilders.post("/api/v1/customer/{store}/password/{token}", "Store", "ABC123");
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.post("/api/v1/customer/{store}/password/{token}", "Store", "ABC123")
+        postResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(passwordRequest));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(resetCustomerPasswordApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -427,21 +458,27 @@ public class ResetCustomerPasswordApiDiffblueTest {
     passwordRequest.setPassword("iloveyou");
     passwordRequest.setRepeatPassword("");
     passwordRequest.setUsername("janedoe");
-    String content = new ObjectMapper().writeValueAsString(passwordRequest);
+
+    MockHttpServletRequestBuilder postResult =
+        MockMvcRequestBuilders.post("/api/v1/customer/{store}/password/{token}", "Store", "ABC123");
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.post("/api/v1/customer/{store}/password/{token}", "Store", "ABC123")
+        postResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(passwordRequest));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(resetCustomerPasswordApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"400\",\"message\":\"Password don't match\"}"));
+            content().string("{\"errorCode\":\"400\",\"message\":\"Password don't match\"}"));
   }
 }

@@ -3,13 +3,13 @@ package com.salesmanager.shop.store.api.v1.customer;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
-import com.salesmanager.shop.filter.XssHttpServletRequestWrapper;
 import com.salesmanager.shop.model.customer.PersistableCustomer;
 import com.salesmanager.shop.model.customer.optin.PersistableCustomerOptin;
 import com.salesmanager.shop.store.api.exception.FileUploadExceptionAdvice;
@@ -18,7 +18,6 @@ import com.salesmanager.shop.store.controller.customer.facade.CustomerFacade;
 import com.salesmanager.shop.store.controller.error.ShopErrorController;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import org.apache.catalina.connector.Response;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
@@ -27,11 +26,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -76,18 +75,22 @@ public class CustomerNewsletterApiDiffblueTest {
     persistableCustomerOptin.setFirstName("Jane");
     persistableCustomerOptin.setId(1L);
     persistableCustomerOptin.setLastName("Doe");
-    String content = new ObjectMapper().writeValueAsString(persistableCustomerOptin);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/newsletter")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCustomerOptin));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(customerNewsletterApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -111,15 +114,14 @@ public class CustomerNewsletterApiDiffblueTest {
     // Arrange
     CustomerNewsletterApi customerNewsletterApi = new CustomerNewsletterApi();
     PersistableCustomer customer = mock(PersistableCustomer.class);
-    XssHttpServletRequestWrapper request =
-        new XssHttpServletRequestWrapper(new MockHttpServletRequest());
+    MockHttpServletRequest request = new MockHttpServletRequest();
 
     // Act and Assert
     assertThrows(
         UnsupportedOperationException.class,
         () ->
             customerNewsletterApi.update(
-                "jane.doe@example.org", customer, request, new Response()));
+                "jane.doe@example.org", customer, request, new MockHttpServletResponse()));
   }
 
   /**
@@ -144,6 +146,6 @@ public class CustomerNewsletterApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(415));
+        .andExpect(status().is(415));
   }
 }

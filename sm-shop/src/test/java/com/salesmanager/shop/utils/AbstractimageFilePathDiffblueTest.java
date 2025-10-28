@@ -34,21 +34,11 @@ import java.util.HashSet;
 import java.util.Properties;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
-import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
 
 @DirtiesContext(classMode = ClassMode.AFTER_EACH_TEST_METHOD)
-@RunWith(MockitoJUnitRunner.class)
 public class AbstractimageFilePathDiffblueTest {
-  @InjectMocks private CloudFilePathUtils cloudFilePathUtils;
-
-  @InjectMocks private ImageFilePathUtils imageFilePathUtils;
-
-  @InjectMocks private Properties properties;
-
   /**
    * Test {@link AbstractimageFilePath#getProperties()}.
    *
@@ -60,14 +50,14 @@ public class AbstractimageFilePathDiffblueTest {
   @MethodsUnderTest({"Properties AbstractimageFilePath.getProperties()"})
   public void testGetProperties() {
     // Arrange
-    CloudFilePathUtils cloudFilePathUtils2 = new CloudFilePathUtils();
+    CloudFilePathUtils cloudFilePathUtils = new CloudFilePathUtils();
 
     // Act
-    Properties actualProperties = cloudFilePathUtils2.getProperties();
+    Properties actualProperties = cloudFilePathUtils.getProperties();
 
     // Assert
     assertTrue(actualProperties.isEmpty());
-    assertSame(cloudFilePathUtils2.properties, actualProperties);
+    assertSame(cloudFilePathUtils.properties, actualProperties);
   }
 
   /**
@@ -81,14 +71,14 @@ public class AbstractimageFilePathDiffblueTest {
   @MethodsUnderTest({"void AbstractimageFilePath.setProperties(Properties)"})
   public void testSetProperties() {
     // Arrange
-    CloudFilePathUtils cloudFilePathUtils2 = new CloudFilePathUtils();
-    Properties properties2 = new Properties();
+    CloudFilePathUtils cloudFilePathUtils = new CloudFilePathUtils();
+    Properties properties = new Properties();
 
     // Act
-    cloudFilePathUtils2.setProperties(properties2);
+    cloudFilePathUtils.setProperties(properties);
 
     // Assert
-    assertSame(properties2, cloudFilePathUtils2.getProperties());
+    assertSame(properties, cloudFilePathUtils.getProperties());
   }
 
   /**
@@ -1952,7 +1942,7 @@ public class AbstractimageFilePathDiffblueTest {
   })
   public void testBuildManufacturerImageUtils() {
     // Arrange
-    CloudFilePathUtils cloudFilePathUtils2 = new CloudFilePathUtils();
+    CloudFilePathUtils cloudFilePathUtils = new CloudFilePathUtils();
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -2443,7 +2433,7 @@ public class AbstractimageFilePathDiffblueTest {
     // Act and Assert
     assertEquals(
         "/static/Code/MANUFACTURER/1/Image Name",
-        cloudFilePathUtils2.buildManufacturerImageUtils(store, manufacturer, "Image Name"));
+        cloudFilePathUtils.buildManufacturerImageUtils(store, manufacturer, "Image Name"));
   }
 
   /**
@@ -2461,7 +2451,7 @@ public class AbstractimageFilePathDiffblueTest {
   })
   public void testBuildProductImageUtilsWithStoreProductImageName() {
     // Arrange
-    CloudFilePathUtils cloudFilePathUtils2 = new CloudFilePathUtils();
+    CloudFilePathUtils cloudFilePathUtils = new CloudFilePathUtils();
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -3522,7 +3512,7 @@ public class AbstractimageFilePathDiffblueTest {
     // Act and Assert
     assertEquals(
         "/static/products/Code/Sku/SMALL/Image Name",
-        cloudFilePathUtils2.buildProductImageUtils(store, product, "Image Name"));
+        cloudFilePathUtils.buildProductImageUtils(store, product, "Image Name"));
   }
 
   /**
@@ -3540,7 +3530,7 @@ public class AbstractimageFilePathDiffblueTest {
   })
   public void testBuildProductImageUtilsWithStoreSkuImageName() {
     // Arrange
-    CloudFilePathUtils cloudFilePathUtils2 = new CloudFilePathUtils();
+    CloudFilePathUtils cloudFilePathUtils = new CloudFilePathUtils();
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -3828,7 +3818,7 @@ public class AbstractimageFilePathDiffblueTest {
     // Act and Assert
     assertEquals(
         "/static/products/Code/Sku/SMALL/Image Name",
-        cloudFilePathUtils2.buildProductImageUtils(store, "Sku", "Image Name"));
+        cloudFilePathUtils.buildProductImageUtils(store, "Sku", "Image Name"));
   }
 
   /**
@@ -3845,7 +3835,7 @@ public class AbstractimageFilePathDiffblueTest {
   })
   public void testBuildLargeProductImageUtils() {
     // Arrange
-    CloudFilePathUtils cloudFilePathUtils2 = new CloudFilePathUtils();
+    CloudFilePathUtils cloudFilePathUtils = new CloudFilePathUtils();
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -4133,7 +4123,7 @@ public class AbstractimageFilePathDiffblueTest {
     // Act and Assert
     assertEquals(
         "/static/Code/Sku/SMALL/Image Name",
-        cloudFilePathUtils2.buildLargeProductImageUtils(store, "Sku", "Image Name"));
+        cloudFilePathUtils.buildLargeProductImageUtils(store, "Sku", "Image Name"));
   }
 
   /**
@@ -4147,7 +4137,7 @@ public class AbstractimageFilePathDiffblueTest {
   @MethodsUnderTest({"String AbstractimageFilePath.buildStoreLogoFilePath(MerchantStore)"})
   public void testBuildStoreLogoFilePath() {
     // Arrange
-    CloudFilePathUtils cloudFilePathUtils2 = new CloudFilePathUtils();
+    CloudFilePathUtils cloudFilePathUtils = new CloudFilePathUtils();
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -4434,7 +4424,7 @@ public class AbstractimageFilePathDiffblueTest {
 
     // Act and Assert
     assertEquals(
-        "/static/files/Code/LOGO/Store Logo", cloudFilePathUtils2.buildStoreLogoFilePath(store));
+        "/static/files/Code/LOGO/Store Logo", cloudFilePathUtils.buildStoreLogoFilePath(store));
   }
 
   /**
@@ -4451,7 +4441,7 @@ public class AbstractimageFilePathDiffblueTest {
   })
   public void testBuildProductPropertyImageFilePath() {
     // Arrange
-    CloudFilePathUtils cloudFilePathUtils2 = new CloudFilePathUtils();
+    CloudFilePathUtils cloudFilePathUtils = new CloudFilePathUtils();
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -4739,7 +4729,7 @@ public class AbstractimageFilePathDiffblueTest {
     // Act and Assert
     assertEquals(
         "/static/Code/PROPERTY/Image Name",
-        cloudFilePathUtils2.buildProductPropertyImageFilePath(store, "Image Name"));
+        cloudFilePathUtils.buildProductPropertyImageFilePath(store, "Image Name"));
   }
 
   /**
@@ -4756,7 +4746,7 @@ public class AbstractimageFilePathDiffblueTest {
   })
   public void testBuildProductPropertyImageUtils() {
     // Arrange
-    CloudFilePathUtils cloudFilePathUtils2 = new CloudFilePathUtils();
+    CloudFilePathUtils cloudFilePathUtils = new CloudFilePathUtils();
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -5044,7 +5034,7 @@ public class AbstractimageFilePathDiffblueTest {
     // Act and Assert
     assertEquals(
         "/static/files/Code/PROPERTY/Image Name",
-        cloudFilePathUtils2.buildProductPropertyImageUtils(store, "Image Name"));
+        cloudFilePathUtils.buildProductPropertyImageUtils(store, "Image Name"));
   }
 
   /**
@@ -5062,7 +5052,7 @@ public class AbstractimageFilePathDiffblueTest {
   })
   public void testBuildCustomTypeImageUtils() {
     // Arrange
-    CloudFilePathUtils cloudFilePathUtils2 = new CloudFilePathUtils();
+    CloudFilePathUtils cloudFilePathUtils = new CloudFilePathUtils();
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -5350,7 +5340,7 @@ public class AbstractimageFilePathDiffblueTest {
     // Act and Assert
     assertEquals(
         "/static/files/Code/STATIC_FILE/Image Name",
-        cloudFilePathUtils2.buildCustomTypeImageUtils(
+        cloudFilePathUtils.buildCustomTypeImageUtils(
             store, "Image Name", FileContentType.STATIC_FILE));
   }
 
@@ -5373,7 +5363,7 @@ public class AbstractimageFilePathDiffblueTest {
   })
   public void testBuildStaticContentFilePath_whenFooTxt_thenReturnStaticFilesCodeFooTxt() {
     // Arrange
-    CloudFilePathUtils cloudFilePathUtils2 = new CloudFilePathUtils();
+    CloudFilePathUtils cloudFilePathUtils = new CloudFilePathUtils();
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -5661,7 +5651,7 @@ public class AbstractimageFilePathDiffblueTest {
     // Act and Assert
     assertEquals(
         "/static/files/Code/foo.txt",
-        cloudFilePathUtils2.buildStaticContentFilePath(store, "foo.txt"));
+        cloudFilePathUtils.buildStaticContentFilePath(store, "foo.txt"));
   }
 
   /**
@@ -5683,7 +5673,7 @@ public class AbstractimageFilePathDiffblueTest {
   })
   public void testBuildStaticContentFilePath_whenNull_thenReturnStaticFilesCode() {
     // Arrange
-    CloudFilePathUtils cloudFilePathUtils2 = new CloudFilePathUtils();
+    CloudFilePathUtils cloudFilePathUtils = new CloudFilePathUtils();
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -5969,8 +5959,7 @@ public class AbstractimageFilePathDiffblueTest {
     store.setZone(zone3);
 
     // Act and Assert
-    assertEquals(
-        "/static/files/Code/", cloudFilePathUtils2.buildStaticContentFilePath(store, null));
+    assertEquals("/static/files/Code/", cloudFilePathUtils.buildStaticContentFilePath(store, null));
   }
 
   /**
@@ -5992,7 +5981,7 @@ public class AbstractimageFilePathDiffblueTest {
   })
   public void testBuildStaticContentFilePath_whenSpace_thenReturnStaticFilesCode() {
     // Arrange
-    CloudFilePathUtils cloudFilePathUtils2 = new CloudFilePathUtils();
+    CloudFilePathUtils cloudFilePathUtils = new CloudFilePathUtils();
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -6278,6 +6267,6 @@ public class AbstractimageFilePathDiffblueTest {
     store.setZone(zone3);
 
     // Act and Assert
-    assertEquals("/static/files/Code/", cloudFilePathUtils2.buildStaticContentFilePath(store, " "));
+    assertEquals("/static/files/Code/", cloudFilePathUtils.buildStaticContentFilePath(store, " "));
   }
 }

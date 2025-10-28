@@ -1,6 +1,8 @@
 package com.salesmanager.shop.controller;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
@@ -25,7 +27,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -65,10 +66,11 @@ public class ImagesControllerDiffblueTest {
     outputContentFile.setFile(new ByteArrayOutputStream());
     outputContentFile.setFileContentType(FileContentType.STATIC_FILE);
     outputContentFile.setFileName("foo.txt");
-    outputContentFile.setMimeType("Mime Type");
+    outputContentFile.setMimeType("text/plain");
     when(contentService.getContentFile(
             Mockito.<String>any(), Mockito.<FileContentType>any(), Mockito.<String>any()))
         .thenReturn(outputContentFile);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get(
             "/static/files/{storeCode}/{imageType}/{imageName}.{extension}",
@@ -82,9 +84,9 @@ public class ImagesControllerDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/octet-stream"))
-        .andExpect(MockMvcResultMatchers.content().string(""));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/octet-stream"))
+        .andExpect(content().string(""));
   }
 
   /**
@@ -107,13 +109,14 @@ public class ImagesControllerDiffblueTest {
     outputContentFile.setFile(new ByteArrayOutputStream());
     outputContentFile.setFileContentType(FileContentType.STATIC_FILE);
     outputContentFile.setFileName("foo.txt");
-    outputContentFile.setMimeType("Mime Type");
+    outputContentFile.setMimeType("text/plain");
     when(productImageService.getProductImage(
             Mockito.<String>any(),
             Mockito.<String>any(),
             Mockito.<String>any(),
             Mockito.<ProductImageSize>any()))
         .thenReturn(outputContentFile);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get(
             "/static/products/{storeCode}/{productCode}/{imageName}.{extension}",
@@ -127,9 +130,9 @@ public class ImagesControllerDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("image/gif"))
-        .andExpect(MockMvcResultMatchers.content().string(""));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("image/gif"))
+        .andExpect(content().string(""));
   }
 
   /**
@@ -152,13 +155,14 @@ public class ImagesControllerDiffblueTest {
     outputContentFile.setFile(new ByteArrayOutputStream());
     outputContentFile.setFileContentType(FileContentType.STATIC_FILE);
     outputContentFile.setFileName("foo.txt");
-    outputContentFile.setMimeType("Mime Type");
+    outputContentFile.setMimeType("text/plain");
     when(productImageService.getProductImage(
             Mockito.<String>any(),
             Mockito.<String>any(),
             Mockito.<String>any(),
             Mockito.<ProductImageSize>any()))
         .thenReturn(outputContentFile);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get(
             "/static/products/{storeCode}/{productCode}/{imageName}.{extension}",
@@ -166,14 +170,14 @@ public class ImagesControllerDiffblueTest {
             "Product Code",
             "Image Name",
             "Extension");
-    requestBuilder.accept("https://example.org/example");
+    requestBuilder.accept("?");
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(imagesController)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(406));
+        .andExpect(status().is(406));
   }
 
   /**
@@ -197,7 +201,8 @@ public class ImagesControllerDiffblueTest {
             Mockito.<String>any(),
             Mockito.<String>any(),
             Mockito.<ProductImageSize>any()))
-        .thenThrow(new ServiceException(1));
+        .thenThrow(new ServiceException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get(
             "/static/products/{storeCode}/{productCode}/{imageName}.{extension}",
@@ -205,14 +210,14 @@ public class ImagesControllerDiffblueTest {
             "Product Code",
             "Image Name",
             "Extension");
-    requestBuilder.accept("https://example.org/example");
+    requestBuilder.accept("?");
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(imagesController)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(406));
+        .andExpect(status().is(406));
   }
 
   /**
@@ -236,13 +241,14 @@ public class ImagesControllerDiffblueTest {
     outputContentFile.setFile(new ByteArrayOutputStream());
     outputContentFile.setFileContentType(FileContentType.STATIC_FILE);
     outputContentFile.setFileName("foo.txt");
-    outputContentFile.setMimeType("Mime Type");
+    outputContentFile.setMimeType("text/plain");
     when(productImageService.getProductImage(
             Mockito.<String>any(),
             Mockito.<String>any(),
             Mockito.<String>any(),
             Mockito.<ProductImageSize>any()))
         .thenReturn(outputContentFile);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get(
             "/static/products/{storeCode}/{productCode}/{imageSize}/{imageName}.{extension}",
@@ -257,9 +263,9 @@ public class ImagesControllerDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("image/gif"))
-        .andExpect(MockMvcResultMatchers.content().string(""));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("image/gif"))
+        .andExpect(content().string(""));
   }
 
   /**
@@ -283,13 +289,14 @@ public class ImagesControllerDiffblueTest {
     outputContentFile.setFile(new ByteArrayOutputStream());
     outputContentFile.setFileContentType(FileContentType.STATIC_FILE);
     outputContentFile.setFileName("foo.txt");
-    outputContentFile.setMimeType("Mime Type");
+    outputContentFile.setMimeType("text/plain");
     when(productImageService.getProductImage(
             Mockito.<String>any(),
             Mockito.<String>any(),
             Mockito.<String>any(),
             Mockito.<ProductImageSize>any()))
         .thenReturn(outputContentFile);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get(
             "/static/products/{storeCode}/{productCode}/{imageSize}/{imageName}.{extension}",
@@ -304,9 +311,9 @@ public class ImagesControllerDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("image/gif"))
-        .andExpect(MockMvcResultMatchers.content().string(""));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("image/gif"))
+        .andExpect(content().string(""));
   }
 
   /**
@@ -326,13 +333,14 @@ public class ImagesControllerDiffblueTest {
     outputContentFile.setFile(new ByteArrayOutputStream());
     outputContentFile.setFileContentType(FileContentType.STATIC_FILE);
     outputContentFile.setFileName("foo.txt");
-    outputContentFile.setMimeType("Mime Type");
+    outputContentFile.setMimeType("text/plain");
     when(productImageService.getProductImage(
             Mockito.<String>any(),
             Mockito.<String>any(),
             Mockito.<String>any(),
             Mockito.<ProductImageSize>any()))
         .thenReturn(outputContentFile);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get(
             "/static/{storeCode}/{imageType}/{productCode}/{imageName}.{extension}",
@@ -347,8 +355,8 @@ public class ImagesControllerDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/octet-stream"))
-        .andExpect(MockMvcResultMatchers.content().string(""));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/octet-stream"))
+        .andExpect(content().string(""));
   }
 }

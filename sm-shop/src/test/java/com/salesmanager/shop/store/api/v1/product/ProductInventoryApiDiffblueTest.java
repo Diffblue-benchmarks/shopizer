@@ -4,10 +4,12 @@ import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.shop.model.catalog.product.inventory.PersistableInventory;
@@ -36,7 +38,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -228,21 +229,25 @@ public class ProductInventoryApiDiffblueTest {
     persistableInventory.setRegionVariant("us-east-2");
     persistableInventory.setStore("Store");
     persistableInventory.setVariant(1L);
-    String content = new ObjectMapper().writeValueAsString(persistableInventory);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/product/{productId}/inventory", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableInventory));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productInventoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isCreated())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isCreated())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"quantity\":1,\"region\":\"us-east-2\",\"regionVariant\":\"us-east-2\",\"owner\":\"Owner\",\"dateAvailable"
                         + "\":\"2020-03-01\",\"available\":true,\"productQuantityOrderMin\":1,\"productQuantityOrderMax\":1,\"creationDate"
@@ -314,22 +319,24 @@ public class ProductInventoryApiDiffblueTest {
     persistableInventory.setRegionVariant("us-east-2");
     persistableInventory.setStore("Store");
     persistableInventory.setVariant(1L);
-    String content = new ObjectMapper().writeValueAsString(persistableInventory);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/product/{productId}/inventory", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableInventory));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productInventoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -376,18 +383,22 @@ public class ProductInventoryApiDiffblueTest {
     persistableInventory.setRegionVariant("us-east-2");
     persistableInventory.setStore("Store");
     persistableInventory.setVariant(1L);
-    String content = new ObjectMapper().writeValueAsString(persistableInventory);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/product/{productId}/inventory/{id}", 1L, 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableInventory));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productInventoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -430,22 +441,24 @@ public class ProductInventoryApiDiffblueTest {
     persistableInventory.setRegionVariant("us-east-2");
     persistableInventory.setStore("Store");
     persistableInventory.setVariant(1L);
-    String content = new ObjectMapper().writeValueAsString(persistableInventory);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/product/{productId}/inventory/{id}", 1L, 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableInventory));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productInventoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -469,6 +482,7 @@ public class ProductInventoryApiDiffblueTest {
     doNothing()
         .when(productInventoryFacade)
         .delete(Mockito.<Long>any(), Mockito.<Long>any(), Mockito.<MerchantStore>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/product/{productId}/inventory/{id}", 1L, 1L);
 
@@ -477,7 +491,7 @@ public class ProductInventoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -498,6 +512,7 @@ public class ProductInventoryApiDiffblueTest {
     doThrow(new RestApiException("An error occurred"))
         .when(productInventoryFacade)
         .delete(Mockito.<Long>any(), Mockito.<Long>any(), Mockito.<MerchantStore>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/product/{productId}/inventory/{id}", 1L, 1L);
 
@@ -506,11 +521,9 @@ public class ProductInventoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -547,6 +560,7 @@ public class ProductInventoryApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenReturn(readableEntityList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/product/{sku}/inventory", "Sku");
 
@@ -555,10 +569,10 @@ public class ProductInventoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"items\":[]}"));
   }
@@ -588,6 +602,7 @@ public class ProductInventoryApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenThrow(new RestApiException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/product/{sku}/inventory", "Sku");
 
@@ -596,11 +611,9 @@ public class ProductInventoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -638,19 +651,20 @@ public class ProductInventoryApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenReturn(readableEntityList);
-    MockHttpServletRequestBuilder getResult =
-        MockMvcRequestBuilders.get("/api/v1/private/product/inventory");
-    MockHttpServletRequestBuilder requestBuilder = getResult.param("productId", String.valueOf(1L));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/product/inventory")
+            .param("productId", String.valueOf(1L));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productInventoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"items\":[]}"));
   }
@@ -681,19 +695,18 @@ public class ProductInventoryApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenThrow(new RestApiException("An error occurred"));
-    MockHttpServletRequestBuilder getResult =
-        MockMvcRequestBuilders.get("/api/v1/private/product/inventory");
-    MockHttpServletRequestBuilder requestBuilder = getResult.param("productId", String.valueOf(1L));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/product/inventory")
+            .param("productId", String.valueOf(1L));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productInventoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"An error occurred\"}"));
   }
 }

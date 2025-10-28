@@ -78,29 +78,6 @@ public class SecurityFacadeImplDiffblueTest {
   @MethodsUnderTest({"List SecurityFacadeImpl.getPermissions(List)"})
   public void testGetPermissions2() throws ServiceException {
     // Arrange
-    when(groupService.listGroupByNames(Mockito.<List<String>>any()))
-        .thenThrow(new ServiceException(10));
-
-    // Act
-    List<ReadablePermission> actualPermissions =
-        securityFacadeImpl.getPermissions(new ArrayList<>());
-
-    // Assert
-    verify(groupService).listGroupByNames(isA(List.class));
-    assertNull(actualPermissions);
-  }
-
-  /**
-   * Test {@link SecurityFacadeImpl#getPermissions(List)}.
-   *
-   * <p>Method under test: {@link SecurityFacadeImpl#getPermissions(List)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"List SecurityFacadeImpl.getPermissions(List)"})
-  public void testGetPermissions3() throws ServiceException {
-    // Arrange
     when(groupService.listGroupByNames(Mockito.<List<String>>any())).thenReturn(new ArrayList<>());
     when(permissionService.listByCriteria(Mockito.<PermissionCriteria>any()))
         .thenThrow(new ServiceRuntimeException("An error occurred"));
@@ -121,32 +98,7 @@ public class SecurityFacadeImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List SecurityFacadeImpl.getPermissions(List)"})
-  public void testGetPermissions4() throws ServiceException {
-    // Arrange
-    when(groupService.listGroupByNames(Mockito.<List<String>>any())).thenReturn(new ArrayList<>());
-    when(permissionService.listByCriteria(Mockito.<PermissionCriteria>any()))
-        .thenThrow(new ServiceException(10));
-
-    // Act
-    List<ReadablePermission> actualPermissions =
-        securityFacadeImpl.getPermissions(new ArrayList<>());
-
-    // Assert
-    verify(groupService).listGroupByNames(isA(List.class));
-    verify(permissionService).listByCriteria(isA(PermissionCriteria.class));
-    assertNull(actualPermissions);
-  }
-
-  /**
-   * Test {@link SecurityFacadeImpl#getPermissions(List)}.
-   *
-   * <p>Method under test: {@link SecurityFacadeImpl#getPermissions(List)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"List SecurityFacadeImpl.getPermissions(List)"})
-  public void testGetPermissions5() throws ServiceException {
+  public void testGetPermissions3() throws ServiceException {
     // Arrange
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -219,6 +171,35 @@ public class SecurityFacadeImplDiffblueTest {
    * Test {@link SecurityFacadeImpl#getPermissions(List)}.
    *
    * <ul>
+   *   <li>Given {@link GroupService} {@link GroupService#listGroupByNames(List)} throw {@link
+   *       ServiceException#ServiceException()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link SecurityFacadeImpl#getPermissions(List)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"List SecurityFacadeImpl.getPermissions(List)"})
+  public void testGetPermissions_givenGroupServiceListGroupByNamesThrowServiceException()
+      throws ServiceException {
+    // Arrange
+    when(groupService.listGroupByNames(Mockito.<List<String>>any()))
+        .thenThrow(new ServiceException());
+
+    // Act
+    List<ReadablePermission> actualPermissions =
+        securityFacadeImpl.getPermissions(new ArrayList<>());
+
+    // Assert
+    verify(groupService).listGroupByNames(isA(List.class));
+    assertNull(actualPermissions);
+  }
+
+  /**
+   * Test {@link SecurityFacadeImpl#getPermissions(List)}.
+   *
+   * <ul>
    *   <li>Given {@code Not implemented}.
    *   <li>When {@link ArrayList#ArrayList()} add {@code Not implemented}.
    * </ul>
@@ -279,6 +260,38 @@ public class SecurityFacadeImplDiffblueTest {
         ServiceRuntimeException.class, () -> securityFacadeImpl.getPermissions(new ArrayList<>()));
     verify(groupService).listGroupByNames(isA(List.class));
     verify(permissionService).listByCriteria(isA(PermissionCriteria.class));
+  }
+
+  /**
+   * Test {@link SecurityFacadeImpl#getPermissions(List)}.
+   *
+   * <ul>
+   *   <li>Given {@link PermissionService} {@link
+   *       PermissionService#listByCriteria(PermissionCriteria)} throw {@link
+   *       ServiceException#ServiceException()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link SecurityFacadeImpl#getPermissions(List)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"List SecurityFacadeImpl.getPermissions(List)"})
+  public void testGetPermissions_givenPermissionServiceListByCriteriaThrowServiceException()
+      throws ServiceException {
+    // Arrange
+    when(groupService.listGroupByNames(Mockito.<List<String>>any())).thenReturn(new ArrayList<>());
+    when(permissionService.listByCriteria(Mockito.<PermissionCriteria>any()))
+        .thenThrow(new ServiceException());
+
+    // Act
+    List<ReadablePermission> actualPermissions =
+        securityFacadeImpl.getPermissions(new ArrayList<>());
+
+    // Assert
+    verify(groupService).listGroupByNames(isA(List.class));
+    verify(permissionService).listByCriteria(isA(PermissionCriteria.class));
+    assertNull(actualPermissions);
   }
 
   /**

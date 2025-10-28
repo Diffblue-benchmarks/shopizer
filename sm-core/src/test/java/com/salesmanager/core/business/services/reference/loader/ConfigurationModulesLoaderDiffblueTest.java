@@ -171,8 +171,8 @@ public class ConfigurationModulesLoaderDiffblueTest {
    * Test {@link ConfigurationModulesLoader#loadIntegrationConfigurations(String)}.
    *
    * <ul>
-   *   <li>Given {@code 42}.
-   *   <li>When {@link HashMap#HashMap()} {@code 42} is forty-two.
+   *   <li>Given {@code Key}.
+   *   <li>When {@link HashMap#HashMap()} {@code Key} is forty-two.
    * </ul>
    *
    * <p>Method under test: {@link ConfigurationModulesLoader#loadIntegrationConfigurations(String)}
@@ -181,18 +181,20 @@ public class ConfigurationModulesLoaderDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Map ConfigurationModulesLoader.loadIntegrationConfigurations(String)"})
-  public void testLoadIntegrationConfigurations_given42_whenHashMap42IsFortyTwo() throws Exception {
+  public void testLoadIntegrationConfigurations_givenKey_whenHashMapKeyIsFortyTwo()
+      throws Exception {
     // Arrange
     HashMap<Object, Object> objectObjectMap = new HashMap<>();
-    objectObjectMap.put("42", 42);
+    objectObjectMap.put("Key", 42);
+    String value =
+        JsonMapper.builder()
+            .findAndAddModules()
+            .build()
+            .writeValueAsString(new Map[] {objectObjectMap});
 
     // Act
     Map<String, IntegrationConfiguration> actualLoadIntegrationConfigurationsResult =
-        ConfigurationModulesLoader.loadIntegrationConfigurations(
-            JsonMapper.builder()
-                .findAndAddModules()
-                .build()
-                .writeValueAsString(new Map[] {objectObjectMap}));
+        ConfigurationModulesLoader.loadIntegrationConfigurations(value);
 
     // Assert
     assertEquals(1, actualLoadIntegrationConfigurationsResult.size());
@@ -220,12 +222,12 @@ public class ConfigurationModulesLoaderDiffblueTest {
   @MethodsUnderTest({"Map ConfigurationModulesLoader.loadIntegrationConfigurations(String)"})
   public void testLoadIntegrationConfigurations_thenReturnSizeIsOne() throws Exception {
     // Arrange
-    JsonMapper buildResult = JsonMapper.builder().findAndAddModules().build();
+    JsonMapper jsonMapper = JsonMapper.builder().findAndAddModules().build();
+    String value = jsonMapper.writeValueAsString(new Map[] {new HashMap<>()});
 
     // Act
     Map<String, IntegrationConfiguration> actualLoadIntegrationConfigurationsResult =
-        ConfigurationModulesLoader.loadIntegrationConfigurations(
-            buildResult.writeValueAsString(new Map[] {new HashMap<>()}));
+        ConfigurationModulesLoader.loadIntegrationConfigurations(value);
 
     // Assert
     assertEquals(1, actualLoadIntegrationConfigurationsResult.size());

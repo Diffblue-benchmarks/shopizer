@@ -6,7 +6,6 @@ import static org.junit.Assert.assertTrue;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.salesmanager.shop.filter.XssHttpServletRequestWrapper;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -108,8 +107,8 @@ public class DateUtilDiffblueTest {
   @MethodsUnderTest({"boolean DateUtil.dateBeforeEqualsDate(Date, Date)"})
   public void testDateBeforeEqualsDate() {
     // Arrange
-    Date firstDate =
-        Date.from(LocalDate.ofYearDay(1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant());
+    LocalDate ofYearDayResult = LocalDate.ofYearDay(1, 1);
+    Date firstDate = Date.from(ofYearDayResult.atStartOfDay().atZone(ZoneOffset.UTC).toInstant());
 
     // Act and Assert
     assertTrue(
@@ -159,7 +158,10 @@ public class DateUtilDiffblueTest {
   @MethodsUnderTest({"boolean DateUtil.dateBeforeEqualsDate(Date, Date)"})
   public void testDateBeforeEqualsDate_whenNull_thenReturnTrue() {
     // Arrange, Act and Assert
-    assertTrue(DateUtil.dateBeforeEqualsDate(null, null));
+    assertTrue(
+        DateUtil.dateBeforeEqualsDate(
+            Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()),
+            null));
   }
 
   /**
@@ -180,14 +182,15 @@ public class DateUtilDiffblueTest {
     // Arrange, Act and Assert
     assertTrue(
         DateUtil.dateBeforeEqualsDate(
-            Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()),
-            null));
+            null,
+            Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant())));
   }
 
   /**
    * Test {@link DateUtil#processPostedDates(HttpServletRequest)}.
    *
    * <ul>
+   *   <li>When {@link MockHttpServletRequest#MockHttpServletRequest()}.
    *   <li>Then {@link DateUtil} (default constructor) EndDate is {@code null}.
    * </ul>
    *
@@ -197,12 +200,12 @@ public class DateUtilDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void DateUtil.processPostedDates(HttpServletRequest)"})
-  public void testProcessPostedDates_thenDateUtilEndDateIsNull() {
+  public void testProcessPostedDates_whenMockHttpServletRequest_thenDateUtilEndDateIsNull() {
     // Arrange
     DateUtil dateUtil = new DateUtil();
 
     // Act
-    dateUtil.processPostedDates(new XssHttpServletRequestWrapper(new MockHttpServletRequest()));
+    dateUtil.processPostedDates(new MockHttpServletRequest());
 
     // Assert
     assertNull(dateUtil.getEndDate());

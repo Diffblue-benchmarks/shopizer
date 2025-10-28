@@ -360,6 +360,7 @@ public class CatalogServiceImplDiffblueTest {
     catalog.setMerchantStore(merchantStore);
     catalog.setSortOrder(1);
     catalog.setVisible(true);
+
     CatalogRepository repository = mock(CatalogRepository.class);
     when(repository.save(Mockito.<Catalog>any())).thenReturn(catalog);
     Catalog catalog2 = mock(Catalog.class);
@@ -419,6 +420,7 @@ public class CatalogServiceImplDiffblueTest {
     Optional<Catalog> ofResult = Optional.of(mock(Catalog.class));
     when(repository.findById(Mockito.<Long>any(), Mockito.<Integer>any())).thenReturn(ofResult);
     CatalogServiceImpl catalogServiceImpl = new CatalogServiceImpl(repository);
+
     MerchantStore store = mock(MerchantStore.class);
     when(store.getId()).thenReturn(1);
 
@@ -451,6 +453,7 @@ public class CatalogServiceImplDiffblueTest {
     Optional<Catalog> ofResult = Optional.of(mock(Catalog.class));
     when(repository.findByCode(Mockito.<String>any(), Mockito.<Integer>any())).thenReturn(ofResult);
     CatalogServiceImpl catalogServiceImpl = new CatalogServiceImpl(repository);
+
     MerchantStore store = mock(MerchantStore.class);
     when(store.getId()).thenReturn(1);
 
@@ -488,6 +491,7 @@ public class CatalogServiceImplDiffblueTest {
     CatalogRepository repository = mock(CatalogRepository.class);
     when(repository.existsByCode(Mockito.<String>any(), Mockito.<Integer>any())).thenReturn(false);
     CatalogServiceImpl catalogServiceImpl = new CatalogServiceImpl(repository);
+
     MerchantStore store = mock(MerchantStore.class);
     when(store.getId()).thenReturn(1);
 
@@ -524,6 +528,7 @@ public class CatalogServiceImplDiffblueTest {
     CatalogRepository repository = mock(CatalogRepository.class);
     when(repository.existsByCode(Mockito.<String>any(), Mockito.<Integer>any())).thenReturn(true);
     CatalogServiceImpl catalogServiceImpl = new CatalogServiceImpl(repository);
+
     MerchantStore store = mock(MerchantStore.class);
     when(store.getId()).thenReturn(1);
 

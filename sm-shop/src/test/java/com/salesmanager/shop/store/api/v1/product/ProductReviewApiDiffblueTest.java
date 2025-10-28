@@ -1,10 +1,11 @@
 package com.salesmanager.shop.store.api.v1.product;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.business.services.catalog.product.ProductService;
 import com.salesmanager.core.business.services.catalog.product.review.ProductReviewService;
 import com.salesmanager.core.model.catalog.product.Product;
@@ -50,7 +51,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -107,18 +107,22 @@ public class ProductReviewApiDiffblueTest {
     persistableProductReview.setLanguage("en");
     persistableProductReview.setProductId(1L);
     persistableProductReview.setRating(10.0d);
-    String content = new ObjectMapper().writeValueAsString(persistableProductReview);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/products/{id}/reviews", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductReview));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productReviewApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 
   /**
@@ -1272,18 +1276,22 @@ public class ProductReviewApiDiffblueTest {
     persistableProductReview.setLanguage("en");
     persistableProductReview.setProductId(1L);
     persistableProductReview.setRating(10.0d);
-    String content = new ObjectMapper().writeValueAsString(persistableProductReview);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/products/{id}/reviews", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductReview));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productReviewApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError());
+        .andExpect(status().isInternalServerError());
   }
 
   /**
@@ -1301,6 +1309,7 @@ public class ProductReviewApiDiffblueTest {
   public void testGetAll() throws Exception {
     // Arrange
     when(productService.getById(Mockito.<Long>any())).thenThrow(new RuntimeException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/product/{id}/reviews", 1L);
 
@@ -1309,7 +1318,7 @@ public class ProductReviewApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 
   /**
@@ -1335,18 +1344,22 @@ public class ProductReviewApiDiffblueTest {
     persistableProductReview.setLanguage("en");
     persistableProductReview.setProductId(1L);
     persistableProductReview.setRating(10.0d);
-    String content = new ObjectMapper().writeValueAsString(persistableProductReview);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/products/{id}/reviews/42", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductReview));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productReviewApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError());
+        .andExpect(status().isInternalServerError());
   }
 
   /**
@@ -1371,6 +1384,6 @@ public class ProductReviewApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError());
+        .andExpect(status().isInternalServerError());
   }
 }

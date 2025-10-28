@@ -36,6 +36,7 @@ public class ReadableProductReviewPopulatorDiffblueTest {
     // Arrange
     ReadableProductReviewPopulator readableProductReviewPopulator =
         new ReadableProductReviewPopulator();
+
     ProductReview source = mock(ProductReview.class);
     when(source.getCustomer()).thenThrow(new RuntimeException());
 

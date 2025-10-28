@@ -75,7 +75,7 @@ public class PersistableProductOptionValuePopulatorDiffblueTest {
     source.setName("Name");
     source.setOrder(1);
     source.setSortOrder(1);
-    source.setDescriptions(null);
+    source.setDescriptions(new ArrayList<>());
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -269,8 +269,9 @@ public class PersistableProductOptionValuePopulatorDiffblueTest {
     target.setDescriptions(new HashSet<>());
     target.setDescriptionsList(new ArrayList<>());
     target.setId(1L);
-    target.setImage(
-        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8"))));
+    MockMultipartFile image =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    target.setImage(image);
     target.setMerchantStore(merchantStore);
     target.setProductOptionDisplayOnly(true);
     target.setProductOptionValueImage("42");
@@ -613,7 +614,7 @@ public class PersistableProductOptionValuePopulatorDiffblueTest {
     source.setName("Name");
     source.setOrder(1);
     source.setSortOrder(1);
-    source.setDescriptions(new ArrayList<>());
+    source.setDescriptions(null);
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -807,8 +808,9 @@ public class PersistableProductOptionValuePopulatorDiffblueTest {
     target.setDescriptions(new HashSet<>());
     target.setDescriptionsList(new ArrayList<>());
     target.setId(1L);
-    target.setImage(
-        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8"))));
+    MockMultipartFile image =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    target.setImage(image);
     target.setMerchantStore(merchantStore);
     target.setProductOptionDisplayOnly(true);
     target.setProductOptionValueImage("42");
@@ -1143,44 +1145,7 @@ public class PersistableProductOptionValuePopulatorDiffblueTest {
     persistableProductOptionValuePopulator.setLanguageService(
         new LanguageServiceImpl(mock(LanguageRepository.class)));
     PersistableProductOptionValue source = mock(PersistableProductOptionValue.class);
-    when(source.getOrder()).thenThrow(new RuntimeException());
-    ProductOptionValue target = mock(ProductOptionValue.class);
-    doNothing().when(target).setMerchantStore(Mockito.<MerchantStore>any());
 
-    // Act and Assert
-    assertThrows(
-        ConversionException.class,
-        () ->
-            persistableProductOptionValuePopulator.populate(
-                source, target, mock(MerchantStore.class), mock(Language.class)));
-    verify(target).setMerchantStore(isA(MerchantStore.class));
-    verify(source).getOrder();
-  }
-
-  /**
-   * Test {@link PersistableProductOptionValuePopulator#populate(PersistableProductOptionValue,
-   * ProductOptionValue, MerchantStore, Language)} with {@code PersistableProductOptionValue},
-   * {@code ProductOptionValue}, {@code MerchantStore}, {@code Language}.
-   *
-   * <p>Method under test: {@link
-   * PersistableProductOptionValuePopulator#populate(PersistableProductOptionValue,
-   * ProductOptionValue, MerchantStore, Language)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "ProductOptionValue PersistableProductOptionValuePopulator.populate(PersistableProductOptionValue, ProductOptionValue, MerchantStore, Language)"
-  })
-  public void
-      testPopulateWithPersistableProductOptionValueProductOptionValueMerchantStoreLanguage4()
-          throws ConversionException {
-    // Arrange
-    PersistableProductOptionValuePopulator persistableProductOptionValuePopulator =
-        new PersistableProductOptionValuePopulator();
-    persistableProductOptionValuePopulator.setLanguageService(
-        new LanguageServiceImpl(mock(LanguageRepository.class)));
-    PersistableProductOptionValue source = mock(PersistableProductOptionValue.class);
     ProductOptionValue target = mock(ProductOptionValue.class);
     doThrow(new RuntimeException()).when(target).setMerchantStore(Mockito.<MerchantStore>any());
 
@@ -1209,7 +1174,7 @@ public class PersistableProductOptionValuePopulatorDiffblueTest {
     "ProductOptionValue PersistableProductOptionValuePopulator.populate(PersistableProductOptionValue, ProductOptionValue, MerchantStore, Language)"
   })
   public void
-      testPopulateWithPersistableProductOptionValueProductOptionValueMerchantStoreLanguage5()
+      testPopulateWithPersistableProductOptionValueProductOptionValueMerchantStoreLanguage4()
           throws ConversionException, ServiceException {
     // Arrange
     AuditSection auditSection = new AuditSection();
@@ -1224,6 +1189,7 @@ public class PersistableProductOptionValuePopulatorDiffblueTest {
     language.setCode("Code");
     language.setId(1);
     language.setSortOrder(1);
+
     LanguageRepository languageRepository = mock(LanguageRepository.class);
     when(languageRepository.findByCode(Mockito.<String>any())).thenReturn(language);
     LanguageServiceImpl languageService = new LanguageServiceImpl(languageRepository);
@@ -1234,10 +1200,12 @@ public class PersistableProductOptionValuePopulatorDiffblueTest {
 
     ArrayList<ProductOptionValueDescription> productOptionValueDescriptionList = new ArrayList<>();
     productOptionValueDescriptionList.add(new ProductOptionValueDescription());
+
     PersistableProductOptionValue source = mock(PersistableProductOptionValue.class);
     when(source.getDescriptions()).thenReturn(productOptionValueDescriptionList);
     when(source.getOrder()).thenReturn(1);
     when(source.getCode()).thenReturn("Code");
+
     ProductOptionValue target = mock(ProductOptionValue.class);
     doNothing().when(target).setCode(Mockito.<String>any());
     doNothing()
@@ -1284,7 +1252,7 @@ public class PersistableProductOptionValuePopulatorDiffblueTest {
     "ProductOptionValue PersistableProductOptionValuePopulator.populate(PersistableProductOptionValue, ProductOptionValue, MerchantStore, Language)"
   })
   public void
-      testPopulateWithPersistableProductOptionValueProductOptionValueMerchantStoreLanguage6()
+      testPopulateWithPersistableProductOptionValueProductOptionValueMerchantStoreLanguage5()
           throws ConversionException, ServiceException {
     // Arrange
     LanguageRepository languageRepository = mock(LanguageRepository.class);
@@ -1297,10 +1265,12 @@ public class PersistableProductOptionValuePopulatorDiffblueTest {
 
     ArrayList<ProductOptionValueDescription> productOptionValueDescriptionList = new ArrayList<>();
     productOptionValueDescriptionList.add(new ProductOptionValueDescription());
+
     PersistableProductOptionValue source = mock(PersistableProductOptionValue.class);
     when(source.getDescriptions()).thenReturn(productOptionValueDescriptionList);
     when(source.getOrder()).thenReturn(1);
     when(source.getCode()).thenReturn("Code");
+
     ProductOptionValue target = mock(ProductOptionValue.class);
     doNothing().when(target).setCode(Mockito.<String>any());
     doNothing().when(target).setMerchantStore(Mockito.<MerchantStore>any());

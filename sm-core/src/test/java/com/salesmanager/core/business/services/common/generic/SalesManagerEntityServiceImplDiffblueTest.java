@@ -1343,6 +1343,7 @@ public class SalesManagerEntityServiceImplDiffblueTest {
     catalogCategoryEntry.setCategory(category);
     catalogCategoryEntry.setId(1L);
     catalogCategoryEntry.setVisible(true);
+
     CatalogEntryRepository repository = mock(CatalogEntryRepository.class);
     when(repository.saveAndFlush(Mockito.<CatalogCategoryEntry>any()))
         .thenReturn(catalogCategoryEntry);
@@ -2009,6 +2010,7 @@ public class SalesManagerEntityServiceImplDiffblueTest {
     catalogCategoryEntry.setCategory(category);
     catalogCategoryEntry.setId(1L);
     catalogCategoryEntry.setVisible(true);
+
     CatalogEntryRepository repository = mock(CatalogEntryRepository.class);
     when(repository.saveAndFlush(Mockito.<CatalogCategoryEntry>any()))
         .thenReturn(catalogCategoryEntry);
@@ -2654,6 +2656,7 @@ public class SalesManagerEntityServiceImplDiffblueTest {
     catalogCategoryEntry.setCategory(category);
     catalogCategoryEntry.setId(1L);
     catalogCategoryEntry.setVisible(true);
+
     CatalogEntryRepository repository = mock(CatalogEntryRepository.class);
     when(repository.saveAndFlush(Mockito.<CatalogCategoryEntry>any()))
         .thenReturn(catalogCategoryEntry);
@@ -3388,6 +3391,7 @@ public class SalesManagerEntityServiceImplDiffblueTest {
     catalogCategoryEntry.setCategory(category);
     catalogCategoryEntry.setId(1L);
     catalogCategoryEntry.setVisible(true);
+
     CatalogEntryRepository repository = mock(CatalogEntryRepository.class);
     when(repository.saveAndFlush(Mockito.<CatalogCategoryEntry>any()))
         .thenReturn(catalogCategoryEntry);

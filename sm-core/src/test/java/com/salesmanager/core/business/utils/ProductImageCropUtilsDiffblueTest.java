@@ -131,10 +131,12 @@ public class ProductImageCropUtilsDiffblueTest {
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductImageCropUtils.<init>(BufferedImage, int, int)"})
   public void testNewProductImageCropUtils_whenMinusOne() throws IOException {
-    // Arrange, Act and Assert
-    BufferedImage croppedImage =
-        new ProductImageCropUtils(new BufferedImage(1, 1, 1), Integer.MIN_VALUE, -1)
-            .getCroppedImage();
+    // Arrange and Act
+    ProductImageCropUtils actualProductImageCropUtils =
+        new ProductImageCropUtils(new BufferedImage(1, 1, 1), Integer.MIN_VALUE, -1);
+
+    // Assert
+    BufferedImage croppedImage = actualProductImageCropUtils.getCroppedImage();
     ColorModel colorModel = croppedImage.getColorModel();
     assertTrue(colorModel instanceof DirectColorModel);
     SampleModel sampleModel = croppedImage.getSampleModel();
@@ -292,12 +294,15 @@ public class ProductImageCropUtilsDiffblueTest {
   @MethodsUnderTest({"File ProductImageCropUtils.getCroppedImage(File, int, int, int, int)"})
   public void testGetCroppedImageWithFileIntIntIntInt() throws Exception {
     // Arrange
-    ProductImageCropUtils productImageCropUtils =
-        new ProductImageCropUtils(new BufferedImage(1, 1, 1), 1, 1);
     File originalFile = Paths.get(System.getProperty("java.io.tmpdir"), "test.txt").toFile();
 
-    // Act and Assert
-    assertSame(originalFile, productImageCropUtils.getCroppedImage(originalFile, 1, 3, 1, 1));
+    // Act
+    File actualCroppedImage =
+        new ProductImageCropUtils(new BufferedImage(1, 1, 1), 1, 1)
+            .getCroppedImage(originalFile, 1, 3, 1, 1);
+
+    // Assert
+    assertSame(originalFile, actualCroppedImage);
   }
 
   /**

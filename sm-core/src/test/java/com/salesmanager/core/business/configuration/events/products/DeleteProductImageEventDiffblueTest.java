@@ -1214,10 +1214,11 @@ public class DeleteProductImageEventDiffblueTest {
     product2.setType(type2);
     product2.setVariants(new HashSet<>());
 
+    DeleteProductImageEvent deleteProductImageEvent =
+        new DeleteProductImageEvent("Source", productImage, product2);
+
     // Act and Assert
-    assertSame(
-        productImage,
-        new DeleteProductImageEvent("Source", productImage, product2).getProductImage());
+    assertSame(productImage, deleteProductImageEvent.getProductImage());
   }
 
   /**

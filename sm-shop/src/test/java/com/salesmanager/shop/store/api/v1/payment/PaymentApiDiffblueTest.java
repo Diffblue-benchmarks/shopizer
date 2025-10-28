@@ -1,12 +1,12 @@
 package com.salesmanager.shop.store.api.v1.payment;
 
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.business.exception.ServiceException;
 import com.salesmanager.core.business.services.payments.PaymentService;
 import com.salesmanager.core.model.common.audit.AuditSection;
@@ -36,8 +36,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
-import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -131,6 +129,7 @@ public class PaymentApiDiffblueTest {
         .thenReturn(integrationModuleList);
     when(paymentService.getPaymentModulesConfigured(Mockito.<MerchantStore>any()))
         .thenReturn(new HashMap<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/modules/payment");
 
@@ -139,10 +138,10 @@ public class PaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "[{\"code\":\"Code\",\"active\":false,\"configured\":false,\"image\":\"Image\",\"binaryImage\":\"Binary Image\","
                         + "\"requiredKeys\":[],\"configurable\":\"Configurable\"},{\"code\":\"?\",\"active\":false,\"configured\":false,\"image"
@@ -194,6 +193,7 @@ public class PaymentApiDiffblueTest {
         .thenReturn(integrationModuleList);
     when(paymentService.getPaymentModulesConfigured(Mockito.<MerchantStore>any()))
         .thenReturn(new HashMap<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/modules/payment");
 
@@ -202,10 +202,10 @@ public class PaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "[{\"code\":\"?\",\"active\":false,\"configured\":false,\"image\":\"?\",\"binaryImage\":\"?\",\"requiredKeys\":[],"
                         + "\"configurable\":\"?\"}]"));
@@ -231,6 +231,7 @@ public class PaymentApiDiffblueTest {
         .thenReturn(new ArrayList<>());
     when(paymentService.getPaymentModulesConfigured(Mockito.<MerchantStore>any()))
         .thenReturn(new HashMap<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/modules/payment");
 
@@ -239,9 +240,9 @@ public class PaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -260,9 +261,10 @@ public class PaymentApiDiffblueTest {
   public void testPaymentModules_thenStatusFourHundred() throws Exception {
     // Arrange
     when(paymentService.getPaymentMethods(Mockito.<MerchantStore>any()))
-        .thenThrow(new ServiceException(1));
+        .thenThrow(new ServiceException());
     when(paymentService.getPaymentModulesConfigured(Mockito.<MerchantStore>any()))
-        .thenThrow(new ServiceException(1));
+        .thenThrow(new ServiceException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/modules/payment");
 
@@ -271,10 +273,10 @@ public class PaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string("{\"errorCode\":\"500\",\"message\":\"Error getting payment modules\"}"));
   }
 
@@ -290,8 +292,34 @@ public class PaymentApiDiffblueTest {
   @MethodsUnderTest({"void PaymentApi.configure(IntegrationModuleConfiguration, MerchantStore)"})
   public void testConfigure() throws Exception {
     // Arrange
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    IntegrationModule integrationModule = new IntegrationModule();
+    integrationModule.setAuditSection(audit);
+    integrationModule.setBinaryImage("?");
+    integrationModule.setCode("?");
+    integrationModule.setConfigDetails("?");
+    integrationModule.setConfigurable("?");
+    integrationModule.setConfiguration("?");
+    integrationModule.setCustomModule(true);
+    integrationModule.setDetails(new HashMap<>());
+    integrationModule.setId(1L);
+    integrationModule.setImage("?");
+    integrationModule.setModule("?");
+    integrationModule.setModuleConfigs(new HashMap<>());
+    integrationModule.setRegions("us-east-2");
+    integrationModule.setRegionsSet(new HashSet<>());
+    integrationModule.setType("?");
+
+    ArrayList<IntegrationModule> integrationModuleList = new ArrayList<>();
+    integrationModuleList.add(integrationModule);
     when(paymentService.getPaymentMethods(Mockito.<MerchantStore>any()))
-        .thenThrow(new ServiceException(1));
+        .thenReturn(integrationModuleList);
 
     IntegrationModuleConfiguration integrationModuleConfiguration =
         new IntegrationModuleConfiguration();
@@ -302,26 +330,35 @@ public class PaymentApiDiffblueTest {
     integrationModuleConfiguration.setIntegrationKeys(new HashMap<>());
     integrationModuleConfiguration.setIntegrationOptions(new HashMap<>());
     integrationModuleConfiguration.setRequiredKeys(new ArrayList<>());
-    String content = new ObjectMapper().writeValueAsString(integrationModuleConfiguration);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/modules/payment")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(integrationModuleConfiguration));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(paymentApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"500\",\"message\":\"Error saving payment module\"}"));
+            content()
+                .string("{\"errorCode\":\"404\",\"message\":\"Payment module [Code] not found\"}"));
   }
 
   /**
    * Test {@link PaymentApi#configure(IntegrationModuleConfiguration, MerchantStore)}.
+   *
+   * <ul>
+   *   <li>Given {@link AuditSection} (default constructor) ModifiedBy is {@code Jan 1, 2020 9:00am
+   *       GMT+0100}.
+   * </ul>
    *
    * <p>Method under test: {@link PaymentApi#configure(IntegrationModuleConfiguration,
    * MerchantStore)}
@@ -330,7 +367,7 @@ public class PaymentApiDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void PaymentApi.configure(IntegrationModuleConfiguration, MerchantStore)"})
-  public void testConfigure2() throws Exception {
+  public void testConfigure_givenAuditSectionModifiedByIsJan12020900amGmt0100() throws Exception {
     // Arrange
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -380,40 +417,9 @@ public class PaymentApiDiffblueTest {
     integrationModule2.setRegionsSet(new HashSet<>());
     integrationModule2.setType("404");
 
-    AuditSection audit3 = new AuditSection();
-    audit3.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit3.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit3.setModifiedBy("?");
-
-    IntegrationModule integrationModule3 = new IntegrationModule();
-    integrationModule3.setAuditSection(audit3);
-    integrationModule3.setBinaryImage("Binary Image");
-    integrationModule3.setCode("Code");
-    integrationModule3.setConfigDetails("Config Details");
-    integrationModule3.setConfigurable("Configurable");
-    integrationModule3.setConfiguration("Configuration");
-    integrationModule3.setCustomModule(true);
-    integrationModule3.setDetails(new HashMap<>());
-    integrationModule3.setId(3L);
-    integrationModule3.setImage("Image");
-    integrationModule3.setModule("Module");
-    integrationModule3.setModuleConfigs(new HashMap<>());
-    integrationModule3.setRegions("404");
-    integrationModule3.setRegionsSet(new HashSet<>());
-    integrationModule3.setType("Type");
-
     ArrayList<IntegrationModule> integrationModuleList = new ArrayList<>();
-    integrationModuleList.add(integrationModule3);
     integrationModuleList.add(integrationModule2);
     integrationModuleList.add(integrationModule);
-    when(paymentService.getPaymentModulesConfigured(Mockito.<MerchantStore>any()))
-        .thenThrow(new ServiceException(3));
-    doThrow(new ServiceException(3))
-        .when(paymentService)
-        .savePaymentModuleConfiguration(
-            Mockito.<IntegrationConfiguration>any(), Mockito.<MerchantStore>any());
     when(paymentService.getPaymentMethods(Mockito.<MerchantStore>any()))
         .thenReturn(integrationModuleList);
 
@@ -426,22 +432,26 @@ public class PaymentApiDiffblueTest {
     integrationModuleConfiguration.setIntegrationKeys(new HashMap<>());
     integrationModuleConfiguration.setIntegrationOptions(new HashMap<>());
     integrationModuleConfiguration.setRequiredKeys(new ArrayList<>());
-    String content = new ObjectMapper().writeValueAsString(integrationModuleConfiguration);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/modules/payment")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(integrationModuleConfiguration));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(paymentApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"500\",\"message\":\"Error saving payment module\"}"));
+            content()
+                .string("{\"errorCode\":\"404\",\"message\":\"Payment module [Code] not found\"}"));
   }
 
   /**
@@ -472,22 +482,24 @@ public class PaymentApiDiffblueTest {
     integrationModuleConfiguration.setIntegrationKeys(new HashMap<>());
     integrationModuleConfiguration.setIntegrationOptions(new HashMap<>());
     integrationModuleConfiguration.setRequiredKeys(new ArrayList<>());
-    String content = new ObjectMapper().writeValueAsString(integrationModuleConfiguration);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/modules/payment")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(integrationModuleConfiguration));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(paymentApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -520,21 +532,25 @@ public class PaymentApiDiffblueTest {
     integrationModuleConfiguration.setIntegrationKeys(new HashMap<>());
     integrationModuleConfiguration.setIntegrationOptions(new HashMap<>());
     integrationModuleConfiguration.setRequiredKeys(new ArrayList<>());
-    String content = new ObjectMapper().writeValueAsString(integrationModuleConfiguration);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/modules/payment")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(integrationModuleConfiguration));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(paymentApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string("{\"errorCode\":\"404\",\"message\":\"Payment module [Code] not found\"}"));
   }
 
@@ -542,8 +558,7 @@ public class PaymentApiDiffblueTest {
    * Test {@link PaymentApi#configure(IntegrationModuleConfiguration, MerchantStore)}.
    *
    * <ul>
-   *   <li>Then content string {@code {"errorCode":"404","message":"Payment module [Code] not
-   *       found"}}.
+   *   <li>Then status four hundred.
    * </ul>
    *
    * <p>Method under test: {@link PaymentApi#configure(IntegrationModuleConfiguration,
@@ -553,37 +568,10 @@ public class PaymentApiDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void PaymentApi.configure(IntegrationModuleConfiguration, MerchantStore)"})
-  public void testConfigure_thenContentStringErrorCode404MessagePaymentModuleCodeNotFound2()
-      throws Exception {
+  public void testConfigure_thenStatusFourHundred() throws Exception {
     // Arrange
-    AuditSection audit = new AuditSection();
-    audit.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setModifiedBy("JaneDoe");
-
-    IntegrationModule integrationModule = new IntegrationModule();
-    integrationModule.setAuditSection(audit);
-    integrationModule.setBinaryImage("?");
-    integrationModule.setCode("?");
-    integrationModule.setConfigDetails("?");
-    integrationModule.setConfigurable("?");
-    integrationModule.setConfiguration("?");
-    integrationModule.setCustomModule(true);
-    integrationModule.setDetails(new HashMap<>());
-    integrationModule.setId(1L);
-    integrationModule.setImage("?");
-    integrationModule.setModule("?");
-    integrationModule.setModuleConfigs(new HashMap<>());
-    integrationModule.setRegions("us-east-2");
-    integrationModule.setRegionsSet(new HashSet<>());
-    integrationModule.setType("?");
-
-    ArrayList<IntegrationModule> integrationModuleList = new ArrayList<>();
-    integrationModuleList.add(integrationModule);
     when(paymentService.getPaymentMethods(Mockito.<MerchantStore>any()))
-        .thenReturn(integrationModuleList);
+        .thenThrow(new ServiceException());
 
     IntegrationModuleConfiguration integrationModuleConfiguration =
         new IntegrationModuleConfiguration();
@@ -594,245 +582,26 @@ public class PaymentApiDiffblueTest {
     integrationModuleConfiguration.setIntegrationKeys(new HashMap<>());
     integrationModuleConfiguration.setIntegrationOptions(new HashMap<>());
     integrationModuleConfiguration.setRequiredKeys(new ArrayList<>());
-    String content = new ObjectMapper().writeValueAsString(integrationModuleConfiguration);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/modules/payment")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(integrationModuleConfiguration));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(paymentApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"Payment module [Code] not found\"}"));
-  }
-
-  /**
-   * Test {@link PaymentApi#configure(IntegrationModuleConfiguration, MerchantStore)}.
-   *
-   * <ul>
-   *   <li>Then content string {@code {"errorCode":"404","message":"Payment module [Code] not
-   *       found"}}.
-   * </ul>
-   *
-   * <p>Method under test: {@link PaymentApi#configure(IntegrationModuleConfiguration,
-   * MerchantStore)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"void PaymentApi.configure(IntegrationModuleConfiguration, MerchantStore)"})
-  public void testConfigure_thenContentStringErrorCode404MessagePaymentModuleCodeNotFound3()
-      throws Exception {
-    // Arrange
-    AuditSection audit = new AuditSection();
-    audit.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setModifiedBy("JaneDoe");
-
-    IntegrationModule integrationModule = new IntegrationModule();
-    integrationModule.setAuditSection(audit);
-    integrationModule.setBinaryImage("?");
-    integrationModule.setCode("?");
-    integrationModule.setConfigDetails("?");
-    integrationModule.setConfigurable("?");
-    integrationModule.setConfiguration("?");
-    integrationModule.setCustomModule(true);
-    integrationModule.setDetails(new HashMap<>());
-    integrationModule.setId(1L);
-    integrationModule.setImage("?");
-    integrationModule.setModule("?");
-    integrationModule.setModuleConfigs(new HashMap<>());
-    integrationModule.setRegions("us-east-2");
-    integrationModule.setRegionsSet(new HashSet<>());
-    integrationModule.setType("?");
-
-    AuditSection audit2 = new AuditSection();
-    audit2.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit2.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit2.setModifiedBy("Jan 1, 2020 9:00am GMT+0100");
-
-    IntegrationModule integrationModule2 = new IntegrationModule();
-    integrationModule2.setAuditSection(audit2);
-    integrationModule2.setBinaryImage("404");
-    integrationModule2.setCode("404");
-    integrationModule2.setConfigDetails("404");
-    integrationModule2.setConfigurable("404");
-    integrationModule2.setConfiguration("404");
-    integrationModule2.setCustomModule(false);
-    integrationModule2.setDetails(new HashMap<>());
-    integrationModule2.setId(2L);
-    integrationModule2.setImage("404");
-    integrationModule2.setModule("404");
-    integrationModule2.setModuleConfigs(new HashMap<>());
-    integrationModule2.setRegions("?");
-    integrationModule2.setRegionsSet(new HashSet<>());
-    integrationModule2.setType("404");
-
-    ArrayList<IntegrationModule> integrationModuleList = new ArrayList<>();
-    integrationModuleList.add(integrationModule2);
-    integrationModuleList.add(integrationModule);
-    when(paymentService.getPaymentMethods(Mockito.<MerchantStore>any()))
-        .thenReturn(integrationModuleList);
-
-    IntegrationModuleConfiguration integrationModuleConfiguration =
-        new IntegrationModuleConfiguration();
-    integrationModuleConfiguration.setActive(true);
-    integrationModuleConfiguration.setCode("Code");
-    integrationModuleConfiguration.setConfigurable("Configurable");
-    integrationModuleConfiguration.setDefaultSelected(true);
-    integrationModuleConfiguration.setIntegrationKeys(new HashMap<>());
-    integrationModuleConfiguration.setIntegrationOptions(new HashMap<>());
-    integrationModuleConfiguration.setRequiredKeys(new ArrayList<>());
-    String content = new ObjectMapper().writeValueAsString(integrationModuleConfiguration);
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.post("/api/v1/private/modules/payment")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(paymentApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"Payment module [Code] not found\"}"));
-  }
-
-  /**
-   * Test {@link PaymentApi#configure(IntegrationModuleConfiguration, MerchantStore)}.
-   *
-   * <ul>
-   *   <li>Then status {@link StatusResultMatchers#isOk()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link PaymentApi#configure(IntegrationModuleConfiguration,
-   * MerchantStore)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"void PaymentApi.configure(IntegrationModuleConfiguration, MerchantStore)"})
-  public void testConfigure_thenStatusIsOk() throws Exception {
-    // Arrange
-    AuditSection audit = new AuditSection();
-    audit.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setModifiedBy("JaneDoe");
-
-    IntegrationModule integrationModule = new IntegrationModule();
-    integrationModule.setAuditSection(audit);
-    integrationModule.setBinaryImage("?");
-    integrationModule.setCode("?");
-    integrationModule.setConfigDetails("?");
-    integrationModule.setConfigurable("?");
-    integrationModule.setConfiguration("?");
-    integrationModule.setCustomModule(true);
-    integrationModule.setDetails(new HashMap<>());
-    integrationModule.setId(1L);
-    integrationModule.setImage("?");
-    integrationModule.setModule("?");
-    integrationModule.setModuleConfigs(new HashMap<>());
-    integrationModule.setRegions("us-east-2");
-    integrationModule.setRegionsSet(new HashSet<>());
-    integrationModule.setType("?");
-
-    AuditSection audit2 = new AuditSection();
-    audit2.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit2.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit2.setModifiedBy("Jan 1, 2020 9:00am GMT+0100");
-
-    IntegrationModule integrationModule2 = new IntegrationModule();
-    integrationModule2.setAuditSection(audit2);
-    integrationModule2.setBinaryImage("404");
-    integrationModule2.setCode("404");
-    integrationModule2.setConfigDetails("404");
-    integrationModule2.setConfigurable("404");
-    integrationModule2.setConfiguration("404");
-    integrationModule2.setCustomModule(false);
-    integrationModule2.setDetails(new HashMap<>());
-    integrationModule2.setId(2L);
-    integrationModule2.setImage("404");
-    integrationModule2.setModule("404");
-    integrationModule2.setModuleConfigs(new HashMap<>());
-    integrationModule2.setRegions("?");
-    integrationModule2.setRegionsSet(new HashSet<>());
-    integrationModule2.setType("404");
-
-    AuditSection audit3 = new AuditSection();
-    audit3.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit3.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit3.setModifiedBy("?");
-
-    IntegrationModule integrationModule3 = new IntegrationModule();
-    integrationModule3.setAuditSection(audit3);
-    integrationModule3.setBinaryImage("Binary Image");
-    integrationModule3.setCode("Code");
-    integrationModule3.setConfigDetails("Config Details");
-    integrationModule3.setConfigurable("Configurable");
-    integrationModule3.setConfiguration("Configuration");
-    integrationModule3.setCustomModule(true);
-    integrationModule3.setDetails(new HashMap<>());
-    integrationModule3.setId(3L);
-    integrationModule3.setImage("Image");
-    integrationModule3.setModule("Module");
-    integrationModule3.setModuleConfigs(new HashMap<>());
-    integrationModule3.setRegions("404");
-    integrationModule3.setRegionsSet(new HashSet<>());
-    integrationModule3.setType("Type");
-
-    ArrayList<IntegrationModule> integrationModuleList = new ArrayList<>();
-    integrationModuleList.add(integrationModule3);
-    integrationModuleList.add(integrationModule2);
-    integrationModuleList.add(integrationModule);
-    when(paymentService.getPaymentModulesConfigured(Mockito.<MerchantStore>any()))
-        .thenReturn(new HashMap<>());
-    doNothing()
-        .when(paymentService)
-        .savePaymentModuleConfiguration(
-            Mockito.<IntegrationConfiguration>any(), Mockito.<MerchantStore>any());
-    when(paymentService.getPaymentMethods(Mockito.<MerchantStore>any()))
-        .thenReturn(integrationModuleList);
-
-    IntegrationModuleConfiguration integrationModuleConfiguration =
-        new IntegrationModuleConfiguration();
-    integrationModuleConfiguration.setActive(true);
-    integrationModuleConfiguration.setCode("Code");
-    integrationModuleConfiguration.setConfigurable("Configurable");
-    integrationModuleConfiguration.setDefaultSelected(true);
-    integrationModuleConfiguration.setIntegrationKeys(new HashMap<>());
-    integrationModuleConfiguration.setIntegrationOptions(new HashMap<>());
-    integrationModuleConfiguration.setRequiredKeys(new ArrayList<>());
-    String content = new ObjectMapper().writeValueAsString(integrationModuleConfiguration);
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.post("/api/v1/private/modules/payment")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(paymentApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+            content()
+                .string("{\"errorCode\":\"500\",\"message\":\"Error saving payment module\"}"));
   }
 
   /**
@@ -849,7 +618,8 @@ public class PaymentApiDiffblueTest {
   public void testPaymentModule() throws Exception {
     // Arrange
     when(paymentService.getPaymentMethodByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
-        .thenThrow(new ServiceException(1));
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/modules/payment/{code}", "Code");
 
@@ -858,12 +628,9 @@ public class PaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string(
-                    "{\"errorCode\":\"500\",\"message\":\"Error getting payment module [Code]\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -879,8 +646,35 @@ public class PaymentApiDiffblueTest {
   })
   public void testPaymentModule2() throws Exception {
     // Arrange
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    IntegrationModule integrationModule = new IntegrationModule();
+    integrationModule.setAuditSection(audit);
+    integrationModule.setBinaryImage("Binary Image");
+    integrationModule.setCode("Code");
+    integrationModule.setConfigDetails("Config Details");
+    integrationModule.setConfigurable("Configurable");
+    integrationModule.setConfiguration("Configuration");
+    integrationModule.setCustomModule(true);
+    integrationModule.setDetails(new HashMap<>());
+    integrationModule.setId(1L);
+    integrationModule.setImage("Image");
+    integrationModule.setModule("Module");
+    integrationModule.setModuleConfigs(new HashMap<>());
+    integrationModule.setRegions("us-east-2");
+    integrationModule.setRegionsSet(new HashSet<>());
+    integrationModule.setType("Type");
+    when(paymentService.getPaymentConfiguration(
+            Mockito.<String>any(), Mockito.<MerchantStore>any()))
+        .thenThrow(new ServiceException());
     when(paymentService.getPaymentMethodByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
-        .thenThrow(new ResourceNotFoundException("An error occurred"));
+        .thenReturn(integrationModule);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/modules/payment/{code}", "Code");
 
@@ -889,11 +683,12 @@ public class PaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+            content()
+                .string(
+                    "{\"errorCode\":\"500\",\"message\":\"Error getting payment module [Code]\"}"));
   }
 
   /**
@@ -934,124 +729,10 @@ public class PaymentApiDiffblueTest {
     integrationModule.setType("Type");
     when(paymentService.getPaymentConfiguration(
             Mockito.<String>any(), Mockito.<MerchantStore>any()))
-        .thenReturn(new IntegrationConfiguration());
-    when(paymentService.getPaymentMethodByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
-        .thenReturn(integrationModule);
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/modules/payment/{code}", "Code");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(paymentApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string(
-                    "{\"code\":\"Code\",\"active\":false,\"defaultSelected\":false,\"integrationKeys\":{},\"integrationOptions\":{},"
-                        + "\"requiredKeys\":[],\"configurable\":\"Configurable\"}"));
-  }
-
-  /**
-   * Test {@link PaymentApi#paymentModule(String, MerchantStore, Language)}.
-   *
-   * <p>Method under test: {@link PaymentApi#paymentModule(String, MerchantStore, Language)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "IntegrationModuleConfiguration PaymentApi.paymentModule(String, MerchantStore, Language)"
-  })
-  public void testPaymentModule4() throws Exception {
-    // Arrange
-    AuditSection audit = new AuditSection();
-    audit.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setModifiedBy("JaneDoe");
-
-    IntegrationModule integrationModule = new IntegrationModule();
-    integrationModule.setAuditSection(audit);
-    integrationModule.setBinaryImage("Binary Image");
-    integrationModule.setCode("Code");
-    integrationModule.setConfigDetails("Config Details");
-    integrationModule.setConfigurable("Configurable");
-    integrationModule.setConfiguration("Configuration");
-    integrationModule.setCustomModule(true);
-    integrationModule.setDetails(new HashMap<>());
-    integrationModule.setId(1L);
-    integrationModule.setImage("Image");
-    integrationModule.setModule("Module");
-    integrationModule.setModuleConfigs(new HashMap<>());
-    integrationModule.setRegions("us-east-2");
-    integrationModule.setRegionsSet(new HashSet<>());
-    integrationModule.setType("Type");
-    when(paymentService.getPaymentConfiguration(
-            Mockito.<String>any(), Mockito.<MerchantStore>any()))
-        .thenThrow(new ServiceException(3));
-    when(paymentService.getPaymentMethodByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
-        .thenReturn(integrationModule);
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/modules/payment/{code}", "Code");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(paymentApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string(
-                    "{\"errorCode\":\"500\",\"message\":\"Error getting payment module [Code]\"}"));
-  }
-
-  /**
-   * Test {@link PaymentApi#paymentModule(String, MerchantStore, Language)}.
-   *
-   * <p>Method under test: {@link PaymentApi#paymentModule(String, MerchantStore, Language)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "IntegrationModuleConfiguration PaymentApi.paymentModule(String, MerchantStore, Language)"
-  })
-  public void testPaymentModule5() throws Exception {
-    // Arrange
-    AuditSection audit = new AuditSection();
-    audit.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    audit.setModifiedBy("JaneDoe");
-
-    IntegrationModule integrationModule = new IntegrationModule();
-    integrationModule.setAuditSection(audit);
-    integrationModule.setBinaryImage("Binary Image");
-    integrationModule.setCode("Code");
-    integrationModule.setConfigDetails("Config Details");
-    integrationModule.setConfigurable("Configurable");
-    integrationModule.setConfiguration("Configuration");
-    integrationModule.setCustomModule(true);
-    integrationModule.setDetails(new HashMap<>());
-    integrationModule.setId(1L);
-    integrationModule.setImage("Image");
-    integrationModule.setModule("Module");
-    integrationModule.setModuleConfigs(new HashMap<>());
-    integrationModule.setRegions("us-east-2");
-    integrationModule.setRegionsSet(new HashSet<>());
-    integrationModule.setType("Type");
-    when(paymentService.getPaymentConfiguration(
-            Mockito.<String>any(), Mockito.<MerchantStore>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
     when(paymentService.getPaymentMethodByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
         .thenReturn(integrationModule);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/modules/payment/{code}", "Code");
 
@@ -1060,11 +741,225 @@ public class PaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+  }
+
+  /**
+   * Test {@link PaymentApi#paymentModule(String, MerchantStore, Language)}.
+   *
+   * <ul>
+   *   <li>Given {@link AuditSection} (default constructor) ModifiedBy is {@code Jan 1, 2020 9:00am
+   *       GMT+0100}.
+   * </ul>
+   *
+   * <p>Method under test: {@link PaymentApi#paymentModule(String, MerchantStore, Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "IntegrationModuleConfiguration PaymentApi.paymentModule(String, MerchantStore, Language)"
+  })
+  public void testPaymentModule_givenAuditSectionModifiedByIsJan12020900amGmt0100()
+      throws Exception {
+    // Arrange
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    IntegrationModule integrationModule = new IntegrationModule();
+    integrationModule.setAuditSection(audit);
+    integrationModule.setBinaryImage("Binary Image");
+    integrationModule.setCode("Code");
+    integrationModule.setConfigDetails("Config Details");
+    integrationModule.setConfigurable("Configurable");
+    integrationModule.setConfiguration("Configuration");
+    integrationModule.setCustomModule(true);
+    integrationModule.setDetails(new HashMap<>());
+    integrationModule.setId(1L);
+    integrationModule.setImage("Image");
+    integrationModule.setModule("Module");
+    integrationModule.setModuleConfigs(new HashMap<>());
+    integrationModule.setRegions("us-east-2");
+    integrationModule.setRegionsSet(new HashSet<>());
+    integrationModule.setType("Type");
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    IntegrationModule integrationModule2 = new IntegrationModule();
+    integrationModule2.setAuditSection(audit2);
+    integrationModule2.setBinaryImage("?");
+    integrationModule2.setCode("?");
+    integrationModule2.setConfigDetails("?");
+    integrationModule2.setConfigurable("?");
+    integrationModule2.setConfiguration("?");
+    integrationModule2.setCustomModule(true);
+    integrationModule2.setDetails(new HashMap<>());
+    integrationModule2.setId(1L);
+    integrationModule2.setImage("?");
+    integrationModule2.setModule("?");
+    integrationModule2.setModuleConfigs(new HashMap<>());
+    integrationModule2.setRegions("us-east-2");
+    integrationModule2.setRegionsSet(new HashSet<>());
+    integrationModule2.setType("?");
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("Jan 1, 2020 9:00am GMT+0100");
+
+    IntegrationModule integrationModule3 = new IntegrationModule();
+    integrationModule3.setAuditSection(audit3);
+    integrationModule3.setBinaryImage("Binary Image");
+    integrationModule3.setCode("Code");
+    integrationModule3.setConfigDetails("Config Details");
+    integrationModule3.setConfigurable("Configurable");
+    integrationModule3.setConfiguration("Configuration");
+    integrationModule3.setCustomModule(false);
+    integrationModule3.setDetails(new HashMap<>());
+    integrationModule3.setId(2L);
+    integrationModule3.setImage("Image");
+    integrationModule3.setModule("Module");
+    integrationModule3.setModuleConfigs(new HashMap<>());
+    integrationModule3.setRegions("?");
+    integrationModule3.setRegionsSet(new HashSet<>());
+    integrationModule3.setType("Type");
+
+    ArrayList<IntegrationModule> integrationModuleList = new ArrayList<>();
+    integrationModuleList.add(integrationModule3);
+    integrationModuleList.add(integrationModule2);
+    when(paymentService.getPaymentMethods(Mockito.<MerchantStore>any()))
+        .thenReturn(integrationModuleList);
+    when(paymentService.getPaymentModulesConfigured(Mockito.<MerchantStore>any()))
+        .thenReturn(new HashMap<>());
+    when(paymentService.getPaymentConfiguration(
+            Mockito.<String>any(), Mockito.<MerchantStore>any()))
+        .thenReturn(new IntegrationConfiguration());
+    when(paymentService.getPaymentMethodByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
+        .thenReturn(integrationModule);
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/modules/payment/{code}", "");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(paymentApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+            content()
+                .string(
+                    "[{\"code\":\"Code\",\"active\":false,\"configured\":false,\"image\":\"Image\",\"binaryImage\":\"Binary Image\","
+                        + "\"requiredKeys\":[],\"configurable\":\"Configurable\"},{\"code\":\"?\",\"active\":false,\"configured\":false,\"image"
+                        + "\":\"?\",\"binaryImage\":\"?\",\"requiredKeys\":[],\"configurable\":\"?\"}]"));
+  }
+
+  /**
+   * Test {@link PaymentApi#paymentModule(String, MerchantStore, Language)}.
+   *
+   * <ul>
+   *   <li>Given {@link IntegrationModule} (default constructor) BinaryImage is {@code ?}.
+   * </ul>
+   *
+   * <p>Method under test: {@link PaymentApi#paymentModule(String, MerchantStore, Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "IntegrationModuleConfiguration PaymentApi.paymentModule(String, MerchantStore, Language)"
+  })
+  public void testPaymentModule_givenIntegrationModuleBinaryImageIsQuestionMark() throws Exception {
+    // Arrange
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    IntegrationModule integrationModule = new IntegrationModule();
+    integrationModule.setAuditSection(audit);
+    integrationModule.setBinaryImage("Binary Image");
+    integrationModule.setCode("Code");
+    integrationModule.setConfigDetails("Config Details");
+    integrationModule.setConfigurable("Configurable");
+    integrationModule.setConfiguration("Configuration");
+    integrationModule.setCustomModule(true);
+    integrationModule.setDetails(new HashMap<>());
+    integrationModule.setId(1L);
+    integrationModule.setImage("Image");
+    integrationModule.setModule("Module");
+    integrationModule.setModuleConfigs(new HashMap<>());
+    integrationModule.setRegions("us-east-2");
+    integrationModule.setRegionsSet(new HashSet<>());
+    integrationModule.setType("Type");
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    IntegrationModule integrationModule2 = new IntegrationModule();
+    integrationModule2.setAuditSection(audit2);
+    integrationModule2.setBinaryImage("?");
+    integrationModule2.setCode("?");
+    integrationModule2.setConfigDetails("?");
+    integrationModule2.setConfigurable("?");
+    integrationModule2.setConfiguration("?");
+    integrationModule2.setCustomModule(true);
+    integrationModule2.setDetails(new HashMap<>());
+    integrationModule2.setId(1L);
+    integrationModule2.setImage("?");
+    integrationModule2.setModule("?");
+    integrationModule2.setModuleConfigs(new HashMap<>());
+    integrationModule2.setRegions("us-east-2");
+    integrationModule2.setRegionsSet(new HashSet<>());
+    integrationModule2.setType("?");
+
+    ArrayList<IntegrationModule> integrationModuleList = new ArrayList<>();
+    integrationModuleList.add(integrationModule2);
+    when(paymentService.getPaymentMethods(Mockito.<MerchantStore>any()))
+        .thenReturn(integrationModuleList);
+    when(paymentService.getPaymentModulesConfigured(Mockito.<MerchantStore>any()))
+        .thenReturn(new HashMap<>());
+    when(paymentService.getPaymentConfiguration(
+            Mockito.<String>any(), Mockito.<MerchantStore>any()))
+        .thenReturn(new IntegrationConfiguration());
+    when(paymentService.getPaymentMethodByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
+        .thenReturn(integrationModule);
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/modules/payment/{code}", "");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(paymentApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(
+            content()
+                .string(
+                    "[{\"code\":\"?\",\"active\":false,\"configured\":false,\"image\":\"?\",\"binaryImage\":\"?\",\"requiredKeys\":[],"
+                        + "\"configurable\":\"?\"}]"));
   }
 
   /**
@@ -1114,6 +1009,7 @@ public class PaymentApiDiffblueTest {
         .thenReturn(null);
     when(paymentService.getPaymentMethodByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
         .thenReturn(integrationModule);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/modules/payment/{code}", "Code");
 
@@ -1122,12 +1018,244 @@ public class PaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"code\":\"Code\",\"active\":false,\"defaultSelected\":false,\"integrationKeys\":{},\"integrationOptions\":{},"
                         + "\"requiredKeys\":[],\"configurable\":\"Configurable\"}"));
+  }
+
+  /**
+   * Test {@link PaymentApi#paymentModule(String, MerchantStore, Language)}.
+   *
+   * <ul>
+   *   <li>Given {@link PaymentService} {@link PaymentService#getPaymentMethodByCode(MerchantStore,
+   *       String)} throw {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link PaymentApi#paymentModule(String, MerchantStore, Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "IntegrationModuleConfiguration PaymentApi.paymentModule(String, MerchantStore, Language)"
+  })
+  public void testPaymentModule_givenPaymentServiceGetPaymentMethodByCodeThrowServiceException()
+      throws Exception {
+    // Arrange
+    when(paymentService.getPaymentMethodByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
+        .thenThrow(new ServiceException());
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/modules/payment/{code}", "Code");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(paymentApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(
+            content()
+                .string(
+                    "{\"errorCode\":\"500\",\"message\":\"Error getting payment module [Code]\"}"));
+  }
+
+  /**
+   * Test {@link PaymentApi#paymentModule(String, MerchantStore, Language)}.
+   *
+   * <ul>
+   *   <li>Then content string a string.
+   * </ul>
+   *
+   * <p>Method under test: {@link PaymentApi#paymentModule(String, MerchantStore, Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "IntegrationModuleConfiguration PaymentApi.paymentModule(String, MerchantStore, Language)"
+  })
+  public void testPaymentModule_thenContentStringAString() throws Exception {
+    // Arrange
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    IntegrationModule integrationModule = new IntegrationModule();
+    integrationModule.setAuditSection(audit);
+    integrationModule.setBinaryImage("Binary Image");
+    integrationModule.setCode("Code");
+    integrationModule.setConfigDetails("Config Details");
+    integrationModule.setConfigurable("Configurable");
+    integrationModule.setConfiguration("Configuration");
+    integrationModule.setCustomModule(true);
+    integrationModule.setDetails(new HashMap<>());
+    integrationModule.setId(1L);
+    integrationModule.setImage("Image");
+    integrationModule.setModule("Module");
+    integrationModule.setModuleConfigs(new HashMap<>());
+    integrationModule.setRegions("us-east-2");
+    integrationModule.setRegionsSet(new HashSet<>());
+    integrationModule.setType("Type");
+    when(paymentService.getPaymentConfiguration(
+            Mockito.<String>any(), Mockito.<MerchantStore>any()))
+        .thenReturn(new IntegrationConfiguration());
+    when(paymentService.getPaymentMethodByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
+        .thenReturn(integrationModule);
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/modules/payment/{code}", "Code");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(paymentApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(
+            content()
+                .string(
+                    "{\"code\":\"Code\",\"active\":false,\"defaultSelected\":false,\"integrationKeys\":{},\"integrationOptions\":{},"
+                        + "\"requiredKeys\":[],\"configurable\":\"Configurable\"}"));
+  }
+
+  /**
+   * Test {@link PaymentApi#paymentModule(String, MerchantStore, Language)}.
+   *
+   * <ul>
+   *   <li>Then content string {@code {"errorCode":"500","message":"Error getting payment
+   *       modules"}}.
+   * </ul>
+   *
+   * <p>Method under test: {@link PaymentApi#paymentModule(String, MerchantStore, Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "IntegrationModuleConfiguration PaymentApi.paymentModule(String, MerchantStore, Language)"
+  })
+  public void testPaymentModule_thenContentStringErrorCode500MessageErrorGettingPaymentModules()
+      throws Exception {
+    // Arrange
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    IntegrationModule integrationModule = new IntegrationModule();
+    integrationModule.setAuditSection(audit);
+    integrationModule.setBinaryImage("Binary Image");
+    integrationModule.setCode("Code");
+    integrationModule.setConfigDetails("Config Details");
+    integrationModule.setConfigurable("Configurable");
+    integrationModule.setConfiguration("Configuration");
+    integrationModule.setCustomModule(true);
+    integrationModule.setDetails(new HashMap<>());
+    integrationModule.setId(1L);
+    integrationModule.setImage("Image");
+    integrationModule.setModule("Module");
+    integrationModule.setModuleConfigs(new HashMap<>());
+    integrationModule.setRegions("us-east-2");
+    integrationModule.setRegionsSet(new HashSet<>());
+    integrationModule.setType("Type");
+    when(paymentService.getPaymentMethods(Mockito.<MerchantStore>any()))
+        .thenThrow(new ServiceException());
+    when(paymentService.getPaymentModulesConfigured(Mockito.<MerchantStore>any()))
+        .thenThrow(new ServiceException());
+    when(paymentService.getPaymentConfiguration(
+            Mockito.<String>any(), Mockito.<MerchantStore>any()))
+        .thenReturn(new IntegrationConfiguration());
+    when(paymentService.getPaymentMethodByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
+        .thenReturn(integrationModule);
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/modules/payment/{code}", "");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(paymentApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(
+            content()
+                .string("{\"errorCode\":\"500\",\"message\":\"Error getting payment modules\"}"));
+  }
+
+  /**
+   * Test {@link PaymentApi#paymentModule(String, MerchantStore, Language)}.
+   *
+   * <ul>
+   *   <li>Then content string {@code []}.
+   * </ul>
+   *
+   * <p>Method under test: {@link PaymentApi#paymentModule(String, MerchantStore, Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "IntegrationModuleConfiguration PaymentApi.paymentModule(String, MerchantStore, Language)"
+  })
+  public void testPaymentModule_thenContentStringLeftSquareBracketRightSquareBracket()
+      throws Exception {
+    // Arrange
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    IntegrationModule integrationModule = new IntegrationModule();
+    integrationModule.setAuditSection(audit);
+    integrationModule.setBinaryImage("Binary Image");
+    integrationModule.setCode("Code");
+    integrationModule.setConfigDetails("Config Details");
+    integrationModule.setConfigurable("Configurable");
+    integrationModule.setConfiguration("Configuration");
+    integrationModule.setCustomModule(true);
+    integrationModule.setDetails(new HashMap<>());
+    integrationModule.setId(1L);
+    integrationModule.setImage("Image");
+    integrationModule.setModule("Module");
+    integrationModule.setModuleConfigs(new HashMap<>());
+    integrationModule.setRegions("us-east-2");
+    integrationModule.setRegionsSet(new HashSet<>());
+    integrationModule.setType("Type");
+    when(paymentService.getPaymentMethods(Mockito.<MerchantStore>any()))
+        .thenReturn(new ArrayList<>());
+    when(paymentService.getPaymentModulesConfigured(Mockito.<MerchantStore>any()))
+        .thenReturn(new HashMap<>());
+    when(paymentService.getPaymentConfiguration(
+            Mockito.<String>any(), Mockito.<MerchantStore>any()))
+        .thenReturn(new IntegrationConfiguration());
+    when(paymentService.getPaymentMethodByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
+        .thenReturn(integrationModule);
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/modules/payment/{code}", "");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(paymentApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 }

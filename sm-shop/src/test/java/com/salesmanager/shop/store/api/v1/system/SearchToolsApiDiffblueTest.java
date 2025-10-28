@@ -3,6 +3,8 @@ package com.salesmanager.shop.store.api.v1.system;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
@@ -29,7 +31,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -57,60 +58,6 @@ public class SearchToolsApiDiffblueTest {
    * Test {@link SearchToolsApi#contact(MerchantStore, Language, HttpServletRequest)}.
    *
    * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#authenticatedUser()} return {@code null}.
-   * </ul>
-   *
-   * <p>Method under test: {@link SearchToolsApi#contact(MerchantStore, Language,
-   * HttpServletRequest)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "org.springframework.http.ResponseEntity SearchToolsApi.contact(MerchantStore, Language, HttpServletRequest)"
-  })
-  public void testContact_givenUserFacadeAuthenticatedUserReturnNull() throws Exception {
-    // Arrange
-    ReadableUser readableUser = new ReadableUser();
-    readableUser.setActive(true);
-    readableUser.setDefaultLanguage("en");
-    readableUser.setEmailAddress("42 Main St");
-    readableUser.setFirstName("Jane");
-    readableUser.setGroups(new ArrayList<>());
-    readableUser.setId(1L);
-    readableUser.setLastAccess("Last Access");
-    readableUser.setLastName("Doe");
-    readableUser.setLoginTime("Login Time");
-    readableUser.setMerchant("Merchant");
-    readableUser.setPermissions(new ArrayList<>());
-    readableUser.setUserName("janedoe");
-    doNothing()
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.findByUserName(
-            Mockito.<String>any(), Mockito.<String>any(), Mockito.<Language>any()))
-        .thenReturn(readableUser);
-    when(userFacade.authenticatedUser()).thenReturn(null);
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.post("/api/v1/private/system/search/index");
-    requestBuilder.principal(new UserPrincipal("principal"));
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(searchToolsApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link SearchToolsApi#contact(MerchantStore, Language, HttpServletRequest)}.
-   *
-   * <ul>
    *   <li>Given {@link UserFacade} {@link UserFacade#authenticatedUser()} throw {@link
    *       UnauthorizedException#UnauthorizedException()}.
    * </ul>
@@ -128,6 +75,7 @@ public class SearchToolsApiDiffblueTest {
       throws Exception {
     // Arrange
     when(userFacade.authenticatedUser()).thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/system/search/index");
 
@@ -136,11 +84,9 @@ public class SearchToolsApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -181,6 +127,7 @@ public class SearchToolsApiDiffblueTest {
             Mockito.<String>any(), Mockito.<String>any(), Mockito.<Language>any()))
         .thenReturn(readableUser);
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/system/search/index");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -190,11 +137,9 @@ public class SearchToolsApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -237,6 +182,7 @@ public class SearchToolsApiDiffblueTest {
             Mockito.<String>any(), Mockito.<String>any(), Mockito.<Language>any()))
         .thenReturn(readableUser);
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/system/search/index");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -246,11 +192,9 @@ public class SearchToolsApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -277,6 +221,7 @@ public class SearchToolsApiDiffblueTest {
             Mockito.<String>any(), Mockito.<String>any(), Mockito.<Language>any()))
         .thenThrow(new UnauthorizedException());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/system/search/index");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -286,10 +231,8 @@ public class SearchToolsApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 }

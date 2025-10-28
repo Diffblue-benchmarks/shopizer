@@ -5,7 +5,6 @@ import static org.junit.Assert.assertTrue;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.salesmanager.shop.filter.XssHttpServletRequestWrapper;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Set;
@@ -23,10 +22,6 @@ public class AdminAccessDeniedHandlerDiffblueTest {
    * Test {@link AdminAccessDeniedHandler#handle(HttpServletRequest, HttpServletResponse,
    * AccessDeniedException)}.
    *
-   * <ul>
-   *   <li>Then {@link MockHttpServletResponse} (default constructor) HeaderNames size is one.
-   * </ul>
-   *
    * <p>Method under test: {@link AdminAccessDeniedHandler#handle(HttpServletRequest,
    * HttpServletResponse, AccessDeniedException)}
    */
@@ -36,12 +31,10 @@ public class AdminAccessDeniedHandlerDiffblueTest {
   @MethodsUnderTest({
     "void AdminAccessDeniedHandler.handle(HttpServletRequest, HttpServletResponse, AccessDeniedException)"
   })
-  public void testHandle_thenMockHttpServletResponseHeaderNamesSizeIsOne()
-      throws IOException, ServletException {
+  public void testHandle() throws IOException, ServletException {
     // Arrange
     AdminAccessDeniedHandler adminAccessDeniedHandler = new AdminAccessDeniedHandler();
-    XssHttpServletRequestWrapper request =
-        new XssHttpServletRequestWrapper(new MockHttpServletRequest());
+    MockHttpServletRequest request = new MockHttpServletRequest();
     MockHttpServletResponse response = new MockHttpServletResponse();
 
     // Act

@@ -1,20 +1,18 @@
 package com.salesmanager.shop.store.api.v1.store;
 
-import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.merchant.MerchantStoreCriteria;
 import com.salesmanager.core.model.reference.language.Language;
-import com.salesmanager.shop.filter.XssHttpServletRequestWrapper;
 import com.salesmanager.shop.model.content.ReadableImage;
 import com.salesmanager.shop.model.entity.ReadableAudit;
 import com.salesmanager.shop.model.references.MeasureUnit;
@@ -47,10 +45,8 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.multipart.support.DefaultMultipartHttpServletRequest;
 
 @ContextConfiguration(
     classes = {
@@ -236,6 +232,7 @@ public class MerchantStoreApiDiffblueTest {
     readableMerchantStore.setWeight(WeightUnit.LB);
     when(storeFacade.getByCode(Mockito.<String>any(), Mockito.<String>any()))
         .thenReturn(readableMerchantStore);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/store/{code}", "Code");
 
@@ -244,10 +241,10 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"code\":\"Code\",\"name\":\"Name\",\"defaultLanguage\":\"en\",\"currency\":\"GBP\",\"inBusinessSince\":\"In"
                         + " Business Since\",\"email\":\"jane.doe@example.org\",\"phone\":\"6625550144\",\"template\":\"Template\",\"useCache"
@@ -301,6 +298,7 @@ public class MerchantStoreApiDiffblueTest {
     // Arrange
     when(storeFacade.getByCode(Mockito.<String>any(), Mockito.<String>any()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/store/{code}", "Code");
 
@@ -309,18 +307,47 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
    * Test {@link MerchantStoreApi#storeFull(String, Language)}.
    *
    * <ul>
-   *   <li>Given {@link ReadableImage} (default constructor) Name is {@code Name}.
+   *   <li>Given {@link StoreFacade}.
+   *   <li>Then status {@link StatusResultMatchers#isUnauthorized()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link MerchantStoreApi#storeFull(String, Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"ReadableMerchantStore MerchantStoreApi.storeFull(String, Language)"})
+  public void testStoreFull_givenStoreFacade_thenStatusIsUnauthorized() throws Exception {
+    // Arrange
+    when(userFacade.authenticatedUser()).thenThrow(new UnauthorizedException());
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/store/{code}", "Code");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(merchantStoreApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+  }
+
+  /**
+   * Test {@link MerchantStoreApi#storeFull(String, Language)}.
+   *
+   * <ul>
+   *   <li>Given {@link UserFacade} {@link UserFacade#authorizedGroup(String, List)} does nothing.
    *   <li>Then status {@link StatusResultMatchers#isOk()}.
    * </ul>
    *
@@ -330,7 +357,8 @@ public class MerchantStoreApiDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"ReadableMerchantStore MerchantStoreApi.storeFull(String, Language)"})
-  public void testStoreFull_givenReadableImageNameIsName_thenStatusIsOk() throws Exception {
+  public void testStoreFull_givenUserFacadeAuthorizedGroupDoesNothing_thenStatusIsOk()
+      throws Exception {
     // Arrange
     ReadableImage logo = new ReadableImage();
     logo.setName("Name");
@@ -483,6 +511,7 @@ public class MerchantStoreApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/store/{code}", "Code");
 
@@ -491,10 +520,10 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"code\":\"Code\",\"name\":\"Name\",\"defaultLanguage\":\"en\",\"currency\":\"GBP\",\"inBusinessSince\":\"In"
                         + " Business Since\",\"email\":\"jane.doe@example.org\",\"phone\":\"6625550144\",\"template\":\"Template\",\"useCache"
@@ -529,76 +558,6 @@ public class MerchantStoreApiDiffblueTest {
                         + "\"supportedLanguages\":[],\"readableAudit\":{\"created\":\"Jan 1, 2020 8:00am GMT+0100\",\"modified\":\"Jan 1,"
                         + " 2020 9:00am GMT+0100\",\"user\":\"User\"}},\"supportedLanguages\":[],\"readableAudit\":{\"created\":\"Jan 1, 2020"
                         + " 8:00am GMT+0100\",\"modified\":\"Jan 1, 2020 9:00am GMT+0100\",\"user\":\"User\"}}"));
-  }
-
-  /**
-   * Test {@link MerchantStoreApi#storeFull(String, Language)}.
-   *
-   * <ul>
-   *   <li>Given {@link StoreFacade} {@link StoreFacade#getFullByCode(String, Language)} throw
-   *       {@link UnauthorizedException#UnauthorizedException()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link MerchantStoreApi#storeFull(String, Language)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"ReadableMerchantStore MerchantStoreApi.storeFull(String, Language)"})
-  public void testStoreFull_givenStoreFacadeGetFullByCodeThrowUnauthorizedException()
-      throws Exception {
-    // Arrange
-    when(storeFacade.getFullByCode(Mockito.<String>any(), Mockito.<Language>any()))
-        .thenThrow(new UnauthorizedException());
-    doNothing()
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/store/{code}", "Code");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(merchantStoreApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link MerchantStoreApi#storeFull(String, Language)}.
-   *
-   * <ul>
-   *   <li>Given {@link StoreFacade}.
-   *   <li>Then status {@link StatusResultMatchers#isUnauthorized()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link MerchantStoreApi#storeFull(String, Language)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"ReadableMerchantStore MerchantStoreApi.storeFull(String, Language)"})
-  public void testStoreFull_givenStoreFacade_thenStatusIsUnauthorized() throws Exception {
-    // Arrange
-    when(userFacade.authenticatedUser()).thenThrow(new UnauthorizedException());
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/store/{code}", "Code");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(merchantStoreApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -769,6 +728,7 @@ public class MerchantStoreApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/store/{code}", "Code");
 
@@ -777,11 +737,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -811,6 +769,7 @@ public class MerchantStoreApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/merchant/{code}/stores", "Code");
 
@@ -819,11 +778,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -847,6 +804,7 @@ public class MerchantStoreApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/merchant/{code}/stores", "Code");
 
@@ -855,11 +813,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -883,6 +839,7 @@ public class MerchantStoreApiDiffblueTest {
       throws Exception {
     // Arrange
     when(userFacade.authenticatedUser()).thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/merchant/{code}/stores", "Code");
 
@@ -891,58 +848,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link MerchantStoreApi#list(String, Language, Integer, Integer)} with {@code code},
-   * {@code language}, {@code page}, {@code count}.
-   *
-   * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#authenticatedUser()} return {@code null}.
-   * </ul>
-   *
-   * <p>Method under test: {@link MerchantStoreApi#list(String, Language, Integer, Integer)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "ReadableMerchantStoreList MerchantStoreApi.list(String, Language, Integer, Integer)"
-  })
-  public void testListWithCodeLanguagePageCount_givenUserFacadeAuthenticatedUserReturnNull()
-      throws Exception {
-    // Arrange
-    ReadableMerchantStoreList readableMerchantStoreList = new ReadableMerchantStoreList();
-    readableMerchantStoreList.setData(new ArrayList<>());
-    readableMerchantStoreList.setNumber(10);
-    readableMerchantStoreList.setRecordsFiltered(1);
-    readableMerchantStoreList.setRecordsTotal(1L);
-    readableMerchantStoreList.setTotalPages(3);
-    when(storeFacade.getChildStores(
-            Mockito.<Language>any(), Mockito.<String>any(), anyInt(), anyInt()))
-        .thenReturn(readableMerchantStoreList);
-    doNothing()
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authenticatedUser()).thenReturn(null);
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/merchant/{code}/stores", "Code");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(merchantStoreApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -976,6 +884,7 @@ public class MerchantStoreApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/merchant/{code}/stores", "Code");
 
@@ -984,10 +893,10 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"data\":[]}"));
   }
@@ -1023,6 +932,7 @@ public class MerchantStoreApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/stores/names");
 
@@ -1031,11 +941,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1063,6 +971,7 @@ public class MerchantStoreApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/stores/names");
 
@@ -1071,101 +980,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link MerchantStoreApi#list(MerchantStore, Language, Integer, Integer,
-   * HttpServletRequest)} with {@code merchantStore}, {@code language}, {@code page}, {@code count},
-   * {@code request}.
-   *
-   * <p>Method under test: {@link MerchantStoreApi#list(MerchantStore, Language, Integer, Integer,
-   * HttpServletRequest)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "List MerchantStoreApi.list(MerchantStore, Language, Integer, Integer, HttpServletRequest)"
-  })
-  public void testListWithMerchantStoreLanguagePageCountRequest3() throws Exception {
-    // Arrange
-    ReadableMerchantStoreList readableMerchantStoreList = new ReadableMerchantStoreList();
-    readableMerchantStoreList.setData(new ArrayList<>());
-    readableMerchantStoreList.setNumber(10);
-    readableMerchantStoreList.setRecordsFiltered(1);
-    readableMerchantStoreList.setRecordsTotal(1L);
-    readableMerchantStoreList.setTotalPages(3);
-    when(storeFacade.findAll(
-            Mockito.<MerchantStoreCriteria>any(), Mockito.<Language>any(), anyInt(), anyInt()))
-        .thenReturn(readableMerchantStoreList);
-    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authenticatedUser()).thenReturn(null);
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/stores/names");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(merchantStoreApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link MerchantStoreApi#list(MerchantStore, Language, Integer, Integer,
-   * HttpServletRequest)} with {@code merchantStore}, {@code language}, {@code page}, {@code count},
-   * {@code request}.
-   *
-   * <p>Method under test: {@link MerchantStoreApi#list(MerchantStore, Language, Integer, Integer,
-   * HttpServletRequest)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "List MerchantStoreApi.list(MerchantStore, Language, Integer, Integer, HttpServletRequest)"
-  })
-  public void testListWithMerchantStoreLanguagePageCountRequest4() throws Exception {
-    // Arrange
-    ReadableMerchantStoreList readableMerchantStoreList = new ReadableMerchantStoreList();
-    readableMerchantStoreList.setData(new ArrayList<>());
-    readableMerchantStoreList.setNumber(10);
-    readableMerchantStoreList.setRecordsFiltered(1);
-    readableMerchantStoreList.setRecordsTotal(1L);
-    readableMerchantStoreList.setTotalPages(3);
-    when(storeFacade.findAll(
-            Mockito.<MerchantStoreCriteria>any(), Mockito.<Language>any(), anyInt(), anyInt()))
-        .thenReturn(readableMerchantStoreList);
-    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
-        .thenReturn(false);
-    doNothing()
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/stores/names");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(merchantStoreApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1190,6 +1007,7 @@ public class MerchantStoreApiDiffblueTest {
       throws Exception {
     // Arrange
     when(userFacade.authenticatedUser()).thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/stores/names");
 
@@ -1198,11 +1016,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1240,6 +1056,7 @@ public class MerchantStoreApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/stores/names");
 
@@ -1248,9 +1065,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -1271,6 +1088,7 @@ public class MerchantStoreApiDiffblueTest {
     // Arrange
     when(storeFacade.supportedLanguages(Mockito.<MerchantStore>any()))
         .thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/store/languages");
 
@@ -1279,9 +1097,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -1302,6 +1120,7 @@ public class MerchantStoreApiDiffblueTest {
     // Arrange
     when(storeFacade.supportedLanguages(Mockito.<MerchantStore>any()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/store/languages");
 
@@ -1310,11 +1129,63 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+  }
+
+  /**
+   * Test {@link MerchantStoreApi#get(MerchantStore, Language, Integer, Integer,
+   * HttpServletRequest)}.
+   *
+   * <ul>
+   *   <li>Given {@link ReadableMerchantStoreList} (default constructor) Data is {@link
+   *       ArrayList#ArrayList()}.
+   *   <li>Then status {@link StatusResultMatchers#isOk()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link MerchantStoreApi#get(MerchantStore, Language, Integer, Integer,
+   * HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "ReadableMerchantStoreList MerchantStoreApi.get(MerchantStore, Language, Integer, Integer, HttpServletRequest)"
+  })
+  public void testGet_givenReadableMerchantStoreListDataIsArrayList_thenStatusIsOk()
+      throws Exception {
+    // Arrange
+    ReadableMerchantStoreList readableMerchantStoreList = new ReadableMerchantStoreList();
+    readableMerchantStoreList.setData(new ArrayList<>());
+    readableMerchantStoreList.setNumber(10);
+    readableMerchantStoreList.setRecordsFiltered(1);
+    readableMerchantStoreList.setRecordsTotal(1L);
+    readableMerchantStoreList.setTotalPages(3);
+    when(storeFacade.findAll(
+            Mockito.<MerchantStoreCriteria>any(), Mockito.<Language>any(), anyInt(), anyInt()))
+        .thenReturn(readableMerchantStoreList);
+    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
+        .thenReturn(true);
+    doNothing()
+        .when(userFacade)
+        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
+    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/stores");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(merchantStoreApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+            content()
+                .string(
+                    "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"data\":[]}"));
   }
 
   /**
@@ -1346,6 +1217,7 @@ public class MerchantStoreApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/stores");
 
@@ -1354,11 +1226,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1382,6 +1252,7 @@ public class MerchantStoreApiDiffblueTest {
   public void testGet_givenStoreFacade_thenStatusIsUnauthorized() throws Exception {
     // Arrange
     when(userFacade.authenticatedUser()).thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/stores");
 
@@ -1390,166 +1261,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link MerchantStoreApi#get(MerchantStore, Language, Integer, Integer,
-   * HttpServletRequest)}.
-   *
-   * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#authenticatedUser()} return {@code null}.
-   *   <li>Then status {@link StatusResultMatchers#isUnauthorized()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link MerchantStoreApi#get(MerchantStore, Language, Integer, Integer,
-   * HttpServletRequest)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "ReadableMerchantStoreList MerchantStoreApi.get(MerchantStore, Language, Integer, Integer, HttpServletRequest)"
-  })
-  public void testGet_givenUserFacadeAuthenticatedUserReturnNull_thenStatusIsUnauthorized()
-      throws Exception {
-    // Arrange
-    ReadableMerchantStoreList readableMerchantStoreList = new ReadableMerchantStoreList();
-    readableMerchantStoreList.setData(new ArrayList<>());
-    readableMerchantStoreList.setNumber(10);
-    readableMerchantStoreList.setRecordsFiltered(1);
-    readableMerchantStoreList.setRecordsTotal(1L);
-    readableMerchantStoreList.setTotalPages(3);
-    when(storeFacade.findAll(
-            Mockito.<MerchantStoreCriteria>any(), Mockito.<Language>any(), anyInt(), anyInt()))
-        .thenReturn(readableMerchantStoreList);
-    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authenticatedUser()).thenReturn(null);
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/stores");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(merchantStoreApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link MerchantStoreApi#get(MerchantStore, Language, Integer, Integer,
-   * HttpServletRequest)}.
-   *
-   * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#userInRoles(String, List)} return {@code
-   *       false}.
-   *   <li>Then status {@link StatusResultMatchers#isOk()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link MerchantStoreApi#get(MerchantStore, Language, Integer, Integer,
-   * HttpServletRequest)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "ReadableMerchantStoreList MerchantStoreApi.get(MerchantStore, Language, Integer, Integer, HttpServletRequest)"
-  })
-  public void testGet_givenUserFacadeUserInRolesReturnFalse_thenStatusIsOk() throws Exception {
-    // Arrange
-    ReadableMerchantStoreList readableMerchantStoreList = new ReadableMerchantStoreList();
-    readableMerchantStoreList.setData(new ArrayList<>());
-    readableMerchantStoreList.setNumber(10);
-    readableMerchantStoreList.setRecordsFiltered(1);
-    readableMerchantStoreList.setRecordsTotal(1L);
-    readableMerchantStoreList.setTotalPages(3);
-    when(storeFacade.findAll(
-            Mockito.<MerchantStoreCriteria>any(), Mockito.<Language>any(), anyInt(), anyInt()))
-        .thenReturn(readableMerchantStoreList);
-    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
-        .thenReturn(false);
-    doNothing()
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/stores");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(merchantStoreApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string(
-                    "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"data\":[]}"));
-  }
-
-  /**
-   * Test {@link MerchantStoreApi#get(MerchantStore, Language, Integer, Integer,
-   * HttpServletRequest)}.
-   *
-   * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#userInRoles(String, List)} return {@code
-   *       true}.
-   *   <li>Then status {@link StatusResultMatchers#isOk()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link MerchantStoreApi#get(MerchantStore, Language, Integer, Integer,
-   * HttpServletRequest)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "ReadableMerchantStoreList MerchantStoreApi.get(MerchantStore, Language, Integer, Integer, HttpServletRequest)"
-  })
-  public void testGet_givenUserFacadeUserInRolesReturnTrue_thenStatusIsOk() throws Exception {
-    // Arrange
-    ReadableMerchantStoreList readableMerchantStoreList = new ReadableMerchantStoreList();
-    readableMerchantStoreList.setData(new ArrayList<>());
-    readableMerchantStoreList.setNumber(10);
-    readableMerchantStoreList.setRecordsFiltered(1);
-    readableMerchantStoreList.setRecordsTotal(1L);
-    readableMerchantStoreList.setTotalPages(3);
-    when(storeFacade.findAll(
-            Mockito.<MerchantStoreCriteria>any(), Mockito.<Language>any(), anyInt(), anyInt()))
-        .thenReturn(readableMerchantStoreList);
-    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
-        .thenReturn(true);
-    doNothing()
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/stores");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(merchantStoreApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string(
-                    "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"data\":[]}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1587,6 +1301,7 @@ public class MerchantStoreApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/stores");
 
@@ -1595,11 +1310,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1643,18 +1356,22 @@ public class MerchantStoreApiDiffblueTest {
     persistableMerchantStore.setTemplate("Template");
     persistableMerchantStore.setUseCache(true);
     persistableMerchantStore.setWeight(WeightUnit.LB);
-    String content = new ObjectMapper().writeValueAsString(persistableMerchantStore);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/store")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableMerchantStore));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(merchantStoreApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -1699,22 +1416,24 @@ public class MerchantStoreApiDiffblueTest {
     persistableMerchantStore.setTemplate("Template");
     persistableMerchantStore.setUseCache(true);
     persistableMerchantStore.setWeight(WeightUnit.LB);
-    String content = new ObjectMapper().writeValueAsString(persistableMerchantStore);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/store")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableMerchantStore));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(merchantStoreApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1753,22 +1472,24 @@ public class MerchantStoreApiDiffblueTest {
     persistableMerchantStore.setTemplate("Template");
     persistableMerchantStore.setUseCache(true);
     persistableMerchantStore.setWeight(WeightUnit.LB);
-    String content = new ObjectMapper().writeValueAsString(persistableMerchantStore);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/store")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableMerchantStore));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(merchantStoreApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1812,22 +1533,24 @@ public class MerchantStoreApiDiffblueTest {
     persistableMerchantStore.setTemplate("Template");
     persistableMerchantStore.setUseCache(true);
     persistableMerchantStore.setWeight(WeightUnit.LB);
-    String content = new ObjectMapper().writeValueAsString(persistableMerchantStore);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/store")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableMerchantStore));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(merchantStoreApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1871,30 +1594,33 @@ public class MerchantStoreApiDiffblueTest {
     persistableMerchantStore.setTemplate("Template");
     persistableMerchantStore.setUseCache(true);
     persistableMerchantStore.setWeight(WeightUnit.LB);
-    String content = new ObjectMapper().writeValueAsString(persistableMerchantStore);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/store")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableMerchantStore));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(merchantStoreApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
    * Test {@link MerchantStoreApi#update(String, PersistableMerchantStore, HttpServletRequest)}.
    *
    * <ul>
-   *   <li>Given {@link UnauthorizedException#UnauthorizedException()}.
-   *   <li>Then throw {@link UnauthorizedException}.
+   *   <li>Given {@link StoreFacade} {@link StoreFacade#update(PersistableMerchantStore)} does
+   *       nothing.
+   *   <li>Then status {@link StatusResultMatchers#isOk()}.
    * </ul>
    *
    * <p>Method under test: {@link MerchantStoreApi#update(String, PersistableMerchantStore,
@@ -1906,40 +1632,248 @@ public class MerchantStoreApiDiffblueTest {
   @MethodsUnderTest({
     "void MerchantStoreApi.update(String, PersistableMerchantStore, HttpServletRequest)"
   })
-  public void testUpdate_givenUnauthorizedException_thenThrowUnauthorizedException() {
-    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
-    //   Run dcover create --keep-partial-tests to gain insights into why
-    //   a non-Spring test was created.
-
+  public void testUpdate_givenStoreFacadeUpdateDoesNothing_thenStatusIsOk() throws Exception {
     // Arrange
-    MerchantStoreApi merchantStoreApi = new MerchantStoreApi();
+    doNothing().when(storeFacade).update(Mockito.<PersistableMerchantStore>any());
+    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
 
-    PersistableMerchantStore store = new PersistableMerchantStore();
-    store.setAddress(new PersistableAddress());
-    store.setCode("Code");
-    store.setCurrency("GBP");
-    store.setCurrencyFormatNational(true);
-    store.setDefaultLanguage("en");
-    store.setDimension(MeasureUnit.CM);
-    store.setEmail("jane.doe@example.org");
-    store.setId(1);
-    store.setInBusinessSince("In Business Since");
-    store.setName("Name");
-    store.setPhone("6625550144");
-    store.setRetailer(true);
-    store.setRetailerStore("Retailer Store");
-    store.setSupportedLanguages(new ArrayList<>());
-    store.setTemplate("Template");
-    store.setUseCache(true);
-    store.setWeight(WeightUnit.LB);
-    DefaultMultipartHttpServletRequest request = mock(DefaultMultipartHttpServletRequest.class);
-    when(request.getUserPrincipal()).thenThrow(new UnauthorizedException());
+    MockHttpServletRequestBuilder putResult =
+        MockMvcRequestBuilders.put("/api/v1/private/store/{code}", "Code");
+    putResult.principal(new UserPrincipal("principal"));
+
+    PersistableMerchantStore persistableMerchantStore = new PersistableMerchantStore();
+    persistableMerchantStore.setAddress(new PersistableAddress());
+    persistableMerchantStore.setCode("Code");
+    persistableMerchantStore.setCurrency("GBP");
+    persistableMerchantStore.setCurrencyFormatNational(true);
+    persistableMerchantStore.setDefaultLanguage("en");
+    persistableMerchantStore.setDimension(MeasureUnit.CM);
+    persistableMerchantStore.setEmail("jane.doe@example.org");
+    persistableMerchantStore.setId(1);
+    persistableMerchantStore.setInBusinessSince("In Business Since");
+    persistableMerchantStore.setName("Name");
+    persistableMerchantStore.setPhone("6625550144");
+    persistableMerchantStore.setRetailer(true);
+    persistableMerchantStore.setRetailerStore("Retailer Store");
+    persistableMerchantStore.setSupportedLanguages(new ArrayList<>());
+    persistableMerchantStore.setTemplate("Template");
+    persistableMerchantStore.setUseCache(true);
+    persistableMerchantStore.setWeight(WeightUnit.LB);
+
+    MockHttpServletRequestBuilder requestBuilder =
+        putResult
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableMerchantStore));
 
     // Act and Assert
-    assertThrows(
-        UnauthorizedException.class,
-        () -> merchantStoreApi.update("Code", store, new XssHttpServletRequestWrapper(request)));
-    verify(request).getUserPrincipal();
+    MockMvcBuilders.standaloneSetup(merchantStoreApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isOk());
+  }
+
+  /**
+   * Test {@link MerchantStoreApi#update(String, PersistableMerchantStore, HttpServletRequest)}.
+   *
+   * <ul>
+   *   <li>Given {@link StoreFacade} {@link StoreFacade#update(PersistableMerchantStore)} throw
+   *       {@link UnauthorizedException#UnauthorizedException()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link MerchantStoreApi#update(String, PersistableMerchantStore,
+   * HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "void MerchantStoreApi.update(String, PersistableMerchantStore, HttpServletRequest)"
+  })
+  public void testUpdate_givenStoreFacadeUpdateThrowUnauthorizedException() throws Exception {
+    // Arrange
+    doThrow(new UnauthorizedException())
+        .when(storeFacade)
+        .update(Mockito.<PersistableMerchantStore>any());
+    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+
+    MockHttpServletRequestBuilder putResult =
+        MockMvcRequestBuilders.put("/api/v1/private/store/{code}", "Code");
+    putResult.principal(new UserPrincipal("principal"));
+
+    PersistableMerchantStore persistableMerchantStore = new PersistableMerchantStore();
+    persistableMerchantStore.setAddress(new PersistableAddress());
+    persistableMerchantStore.setCode("Code");
+    persistableMerchantStore.setCurrency("GBP");
+    persistableMerchantStore.setCurrencyFormatNational(true);
+    persistableMerchantStore.setDefaultLanguage("en");
+    persistableMerchantStore.setDimension(MeasureUnit.CM);
+    persistableMerchantStore.setEmail("jane.doe@example.org");
+    persistableMerchantStore.setId(1);
+    persistableMerchantStore.setInBusinessSince("In Business Since");
+    persistableMerchantStore.setName("Name");
+    persistableMerchantStore.setPhone("6625550144");
+    persistableMerchantStore.setRetailer(true);
+    persistableMerchantStore.setRetailerStore("Retailer Store");
+    persistableMerchantStore.setSupportedLanguages(new ArrayList<>());
+    persistableMerchantStore.setTemplate("Template");
+    persistableMerchantStore.setUseCache(true);
+    persistableMerchantStore.setWeight(WeightUnit.LB);
+
+    MockHttpServletRequestBuilder requestBuilder =
+        putResult
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableMerchantStore));
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(merchantStoreApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+  }
+
+  /**
+   * Test {@link MerchantStoreApi#update(String, PersistableMerchantStore, HttpServletRequest)}.
+   *
+   * <ul>
+   *   <li>Given {@link StoreFacade}.
+   *   <li>Then content string {@code {"errorCode":null,"message":"Not authorized"}}.
+   * </ul>
+   *
+   * <p>Method under test: {@link MerchantStoreApi#update(String, PersistableMerchantStore,
+   * HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "void MerchantStoreApi.update(String, PersistableMerchantStore, HttpServletRequest)"
+  })
+  public void testUpdate_givenStoreFacade_thenContentStringErrorCodeNullMessageNotAuthorized()
+      throws Exception {
+    // Arrange
+    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
+        .thenThrow(new UnauthorizedException());
+
+    MockHttpServletRequestBuilder putResult =
+        MockMvcRequestBuilders.put("/api/v1/private/store/{code}", "Code");
+    putResult.principal(new UserPrincipal("principal"));
+
+    PersistableMerchantStore persistableMerchantStore = new PersistableMerchantStore();
+    persistableMerchantStore.setAddress(new PersistableAddress());
+    persistableMerchantStore.setCode("Code");
+    persistableMerchantStore.setCurrency("GBP");
+    persistableMerchantStore.setCurrencyFormatNational(true);
+    persistableMerchantStore.setDefaultLanguage("en");
+    persistableMerchantStore.setDimension(MeasureUnit.CM);
+    persistableMerchantStore.setEmail("jane.doe@example.org");
+    persistableMerchantStore.setId(1);
+    persistableMerchantStore.setInBusinessSince("In Business Since");
+    persistableMerchantStore.setName("Name");
+    persistableMerchantStore.setPhone("6625550144");
+    persistableMerchantStore.setRetailer(true);
+    persistableMerchantStore.setRetailerStore("Retailer Store");
+    persistableMerchantStore.setSupportedLanguages(new ArrayList<>());
+    persistableMerchantStore.setTemplate("Template");
+    persistableMerchantStore.setUseCache(true);
+    persistableMerchantStore.setWeight(WeightUnit.LB);
+
+    MockHttpServletRequestBuilder requestBuilder =
+        putResult
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableMerchantStore));
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(merchantStoreApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+  }
+
+  /**
+   * Test {@link MerchantStoreApi#update(String, PersistableMerchantStore, HttpServletRequest)}.
+   *
+   * <ul>
+   *   <li>Then content string {@code {"errorCode":"401","message":"User principal not
+   *       authorized"}}.
+   * </ul>
+   *
+   * <p>Method under test: {@link MerchantStoreApi#update(String, PersistableMerchantStore,
+   * HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "void MerchantStoreApi.update(String, PersistableMerchantStore, HttpServletRequest)"
+  })
+  public void testUpdate_thenContentStringErrorCode401MessageUserPrincipalNotAuthorized()
+      throws Exception {
+    // Arrange
+    doNothing().when(storeFacade).update(Mockito.<PersistableMerchantStore>any());
+    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
+        .thenReturn(false);
+
+    MockHttpServletRequestBuilder putResult =
+        MockMvcRequestBuilders.put("/api/v1/private/store/{code}", "Code");
+    putResult.principal(new UserPrincipal("principal"));
+
+    PersistableMerchantStore persistableMerchantStore = new PersistableMerchantStore();
+    persistableMerchantStore.setAddress(new PersistableAddress());
+    persistableMerchantStore.setCode("Code");
+    persistableMerchantStore.setCurrency("GBP");
+    persistableMerchantStore.setCurrencyFormatNational(true);
+    persistableMerchantStore.setDefaultLanguage("en");
+    persistableMerchantStore.setDimension(MeasureUnit.CM);
+    persistableMerchantStore.setEmail("jane.doe@example.org");
+    persistableMerchantStore.setId(1);
+    persistableMerchantStore.setInBusinessSince("In Business Since");
+    persistableMerchantStore.setName("Name");
+    persistableMerchantStore.setPhone("6625550144");
+    persistableMerchantStore.setRetailer(true);
+    persistableMerchantStore.setRetailerStore("Retailer Store");
+    persistableMerchantStore.setSupportedLanguages(new ArrayList<>());
+    persistableMerchantStore.setTemplate("Template");
+    persistableMerchantStore.setUseCache(true);
+    persistableMerchantStore.setWeight(WeightUnit.LB);
+
+    MockHttpServletRequestBuilder requestBuilder =
+        putResult
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableMerchantStore));
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(merchantStoreApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(
+            content()
+                .string("{\"errorCode\":\"401\",\"message\":\"User principal not authorized\"}"));
   }
 
   /**
@@ -1965,6 +1899,7 @@ public class MerchantStoreApiDiffblueTest {
     when(storeFacade.getBrand(Mockito.<String>any())).thenReturn(readableBrand);
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
         .thenReturn(false);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/store/{code}/marketing", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -1974,10 +1909,10 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string("{\"errorCode\":\"401\",\"message\":\"User principal not authorized\"}"));
   }
 
@@ -2008,6 +1943,7 @@ public class MerchantStoreApiDiffblueTest {
     readableBrand.setSocialNetworks(new ArrayList<>());
     when(storeFacade.getBrand(Mockito.<String>any())).thenReturn(readableBrand);
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/store/{code}/marketing", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2017,10 +1953,10 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string("{\"socialNetworks\":[],\"logo\":{\"name\":\"Name\",\"path\":\"Path\"}}"));
   }
 
@@ -2043,6 +1979,7 @@ public class MerchantStoreApiDiffblueTest {
     // Arrange
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/store/{code}/marketing", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2052,11 +1989,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -2080,6 +2015,7 @@ public class MerchantStoreApiDiffblueTest {
     // Arrange
     when(storeFacade.getBrand(Mockito.<String>any())).thenThrow(new UnauthorizedException());
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/store/{code}/marketing", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2089,11 +2025,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -2127,6 +2061,7 @@ public class MerchantStoreApiDiffblueTest {
             Mockito.<Language>any(), Mockito.<String>any(), anyInt(), anyInt()))
         .thenReturn(readableMerchantStoreList);
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/merchant/{code}/children", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2136,10 +2071,10 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"data\":[]}"));
   }
@@ -2168,6 +2103,7 @@ public class MerchantStoreApiDiffblueTest {
             Mockito.<Language>any(), Mockito.<String>any(), anyInt(), anyInt()))
         .thenThrow(new UnauthorizedException());
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/merchant/{code}/children", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2177,11 +2113,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -2206,6 +2140,7 @@ public class MerchantStoreApiDiffblueTest {
     // Arrange
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/merchant/{code}/children", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2215,11 +2150,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -2253,6 +2186,7 @@ public class MerchantStoreApiDiffblueTest {
         .thenReturn(readableMerchantStoreList);
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
         .thenReturn(false);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/merchant/{code}/children", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2262,10 +2196,10 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string("{\"errorCode\":\"401\",\"message\":\"User principal not authorized\"}"));
   }
 
@@ -2288,25 +2222,32 @@ public class MerchantStoreApiDiffblueTest {
         .createBrand(Mockito.<String>any(), Mockito.<PersistableBrand>any());
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
         .thenReturn(false);
+
     MockHttpServletRequestBuilder postResult =
         MockMvcRequestBuilders.post("/api/v1/private/store/{code}/marketing", "Code");
     postResult.principal(new UserPrincipal("principal"));
 
     PersistableBrand persistableBrand = new PersistableBrand();
     persistableBrand.setSocialNetworks(new ArrayList<>());
-    String content = new ObjectMapper().writeValueAsString(persistableBrand);
+
     MockHttpServletRequestBuilder requestBuilder =
-        postResult.contentType(MediaType.APPLICATION_JSON).content(content);
+        postResult
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableBrand));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(merchantStoreApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string("{\"errorCode\":\"401\",\"message\":\"User principal not authorized\"}"));
   }
 
@@ -2330,26 +2271,31 @@ public class MerchantStoreApiDiffblueTest {
     // Arrange
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder postResult =
         MockMvcRequestBuilders.post("/api/v1/private/store/{code}/marketing", "Code");
     postResult.principal(new UserPrincipal("principal"));
 
     PersistableBrand persistableBrand = new PersistableBrand();
     persistableBrand.setSocialNetworks(new ArrayList<>());
-    String content = new ObjectMapper().writeValueAsString(persistableBrand);
+
     MockHttpServletRequestBuilder requestBuilder =
-        postResult.contentType(MediaType.APPLICATION_JSON).content(content);
+        postResult
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableBrand));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(merchantStoreApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -2376,26 +2322,31 @@ public class MerchantStoreApiDiffblueTest {
         .when(storeFacade)
         .createBrand(Mockito.<String>any(), Mockito.<PersistableBrand>any());
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+
     MockHttpServletRequestBuilder postResult =
         MockMvcRequestBuilders.post("/api/v1/private/store/{code}/marketing", "Code");
     postResult.principal(new UserPrincipal("principal"));
 
     PersistableBrand persistableBrand = new PersistableBrand();
     persistableBrand.setSocialNetworks(new ArrayList<>());
-    String content = new ObjectMapper().writeValueAsString(persistableBrand);
+
     MockHttpServletRequestBuilder requestBuilder =
-        postResult.contentType(MediaType.APPLICATION_JSON).content(content);
+        postResult
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableBrand));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(merchantStoreApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -2420,22 +2371,29 @@ public class MerchantStoreApiDiffblueTest {
         .when(storeFacade)
         .createBrand(Mockito.<String>any(), Mockito.<PersistableBrand>any());
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+
     MockHttpServletRequestBuilder postResult =
         MockMvcRequestBuilders.post("/api/v1/private/store/{code}/marketing", "Code");
     postResult.principal(new UserPrincipal("principal"));
 
     PersistableBrand persistableBrand = new PersistableBrand();
     persistableBrand.setSocialNetworks(new ArrayList<>());
-    String content = new ObjectMapper().writeValueAsString(persistableBrand);
+
     MockHttpServletRequestBuilder requestBuilder =
-        postResult.contentType(MediaType.APPLICATION_JSON).content(content);
+        postResult
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableBrand));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(merchantStoreApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isCreated());
+        .andExpect(status().isCreated());
   }
 
   /**
@@ -2452,6 +2410,7 @@ public class MerchantStoreApiDiffblueTest {
     doNothing().when(storeFacade).deleteLogo(Mockito.<String>any());
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
         .thenReturn(false);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/store/{code}/marketing/logo", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2461,10 +2420,10 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string("{\"errorCode\":\"401\",\"message\":\"User principal not authorized\"}"));
   }
 
@@ -2485,6 +2444,7 @@ public class MerchantStoreApiDiffblueTest {
     // Arrange
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/store/{code}/marketing/logo", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2494,11 +2454,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -2520,6 +2478,7 @@ public class MerchantStoreApiDiffblueTest {
     // Arrange
     doNothing().when(storeFacade).deleteLogo(Mockito.<String>any());
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/store/{code}/marketing/logo", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2529,7 +2488,7 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -2551,6 +2510,7 @@ public class MerchantStoreApiDiffblueTest {
     // Arrange
     doThrow(new UnauthorizedException()).when(storeFacade).deleteLogo(Mockito.<String>any());
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/store/{code}/marketing/logo", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2560,11 +2520,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -2584,6 +2542,7 @@ public class MerchantStoreApiDiffblueTest {
   public void testExists_givenStoreFacadeExistByCodeReturnTrue_thenStatusIsOk() throws Exception {
     // Arrange
     when(storeFacade.existByCode(Mockito.<String>any())).thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/store/unique").param("code", "foo");
 
@@ -2592,9 +2551,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"exists\":true}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"exists\":true}"));
   }
 
   /**
@@ -2613,6 +2572,7 @@ public class MerchantStoreApiDiffblueTest {
   public void testExists_thenStatusIsUnauthorized() throws Exception {
     // Arrange
     when(storeFacade.existByCode(Mockito.<String>any())).thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/store/unique").param("code", "foo");
 
@@ -2621,11 +2581,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -2646,6 +2604,7 @@ public class MerchantStoreApiDiffblueTest {
     // Arrange
     doNothing().when(storeFacade).delete(Mockito.<String>any());
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/store/{code}", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2655,7 +2614,7 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -2676,6 +2635,7 @@ public class MerchantStoreApiDiffblueTest {
     // Arrange
     doThrow(new UnauthorizedException()).when(storeFacade).delete(Mockito.<String>any());
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/store/{code}", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2685,11 +2645,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -2711,6 +2669,7 @@ public class MerchantStoreApiDiffblueTest {
     // Arrange
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/store/{code}", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2720,11 +2679,9 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -2747,6 +2704,7 @@ public class MerchantStoreApiDiffblueTest {
     doNothing().when(storeFacade).delete(Mockito.<String>any());
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
         .thenReturn(false);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/store/{code}", "Code");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2756,10 +2714,10 @@ public class MerchantStoreApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string("{\"errorCode\":\"401\",\"message\":\"User principal not authorized\"}"));
   }
 }

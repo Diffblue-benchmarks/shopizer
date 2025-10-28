@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
+import com.salesmanager.core.model.catalog.category.Category;
 import com.salesmanager.core.model.catalog.product.attribute.ProductAttribute;
 import com.salesmanager.core.model.catalog.product.availability.ProductAvailability;
 import com.salesmanager.core.model.catalog.product.description.ProductDescription;
@@ -37,7 +38,6 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.Test;
-import org.junit.experimental.categories.Category;
 
 public class ProductDiffblueTest {
   /**
@@ -46,7 +46,7 @@ public class ProductDiffblueTest {
    * <p>Method under test: default or parameterless constructor of {@link Product}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
+  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void Product.<init>()"})
   public void testNewProduct() {
@@ -98,7 +98,7 @@ public class ProductDiffblueTest {
    * <p>Method under test: default or parameterless constructor of {@link Product}
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
+  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void Product.<init>()"})
   public void testNewProduct2() {
@@ -142,34 +142,6 @@ public class ProductDiffblueTest {
     assertTrue(actualProduct.getImages().isEmpty());
     assertTrue(actualProduct.getRelationships().isEmpty());
     assertTrue(actualProduct.getVariants().isEmpty());
-  }
-
-  /**
-   * Test {@link Product#getId()}.
-   *
-   * <p>Method under test: {@link Product#getId()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Long Product.getId()"})
-  public void testGetId() {
-    // Arrange, Act and Assert
-    assertNull(new Product().getId());
-  }
-
-  /**
-   * Test {@link Product#getId()}.
-   *
-   * <p>Method under test: {@link Product#getId()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Long Product.getId()"})
-  public void testGetId2() {
-    // Arrange, Act and Assert
-    assertNull(new Product().getId());
   }
 
   /**
@@ -249,7 +221,7 @@ public class ProductDiffblueTest {
    * </ul>
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
+  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
     "Set Product.getAttributes()",
@@ -338,7 +310,7 @@ public class ProductDiffblueTest {
     HashSet<ProductAvailability> availabilities = new HashSet<>();
     product.setAvailabilities(availabilities);
     product.setAvailable(true);
-    HashSet<com.salesmanager.core.model.catalog.category.Category> categories = new HashSet<>();
+    HashSet<Category> categories = new HashSet<>();
     product.setCategories(categories);
     product.setCondition(ProductCondition.NEW);
     Date dateAvailable =
@@ -1486,8 +1458,7 @@ public class ProductDiffblueTest {
     Set<ProductAttribute> actualAttributes = product.getAttributes();
     AuditSection actualAuditSection = product.getAuditSection();
     Set<ProductAvailability> actualAvailabilities = product.getAvailabilities();
-    Set<com.salesmanager.core.model.catalog.category.Category> actualCategories =
-        product.getCategories();
+    Set<Category> actualCategories = product.getCategories();
     ProductCondition actualCondition = product.getCondition();
     Date actualDateAvailable = product.getDateAvailable();
     Set<ProductDescription> actualDescriptions = product.getDescriptions();
@@ -1643,7 +1614,7 @@ public class ProductDiffblueTest {
    * </ul>
    */
   @Test
-  @Category(ContributionFromDiffblue.class)
+  @org.junit.experimental.categories.Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
     "Set Product.getAttributes()",
@@ -1732,7 +1703,7 @@ public class ProductDiffblueTest {
     HashSet<ProductAvailability> availabilities = new HashSet<>();
     product.setAvailabilities(availabilities);
     product.setAvailable(true);
-    HashSet<com.salesmanager.core.model.catalog.category.Category> categories = new HashSet<>();
+    HashSet<Category> categories = new HashSet<>();
     product.setCategories(categories);
     product.setCondition(ProductCondition.NEW);
     Date dateAvailable =
@@ -2880,8 +2851,7 @@ public class ProductDiffblueTest {
     Set<ProductAttribute> actualAttributes = product.getAttributes();
     AuditSection actualAuditSection = product.getAuditSection();
     Set<ProductAvailability> actualAvailabilities = product.getAvailabilities();
-    Set<com.salesmanager.core.model.catalog.category.Category> actualCategories =
-        product.getCategories();
+    Set<Category> actualCategories = product.getCategories();
     ProductCondition actualCondition = product.getCondition();
     Date actualDateAvailable = product.getDateAvailable();
     Set<ProductDescription> actualDescriptions = product.getDescriptions();

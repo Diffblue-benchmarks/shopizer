@@ -1,10 +1,12 @@
 package com.salesmanager.shop.store.api.v1.marketplace;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.common.audit.AuditSection;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.shop.model.content.ReadableImage;
@@ -38,7 +40,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -80,6 +81,7 @@ public class MarketPlaceApiDiffblueTest {
     // Arrange
     when(languageUtils.getServiceLanguage(Mockito.<String>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/marketplace/{store}", "Store");
 
@@ -88,11 +90,9 @@ public class MarketPlaceApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -121,6 +121,7 @@ public class MarketPlaceApiDiffblueTest {
     when(languageUtils.getServiceLanguage(Mockito.<String>any())).thenReturn(language);
     when(marketPlaceFacade.get(Mockito.<String>any(), Mockito.<Language>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/marketplace/{store}", "Store");
 
@@ -129,11 +130,9 @@ public class MarketPlaceApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -286,6 +285,7 @@ public class MarketPlaceApiDiffblueTest {
     readableMarketPlace.setStore(store);
     when(marketPlaceFacade.get(Mockito.<String>any(), Mockito.<Language>any()))
         .thenReturn(readableMarketPlace);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/marketplace/{store}", "Store");
 
@@ -294,10 +294,10 @@ public class MarketPlaceApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"store\":{\"id\":1,\"code\":\"Code\",\"name\":\"Name\",\"defaultLanguage\":\"en\",\"currency\":\"GBP\","
                         + "\"inBusinessSince\":\"In Business Since\",\"email\":\"jane.doe@example.org\",\"phone\":\"6625550144\",\"template"
@@ -359,21 +359,20 @@ public class MarketPlaceApiDiffblueTest {
     signupStore.setRepeatPassword("iloveyou");
     signupStore.setReturnUrl("https://example.org/example");
     signupStore.setStateProvince("MD");
-    String content = new ObjectMapper().writeValueAsString(signupStore);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/store/signup")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder().findAndAddModules().build().writeValueAsString(signupStore));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(marketPlaceApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 }

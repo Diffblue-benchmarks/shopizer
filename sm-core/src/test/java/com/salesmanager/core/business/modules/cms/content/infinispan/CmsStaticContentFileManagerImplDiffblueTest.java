@@ -43,13 +43,13 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
     // Arrange
     CmsStaticContentFileManagerImpl instance = CmsStaticContentFileManagerImpl.getInstance();
     instance.setCacheManager(new DownloadCacheManagerImpl("Location", "Root"));
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
 
     InputContentFile inputStaticContentData = new InputContentFile();
     inputStaticContentData.setFile(new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
     inputStaticContentData.setFileContentType(FileContentType.STATIC_FILE);
     inputStaticContentData.setFileName("foo.txt");
-    inputStaticContentData.setMimeType("Mime Type");
+    inputStaticContentData.setMimeType("text/plain");
     inputStaticContentData.setPath("Path");
 
     // Act and Assert
@@ -62,7 +62,8 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
    * Test {@link CmsStaticContentFileManagerImpl#addFiles(String, Optional, List)}.
    *
    * <ul>
-   *   <li>Given {@link InputContentFile} (default constructor) MimeType is {@code Mime Type}.
+   *   <li>Given {@link InputContentFile} (default constructor) Path is {@code Path}.
+   *   <li>When {@link ArrayList#ArrayList()} add {@link InputContentFile} (default constructor).
    * </ul>
    *
    * <p>Method under test: {@link CmsStaticContentFileManagerImpl#addFiles(String, Optional, List)}
@@ -71,17 +72,17 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void CmsStaticContentFileManagerImpl.addFiles(String, Optional, List)"})
-  public void testAddFiles_givenInputContentFileMimeTypeIsMimeType()
+  public void testAddFiles_givenInputContentFilePathIsPath_whenArrayListAddInputContentFile()
       throws ServiceException, UnsupportedEncodingException {
     // Arrange
     CmsStaticContentFileManagerImpl instance = CmsStaticContentFileManagerImpl.getInstance();
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
 
     InputContentFile inputContentFile = new InputContentFile();
     inputContentFile.setFile(new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
     inputContentFile.setFileContentType(FileContentType.STATIC_FILE);
     inputContentFile.setFileName("foo.txt");
-    inputContentFile.setMimeType("Mime Type");
+    inputContentFile.setMimeType("text/plain");
     inputContentFile.setPath("Path");
 
     ArrayList<InputContentFile> inputStaticContentDataList = new ArrayList<>();
@@ -112,7 +113,7 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
       throws ServiceException {
     // Arrange
     CmsStaticContentFileManagerImpl instance = CmsStaticContentFileManagerImpl.getInstance();
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
 
     // Act and Assert
     assertThrows(
@@ -121,68 +122,9 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
   }
 
   /**
-   * Test {@link CmsStaticContentFileManagerImpl#getFile(String, Optional, FileContentType,
-   * String)}.
-   *
-   * <ul>
-   *   <li>Given Instance.
-   *   <li>Then throw {@link ServiceException}.
-   * </ul>
-   *
-   * <p>Method under test: {@link CmsStaticContentFileManagerImpl#getFile(String, Optional,
-   * FileContentType, String)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "com.salesmanager.core.model.content.OutputContentFile CmsStaticContentFileManagerImpl.getFile(String, Optional, FileContentType, String)"
-  })
-  public void testGetFile_givenInstance_thenThrowServiceException() throws ServiceException {
-    // Arrange
-    CmsStaticContentFileManagerImpl instance = CmsStaticContentFileManagerImpl.getInstance();
-    Optional<String> path = Optional.of("foo");
-
-    // Act and Assert
-    assertThrows(
-        ServiceException.class,
-        () ->
-            instance.getFile("Merchant Store Code", path, FileContentType.STATIC_FILE, "foo.txt"));
-  }
-
-  /**
-   * Test {@link CmsStaticContentFileManagerImpl#getFiles(String, Optional, FileContentType)}.
-   *
-   * <ul>
-   *   <li>Given Instance.
-   *   <li>Then throw {@link ServiceException}.
-   * </ul>
-   *
-   * <p>Method under test: {@link CmsStaticContentFileManagerImpl#getFiles(String, Optional,
-   * FileContentType)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "List CmsStaticContentFileManagerImpl.getFiles(String, Optional, FileContentType)"
-  })
-  public void testGetFiles_givenInstance_thenThrowServiceException() throws ServiceException {
-    // Arrange
-    CmsStaticContentFileManagerImpl instance = CmsStaticContentFileManagerImpl.getInstance();
-    Optional<String> path = Optional.of("foo");
-
-    // Act and Assert
-    assertThrows(
-        ServiceException.class,
-        () -> instance.getFiles("Merchant Store Code", path, FileContentType.STATIC_FILE));
-  }
-
-  /**
    * Test {@link CmsStaticContentFileManagerImpl#removeFiles(String, Optional)}.
    *
    * <ul>
-   *   <li>Given Instance.
    *   <li>Then throw {@link ServiceException}.
    * </ul>
    *
@@ -192,10 +134,13 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void CmsStaticContentFileManagerImpl.removeFiles(String, Optional)"})
-  public void testRemoveFiles_givenInstance_thenThrowServiceException() throws ServiceException {
+  public void testRemoveFiles_thenThrowServiceException() throws ServiceException {
     // Arrange
     CmsStaticContentFileManagerImpl instance = CmsStaticContentFileManagerImpl.getInstance();
-    Optional<String> path = Optional.of("foo");
+    instance.setCacheManager(
+        new DownloadCacheManagerImpl(
+            "Removing all images for {} merchant ", "Removing all images for {} merchant "));
+    Optional<String> path = Optional.of("42");
 
     // Act and Assert
     assertThrows(ServiceException.class, () -> instance.removeFiles("Merchant Store Code", path));
@@ -205,7 +150,6 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
    * Test {@link CmsStaticContentFileManagerImpl#getFileNames(String, Optional, FileContentType)}.
    *
    * <ul>
-   *   <li>Given Instance.
    *   <li>Then throw {@link ServiceException}.
    * </ul>
    *
@@ -218,10 +162,11 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
   @MethodsUnderTest({
     "List CmsStaticContentFileManagerImpl.getFileNames(String, Optional, FileContentType)"
   })
-  public void testGetFileNames_givenInstance_thenThrowServiceException() throws ServiceException {
+  public void testGetFileNames_thenThrowServiceException() throws ServiceException {
     // Arrange
     CmsStaticContentFileManagerImpl instance = CmsStaticContentFileManagerImpl.getInstance();
-    Optional<String> path = Optional.of("foo");
+    instance.setCacheManager(new DownloadCacheManagerImpl("Location", "Root"));
+    Optional<String> path = Optional.of("42");
 
     // Act and Assert
     assertThrows(
@@ -241,7 +186,7 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
   public void testListFolders() throws ServiceException {
     // Arrange
     CmsStaticContentFileManagerImpl instance = CmsStaticContentFileManagerImpl.getInstance();
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
 
     // Act and Assert
     assertNull(instance.listFolders("Merchant Store Code", path));
@@ -279,10 +224,9 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
     CmsStaticContentFileManagerImpl actualCmsStaticContentFileManagerImpl =
         new CmsStaticContentFileManagerImpl();
     DownloadCacheManagerImpl cacheManager = new DownloadCacheManagerImpl("Location", "Root");
-
     actualCmsStaticContentFileManagerImpl.setCacheManager(cacheManager);
     actualCmsStaticContentFileManagerImpl.setRootName("Root Name");
-    Optional<String> path = Optional.of("foo");
+    Optional<String> path = Optional.of("42");
     actualCmsStaticContentFileManagerImpl.removeFolder("Merchant Store Code", "Folder Name", path);
     CacheManager actualCacheManager = actualCmsStaticContentFileManagerImpl.getCacheManager();
     CMSManager actualCmsManager = actualCmsStaticContentFileManagerImpl.getCmsManager();

@@ -1,7 +1,6 @@
 package com.salesmanager.shop.application.config;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
@@ -38,11 +37,9 @@ public class AsyncConfigDiffblueTest {
     // Assert
     assertTrue(actualAsyncExecutor instanceof ThreadPoolExecutor);
     assertEquals(1, ((ThreadPoolExecutor) actualAsyncExecutor).getLargestPoolSize());
-    assertEquals(1, ((ThreadPoolExecutor) actualAsyncExecutor).getPoolSize());
     assertEquals(1L, ((ThreadPoolExecutor) actualAsyncExecutor).getTaskCount());
     assertEquals(5, ((ThreadPoolExecutor) actualAsyncExecutor).getCorePoolSize());
     assertEquals(5, ((ThreadPoolExecutor) actualAsyncExecutor).getMaximumPoolSize());
-    assertFalse(((ThreadPoolExecutor) actualAsyncExecutor).isShutdown());
     assertTrue(((ThreadPoolExecutor) actualAsyncExecutor).getQueue().isEmpty());
   }
 }

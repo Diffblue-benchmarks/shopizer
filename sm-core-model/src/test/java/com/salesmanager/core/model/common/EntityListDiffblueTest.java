@@ -4,7 +4,6 @@ import static org.junit.Assert.assertEquals;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import java.util.ArrayList;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
@@ -31,8 +30,7 @@ public class EntityListDiffblueTest {
    * Test {@link EntityList#getTotalPages()}.
    *
    * <ul>
-   *   <li>Given {@link GenericEntityList} (default constructor) List is {@link
-   *       ArrayList#ArrayList()}.
+   *   <li>Given {@link EntityList} (default constructor) TotalPages is one.
    * </ul>
    *
    * <p>Method under test: {@link EntityList#getTotalPages()}
@@ -41,15 +39,13 @@ public class EntityListDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"int EntityList.getTotalPages()"})
-  public void testGetTotalPages_givenGenericEntityListListIsArrayList() {
+  public void testGetTotalPages_givenEntityListTotalPagesIsOne() {
     // Arrange
-    GenericEntityList<Object> genericEntityList = new GenericEntityList<>();
-    genericEntityList.setList(new ArrayList<>());
-    genericEntityList.setTotalCount(3L);
-    genericEntityList.setTotalPages(1);
+    EntityList entityList = new EntityList();
+    entityList.setTotalPages(1);
 
     // Act and Assert
-    assertEquals(1, genericEntityList.getTotalPages());
+    assertEquals(1, entityList.getTotalPages());
   }
 
   /**

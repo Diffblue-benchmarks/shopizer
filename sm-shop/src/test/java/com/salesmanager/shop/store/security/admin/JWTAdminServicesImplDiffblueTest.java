@@ -442,7 +442,7 @@ public class JWTAdminServicesImplDiffblueTest {
   public void testLoadUserByUsername_thenThrowSecurityDataAccessException()
       throws ServiceException, UsernameNotFoundException {
     // Arrange
-    when(userService.getByUserName(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(userService.getByUserName(Mockito.<String>any())).thenThrow(new ServiceException());
 
     // Act and Assert
     assertThrows(

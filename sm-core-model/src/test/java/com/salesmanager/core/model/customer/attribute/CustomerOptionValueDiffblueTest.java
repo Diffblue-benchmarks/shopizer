@@ -372,13 +372,37 @@ public class CustomerOptionValueDiffblueTest {
   /**
    * Test {@link CustomerOptionValue#getDescriptionsSettoList()}.
    *
+   * <ul>
+   *   <li>Given {@link CustomerOptionValue} (default constructor).
+   *   <li>Then return Empty.
+   * </ul>
+   *
    * <p>Method under test: {@link CustomerOptionValue#getDescriptionsSettoList()}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List CustomerOptionValue.getDescriptionsSettoList()"})
-  public void testGetDescriptionsSettoList() {
+  public void testGetDescriptionsSettoList_givenCustomerOptionValue_thenReturnEmpty() {
+    // Arrange, Act and Assert
+    assertTrue(new CustomerOptionValue().getDescriptionsSettoList().isEmpty());
+  }
+
+  /**
+   * Test {@link CustomerOptionValue#getDescriptionsSettoList()}.
+   *
+   * <ul>
+   *   <li>Given {@link GeoZone} (default constructor) Code is {@code Code}.
+   *   <li>Then return Empty.
+   * </ul>
+   *
+   * <p>Method under test: {@link CustomerOptionValue#getDescriptionsSettoList()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"List CustomerOptionValue.getDescriptionsSettoList()"})
+  public void testGetDescriptionsSettoList_givenGeoZoneCodeIsCode_thenReturnEmpty() {
     // Arrange
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -584,7 +608,7 @@ public class CustomerOptionValueDiffblueTest {
    * Test {@link CustomerOptionValue#getDescriptionsSettoList()}.
    *
    * <ul>
-   *   <li>Given {@link CustomerOptionValue} (default constructor).
+   *   <li>Then return {@link ArrayList#ArrayList()}.
    * </ul>
    *
    * <p>Method under test: {@link CustomerOptionValue#getDescriptionsSettoList()}
@@ -593,8 +617,152 @@ public class CustomerOptionValueDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List CustomerOptionValue.getDescriptionsSettoList()"})
-  public void testGetDescriptionsSettoList_givenCustomerOptionValue() {
-    // Arrange, Act and Assert
-    assertTrue(new CustomerOptionValue().getDescriptionsSettoList().isEmpty());
+  public void testGetDescriptionsSettoList_thenReturnArrayList() {
+    // Arrange
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(new GeoZone());
+    country.setId(1);
+    country.setIsoCode("Iso Code");
+    country.setName("Name");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("Name");
+    currency.setSupported(true);
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(new AuditSection());
+    defaultLanguage.setCode("Code");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("Code");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("Domain Name");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("Store Logo");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("Storecity");
+    parent.setStorename("Storename");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("Storestateprovince");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("Code");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("Name");
+
+    MerchantStore merchantStore = new MerchantStore();
+    merchantStore.setAuditSection(audit);
+    merchantStore.setCode("Code");
+    merchantStore.setContinueshoppingurl("https://example.org/example");
+    merchantStore.setCountry(country);
+    merchantStore.setCurrency(currency);
+    merchantStore.setCurrencyFormatNational(true);
+    merchantStore.setDateBusinessSince("2020-03-01");
+    merchantStore.setDefaultLanguage(defaultLanguage);
+    merchantStore.setDomainName("Domain Name");
+    merchantStore.setId(1);
+    merchantStore.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    merchantStore.setInvoiceTemplate("Invoice Template");
+    merchantStore.setLanguages(new ArrayList<>());
+    merchantStore.setParent(parent);
+    merchantStore.setRetailer(true);
+    merchantStore.setSeizeunitcode("42");
+    merchantStore.setStoreEmailAddress("42 Main St");
+    merchantStore.setStoreLogo("Store Logo");
+    merchantStore.setStoreTemplate("Store Template");
+    merchantStore.setStoreaddress("42 Main St");
+    merchantStore.setStorecity("Storecity");
+    merchantStore.setStorename("Storename");
+    merchantStore.setStorephone("6625550144");
+    merchantStore.setStorepostalcode("Storepostalcode");
+    merchantStore.setStores(new HashSet<>());
+    merchantStore.setStorestateprovince("Storestateprovince");
+    merchantStore.setUseCache(true);
+    merchantStore.setWeightunitcode("42");
+    merchantStore.setZone(zone);
+
+    CustomerOptionValue customerOptionValue = new CustomerOptionValue();
+    customerOptionValue.setCode("Code");
+    customerOptionValue.setCustomerOptionValueImage("42");
+    customerOptionValue.setDescriptions(new HashSet<>());
+    customerOptionValue.setDescriptionsList(new ArrayList<>());
+    customerOptionValue.setId(1L);
+    customerOptionValue.setMerchantStore(merchantStore);
+    customerOptionValue.setSortOrder(1);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language language = new Language();
+    language.setAuditSection(auditSection2);
+    language.setCode("Code");
+    language.setId(1);
+    language.setSortOrder(1);
+
+    CustomerOptionValueDescription customerOptionValueDescription =
+        new CustomerOptionValueDescription();
+    customerOptionValueDescription.setAuditSection(auditSection);
+    customerOptionValueDescription.setCustomerOptionValue(customerOptionValue);
+    customerOptionValueDescription.setDescription("The characteristics of someone or something");
+    customerOptionValueDescription.setId(1L);
+    customerOptionValueDescription.setLanguage(language);
+    customerOptionValueDescription.setName("Name");
+    customerOptionValueDescription.setTitle("Dr");
+
+    ArrayList<CustomerOptionValueDescription> descriptionsList = new ArrayList<>();
+    descriptionsList.add(customerOptionValueDescription);
+
+    CustomerOptionValue customerOptionValue2 = new CustomerOptionValue();
+    customerOptionValue2.setDescriptionsList(descriptionsList);
+
+    // Act and Assert
+    assertSame(descriptionsList, customerOptionValue2.getDescriptionsSettoList());
   }
 }

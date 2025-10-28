@@ -936,7 +936,8 @@ public class TransactionDiffblueTest {
    * Test {@link Transaction#toJSONString()}.
    *
    * <ul>
-   *   <li>Given {@link Transaction} (default constructor).
+   *   <li>Given {@link HashMap#HashMap()} {@code 42} is {@code Value}.
+   *   <li>Then return {@code {"42":"Value","Key":"42"}}.
    * </ul>
    *
    * <p>Method under test: {@link Transaction#toJSONString()}
@@ -945,7 +946,86 @@ public class TransactionDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String Transaction.toJSONString()"})
-  public void testToJSONString_givenTransaction() {
+  public void testToJSONString_givenHashMap42IsValue_thenReturn42ValueKey42() {
+    // Arrange
+    HashMap<String, String> transactionDetails = new HashMap<>();
+    transactionDetails.put("42", "Value");
+    transactionDetails.put("Key", "42");
+
+    Transaction transaction = new Transaction();
+    transaction.setTransactionDetails(transactionDetails);
+
+    // Act and Assert
+    assertEquals("{\"42\":\"Value\",\"Key\":\"42\"}", transaction.toJSONString());
+  }
+
+  /**
+   * Test {@link Transaction#toJSONString()}.
+   *
+   * <ul>
+   *   <li>Given {@link HashMap#HashMap()} {@code Key} is {@code 42}.
+   *   <li>Then return {@code {"Key":"42"}}.
+   * </ul>
+   *
+   * <p>Method under test: {@link Transaction#toJSONString()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String Transaction.toJSONString()"})
+  public void testToJSONString_givenHashMapKeyIs42_thenReturnKey42() {
+    // Arrange
+    HashMap<String, String> transactionDetails = new HashMap<>();
+    transactionDetails.put("Key", "42");
+
+    Transaction transaction = new Transaction();
+    transaction.setTransactionDetails(transactionDetails);
+
+    // Act and Assert
+    assertEquals("{\"Key\":\"42\"}", transaction.toJSONString());
+  }
+
+  /**
+   * Test {@link Transaction#toJSONString()}.
+   *
+   * <ul>
+   *   <li>Given {@link HashMap#HashMap()} {@code null} is {@code 42}.
+   *   <li>Then return {@code null}.
+   * </ul>
+   *
+   * <p>Method under test: {@link Transaction#toJSONString()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String Transaction.toJSONString()"})
+  public void testToJSONString_givenHashMapNullIs42_thenReturnNull() {
+    // Arrange
+    HashMap<String, String> transactionDetails = new HashMap<>();
+    transactionDetails.put(null, "42");
+
+    Transaction transaction = new Transaction();
+    transaction.setTransactionDetails(transactionDetails);
+
+    // Act and Assert
+    assertNull(transaction.toJSONString());
+  }
+
+  /**
+   * Test {@link Transaction#toJSONString()}.
+   *
+   * <ul>
+   *   <li>Given {@link Transaction} (default constructor).
+   *   <li>Then return {@code null}.
+   * </ul>
+   *
+   * <p>Method under test: {@link Transaction#toJSONString()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String Transaction.toJSONString()"})
+  public void testToJSONString_givenTransaction_thenReturnNull() {
     // Arrange, Act and Assert
     assertNull(new Transaction().toJSONString());
   }

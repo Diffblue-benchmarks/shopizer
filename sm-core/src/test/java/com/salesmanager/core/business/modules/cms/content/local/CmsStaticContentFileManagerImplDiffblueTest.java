@@ -33,7 +33,7 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
   public void testGetFile() throws ServiceException {
     // Arrange
     CmsStaticContentFileManagerImpl instance = CmsStaticContentFileManagerImpl.getInstance();
-    Optional<String> folderPath = Optional.of("foo");
+    Optional<String> folderPath = Optional.of("42");
 
     // Act and Assert
     assertThrows(
@@ -58,7 +58,7 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
   public void testGetFiles() throws ServiceException {
     // Arrange
     CmsStaticContentFileManagerImpl instance = CmsStaticContentFileManagerImpl.getInstance();
-    Optional<String> folderPath = Optional.of("foo");
+    Optional<String> folderPath = Optional.of("42");
 
     // Act and Assert
     assertThrows(
@@ -81,7 +81,7 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
   public void testGetFileNames() throws ServiceException {
     // Arrange
     CmsStaticContentFileManagerImpl instance = CmsStaticContentFileManagerImpl.getInstance();
-    Optional<String> folderPath = Optional.of("foo");
+    Optional<String> folderPath = Optional.of("42");
 
     // Act and Assert
     assertTrue(
@@ -104,7 +104,7 @@ public class CmsStaticContentFileManagerImplDiffblueTest {
   public void testListFolders() throws ServiceException {
     // Arrange
     CmsStaticContentFileManagerImpl instance = CmsStaticContentFileManagerImpl.getInstance();
-    Optional<String> folderPath = Optional.of("foo");
+    Optional<String> folderPath = Optional.of("42");
 
     // Act and Assert
     assertNull(instance.listFolders("Merchant Store Code", folderPath));

@@ -1063,7 +1063,11 @@ public class ReadableOptinMapperDiffblueTest {
     language.setId(1);
     language.setSortOrder(1);
 
-    // Act and Assert
-    assertSame(destination, readableOptinMapper.merge(source, destination, store, language));
+    // Act
+    ReadableOptin actualMergeResult =
+        readableOptinMapper.merge(source, destination, store, language);
+
+    // Assert
+    assertSame(destination, actualMergeResult);
   }
 }

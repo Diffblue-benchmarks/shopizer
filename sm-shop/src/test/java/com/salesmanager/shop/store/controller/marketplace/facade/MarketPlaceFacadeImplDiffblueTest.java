@@ -290,7 +290,7 @@ public class MarketPlaceFacadeImplDiffblueTest {
     // Arrange
     when(optinService.getOptinByMerchantAndType(
             Mockito.<MerchantStore>any(), Mockito.<OptinType>any()))
-        .thenThrow(new ServiceException(1));
+        .thenThrow(new ServiceException());
 
     // Act and Assert
     assertThrows(

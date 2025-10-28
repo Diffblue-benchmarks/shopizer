@@ -2,10 +2,15 @@ package com.salesmanager.shop.store.api.v1.product;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.shop.model.catalog.product.PersistableProductPrice;
@@ -28,7 +33,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -82,21 +86,28 @@ public class ProductPriceApiDiffblueTest {
     persistableProductPrice.setPrice(new BigDecimal("2.3"));
     persistableProductPrice.setProductAvailabilityId(1L);
     persistableProductPrice.setSku("Sku");
-    String content = new ObjectMapper().writeValueAsString(persistableProductPrice);
-    MockHttpServletRequestBuilder requestBuilder =
+
+    MockHttpServletRequestBuilder postResult =
         MockMvcRequestBuilders.post(
-                "/api/v1/private/product/{sku}/inventory/{inventoryId}/price", "Sku", 1L)
+            "/api/v1/private/product/{sku}/inventory/{inventoryId}/price", "Sku", 1L);
+
+    MockHttpServletRequestBuilder requestBuilder =
+        postResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductPrice));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productPriceApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"id\":1}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"id\":1}"));
   }
 
   /**
@@ -130,20 +141,24 @@ public class ProductPriceApiDiffblueTest {
     persistableProductPrice.setPrice(new BigDecimal("2.3"));
     persistableProductPrice.setProductAvailabilityId(1L);
     persistableProductPrice.setSku("Sku");
-    String content = new ObjectMapper().writeValueAsString(persistableProductPrice);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/product/{sku}/price", "Sku")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductPrice));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productPriceApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isCreated())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"id\":1}"));
+        .andExpect(status().isCreated())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"id\":1}"));
   }
 
   /**
@@ -177,22 +192,26 @@ public class ProductPriceApiDiffblueTest {
     persistableProductPrice.setPrice(new BigDecimal("2.3"));
     persistableProductPrice.setProductAvailabilityId(1L);
     persistableProductPrice.setSku("Sku");
-    String content = new ObjectMapper().writeValueAsString(persistableProductPrice);
-    MockHttpServletRequestBuilder requestBuilder =
+
+    MockHttpServletRequestBuilder putResult =
         MockMvcRequestBuilders.put(
-                "/api/v1/private/product/{sku}/inventory/{inventoryId}/price/{priceId}",
-                "Sku",
-                1L,
-                1L)
+            "/api/v1/private/product/{sku}/inventory/{inventoryId}/price/{priceId}", "Sku", 1L, 1L);
+
+    MockHttpServletRequestBuilder requestBuilder =
+        putResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductPrice));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productPriceApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -248,24 +267,29 @@ public class ProductPriceApiDiffblueTest {
     persistableProductPrice.setPrice(new BigDecimal("2.3"));
     persistableProductPrice.setProductAvailabilityId(1L);
     persistableProductPrice.setSku("Sku");
-    String content = new ObjectMapper().writeValueAsString(persistableProductPrice);
+
+    MockHttpServletRequestBuilder getResult =
+        MockMvcRequestBuilders.get("/api/v1/private/product/{sku}/price/{priceId}", "Sku", 1L);
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/product/{sku}/price/{priceId}", "Sku", 1L)
+        getResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductPrice));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productPriceApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.model().size(3))
-        .andExpect(
-            MockMvcResultMatchers.model()
-                .attributeExists("language", "merchantStore", "readableProductPrice"))
-        .andExpect(MockMvcResultMatchers.view().name("api/v1/private/product/Sku/price/1"))
-        .andExpect(MockMvcResultMatchers.forwardedUrl("api/v1/private/product/Sku/price/1"));
+        .andExpect(status().isOk())
+        .andExpect(model().size(3))
+        .andExpect(model().attributeExists("language", "merchantStore", "readableProductPrice"))
+        .andExpect(view().name("api/v1/private/product/Sku/price/1"))
+        .andExpect(forwardedUrl("api/v1/private/product/Sku/price/1"));
   }
 
   /**
@@ -286,6 +310,7 @@ public class ProductPriceApiDiffblueTest {
             Mockito.<MerchantStore>any(),
             Mockito.<Language>any()))
         .thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get(
             "/api/v1/private/product/{sku}/inventory/{inventoryId}/price", "Sku", 1L);
@@ -295,15 +320,11 @@ public class ProductPriceApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.model().size(3))
-        .andExpect(
-            MockMvcResultMatchers.model()
-                .attributeExists("language", "merchantStore", "readableProductPriceList"))
-        .andExpect(
-            MockMvcResultMatchers.view().name("api/v1/private/product/Sku/inventory/1/price"))
-        .andExpect(
-            MockMvcResultMatchers.forwardedUrl("api/v1/private/product/Sku/inventory/1/price"));
+        .andExpect(status().isOk())
+        .andExpect(model().size(3))
+        .andExpect(model().attributeExists("language", "merchantStore", "readableProductPriceList"))
+        .andExpect(view().name("api/v1/private/product/Sku/inventory/1/price"))
+        .andExpect(forwardedUrl("api/v1/private/product/Sku/inventory/1/price"));
   }
 
   /**
@@ -321,6 +342,7 @@ public class ProductPriceApiDiffblueTest {
     when(productPriceFacade.list(
             Mockito.<String>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/product/{sku}/prices", "Sku");
 
@@ -329,13 +351,11 @@ public class ProductPriceApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.model().size(3))
-        .andExpect(
-            MockMvcResultMatchers.model()
-                .attributeExists("language", "merchantStore", "readableProductPriceList"))
-        .andExpect(MockMvcResultMatchers.view().name("api/v1/private/product/Sku/prices"))
-        .andExpect(MockMvcResultMatchers.forwardedUrl("api/v1/private/product/Sku/prices"));
+        .andExpect(status().isOk())
+        .andExpect(model().size(3))
+        .andExpect(model().attributeExists("language", "merchantStore", "readableProductPriceList"))
+        .andExpect(view().name("api/v1/private/product/Sku/prices"))
+        .andExpect(forwardedUrl("api/v1/private/product/Sku/prices"));
   }
 
   /**
@@ -352,6 +372,7 @@ public class ProductPriceApiDiffblueTest {
     doNothing()
         .when(productPriceFacade)
         .delete(Mockito.<Long>any(), Mockito.<String>any(), Mockito.<MerchantStore>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/product/{sku}/price/{priceId}", "Sku", 1L);
 
@@ -360,6 +381,6 @@ public class ProductPriceApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 }

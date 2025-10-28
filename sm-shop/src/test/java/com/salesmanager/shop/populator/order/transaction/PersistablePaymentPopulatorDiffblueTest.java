@@ -40,6 +40,7 @@ public class PersistablePaymentPopulatorDiffblueTest {
     // Arrange
     PersistablePaymentPopulator persistablePaymentPopulator = new PersistablePaymentPopulator();
     persistablePaymentPopulator.setPricingService(new PricingServiceImpl());
+
     PersistablePayment source = mock(PersistablePayment.class);
     when(source.getAmount()).thenThrow(new RuntimeException());
 

@@ -90,8 +90,10 @@ public class ShoppingCartDataPopulatorDiffblueTest {
 
     // Arrange
     ShoppingCartDataPopulator shoppingCartDataPopulator = new ShoppingCartDataPopulator();
+
     ShoppingCart shoppingCart = mock(ShoppingCart.class);
     when(shoppingCart.getShoppingCartCode()).thenReturn("Shopping Cart Code");
+
     ShoppingCartData cart = mock(ShoppingCartData.class);
     doThrow(new ConversionException("An error occurred")).when(cart).setCode(Mockito.<String>any());
 

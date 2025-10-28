@@ -1,6 +1,8 @@
 package com.salesmanager.shop.store.api.v1.references;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
@@ -36,7 +38,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -80,6 +81,7 @@ public class ReferencesApiDiffblueTest {
   public void testGetLanguages() throws Exception {
     // Arrange
     when(languageFacade.getLanguages()).thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder = MockMvcRequestBuilders.get("/api/v1/languages");
 
     // Act and Assert
@@ -87,9 +89,9 @@ public class ReferencesApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -485,6 +487,7 @@ public class ReferencesApiDiffblueTest {
     merchantStore.setWeightunitcode("42");
     merchantStore.setZone(zone4);
     when(storeFacade.getByCode(Mockito.<HttpServletRequest>any())).thenReturn(merchantStore);
+
     MockHttpServletRequestBuilder requestBuilder = MockMvcRequestBuilders.get("/api/v1/country");
 
     // Act and Assert
@@ -492,9 +495,9 @@ public class ReferencesApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -509,6 +512,7 @@ public class ReferencesApiDiffblueTest {
   public void testGetCurrency() throws Exception {
     // Arrange
     when(currencyFacade.getList()).thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder = MockMvcRequestBuilders.get("/api/v1/currency");
 
     // Act and Assert
@@ -516,9 +520,9 @@ public class ReferencesApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -541,10 +545,8 @@ public class ReferencesApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"weights\":[\"LB\",\"KG\"],\"measures\":[\"CM\",\"IN\"]}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"weights\":[\"LB\",\"KG\"],\"measures\":[\"CM\",\"IN\"]}"));
   }
 }

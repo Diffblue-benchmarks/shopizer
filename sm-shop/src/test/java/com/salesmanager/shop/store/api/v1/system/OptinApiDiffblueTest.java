@@ -1,11 +1,12 @@
 package com.salesmanager.shop.store.api.v1.system;
 
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.shop.model.system.PersistableOptin;
@@ -15,7 +16,9 @@ import com.salesmanager.shop.store.api.exception.RestErrorHandler;
 import com.salesmanager.shop.store.controller.error.ShopErrorController;
 import com.salesmanager.shop.store.controller.optin.OptinFacade;
 import com.sun.security.auth.UserPrincipal;
-import java.sql.Date;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.Date;
 import javax.servlet.http.HttpServletRequest;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
@@ -28,7 +31,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -67,34 +69,39 @@ public class OptinApiDiffblueTest {
     when(optinFacade.create(
             Mockito.<PersistableOptin>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(new ReadableOptin());
+
     MockHttpServletRequestBuilder postResult = MockMvcRequestBuilders.post("/api/v1/private/optin");
     postResult.principal(new UserPrincipal("principal"));
-    Date endDate = mock(Date.class);
-    when(endDate.getTime()).thenReturn(10L);
-    Date startDate = mock(Date.class);
-    when(startDate.getTime()).thenReturn(10L);
 
     PersistableOptin persistableOptin = new PersistableOptin();
     persistableOptin.setCode("Code");
     persistableOptin.setDescription("The characteristics of someone or something");
-    persistableOptin.setEndDate(endDate);
+    persistableOptin.setEndDate(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
     persistableOptin.setId(1L);
     persistableOptin.setOptinType("Optin Type");
-    persistableOptin.setStartDate(startDate);
+    persistableOptin.setStartDate(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
     persistableOptin.setStore("Store");
-    String content = new ObjectMapper().writeValueAsString(persistableOptin);
+
     MockHttpServletRequestBuilder requestBuilder =
-        postResult.contentType(MediaType.APPLICATION_JSON).content(content);
+        postResult
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableOptin));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(optinApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":0,\"startDate\":null,\"endDate\":null,\"optinType\":null,\"store\":null,\"code\":null,\"description"
                         + "\":null}"));

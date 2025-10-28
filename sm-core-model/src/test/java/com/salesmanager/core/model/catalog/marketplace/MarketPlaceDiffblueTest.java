@@ -325,14 +325,13 @@ public class MarketPlaceDiffblueTest {
     marketPlace.setStore(store);
     AuditSection actualAuditSection = marketPlace.getAuditSection();
     String actualCode = marketPlace.getCode();
-    MerchantStore actualStore = marketPlace.getStore();
 
     // Assert
     assertEquals("Code", actualCode);
     assertNull(actualAuditSection.getModifiedBy());
     assertNull(actualAuditSection.getDateCreated());
     assertNull(actualAuditSection.getDateModified());
-    assertSame(store, actualStore);
+    assertSame(store, marketPlace.getStore());
   }
 
   /**

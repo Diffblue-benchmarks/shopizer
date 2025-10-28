@@ -2,10 +2,12 @@ package com.salesmanager.shop.store.api.v1.product;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.shop.model.catalog.product.attribute.ReadableProductOption;
@@ -27,7 +29,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -79,24 +80,29 @@ public class ProductPropertySetApiDiffblueTest {
     persistableProductOptionSet.setOptionValues(new ArrayList<>());
     persistableProductOptionSet.setProductTypes(new ArrayList<>());
     persistableProductOptionSet.setReadOnly(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductOptionSet);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/product/property/set")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductOptionSet));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productPropertySetApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isCreated());
+        .andExpect(status().isCreated());
   }
 
   /**
    * Test {@link ProductPropertySetApi#exists(String, MerchantStore, Language)}.
    *
    * <ul>
+   *   <li>Given array of {@link String} with {@code ?}.
    *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
    * </ul>
    *
@@ -108,13 +114,16 @@ public class ProductPropertySetApiDiffblueTest {
   @MethodsUnderTest({
     "org.springframework.http.ResponseEntity ProductPropertySetApi.exists(String, MerchantStore, Language)"
   })
-  public void testExists_thenStatusIsInternalServerError() throws Exception {
+  public void testExists_givenArrayOfStringWithQuestionMark_thenStatusIsInternalServerError()
+      throws Exception {
     // Arrange
     when(productOptionSetFacade.exists(Mockito.<String>any(), Mockito.<MerchantStore>any()))
         .thenReturn(true);
+
     MockHttpServletRequestBuilder getResult =
         MockMvcRequestBuilders.get("/api/v1/private/product/property/set/unique");
-    getResult.accept("https://example.org/example");
+    getResult.accept("?");
+
     MockHttpServletRequestBuilder requestBuilder = getResult.param("code", "foo");
 
     // Act and Assert
@@ -122,7 +131,7 @@ public class ProductPropertySetApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError());
+        .andExpect(status().isInternalServerError());
   }
 
   /**
@@ -147,6 +156,7 @@ public class ProductPropertySetApiDiffblueTest {
     // Arrange
     when(productOptionSetFacade.exists(Mockito.<String>any(), Mockito.<MerchantStore>any()))
         .thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/product/property/set/unique")
             .param("code", "foo");
@@ -156,16 +166,17 @@ public class ProductPropertySetApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"exists\":true}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"exists\":true}"));
   }
 
   /**
    * Test {@link ProductPropertySetApi#get(Long, MerchantStore, Language)}.
    *
    * <ul>
-   *   <li>Given one.
+   *   <li>Given array of {@link Object} with one.
+   *   <li>When {@code Id}.
    *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
    * </ul>
    *
@@ -177,7 +188,8 @@ public class ProductPropertySetApiDiffblueTest {
   @MethodsUnderTest({
     "ReadableProductOptionSet ProductPropertySetApi.get(Long, MerchantStore, Language)"
   })
-  public void testGet_givenOne_thenStatusIsInternalServerError() throws Exception {
+  public void testGet_givenArrayOfObjectWithOne_whenId_thenStatusIsInternalServerError()
+      throws Exception {
     // Arrange
     ReadableProductOption option = new ReadableProductOption();
     option.setCode("Code");
@@ -199,23 +211,23 @@ public class ProductPropertySetApiDiffblueTest {
     when(productOptionSetFacade.get(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(readableProductOptionSet);
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get(
-            "/api/v1/private/product/property/set/{id}", "Uri Vars", "Uri Vars");
+        MockMvcRequestBuilders.get("/api/v1/private/product/property/set/{id}", "Id");
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productPropertySetApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
-                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
-                        + " For input string: \\\"UriVars\\\"\"}"));
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
   }
 
   /**
@@ -257,6 +269,7 @@ public class ProductPropertySetApiDiffblueTest {
     when(productOptionSetFacade.get(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(readableProductOptionSet);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/product/property/set/{id}", "");
 
@@ -265,9 +278,9 @@ public class ProductPropertySetApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -308,6 +321,7 @@ public class ProductPropertySetApiDiffblueTest {
     when(productOptionSetFacade.get(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(readableProductOptionSet);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/product/property/set/{id}", 1L);
 
@@ -316,10 +330,10 @@ public class ProductPropertySetApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"code\":\"Code\",\"readOnly\":true,\"option\":{\"id\":1,\"code\":\"Code\",\"type\":\"Type\",\"readOnly\":true,"
                         + "\"name\":\"Name\",\"lang\":\"Lang\",\"variant\":true,\"optionValues\":[]},\"values\":[],\"productTypes\":[]}"));
@@ -359,22 +373,29 @@ public class ProductPropertySetApiDiffblueTest {
     persistableProductOptionSet.setOptionValues(new ArrayList<>());
     persistableProductOptionSet.setProductTypes(new ArrayList<>());
     persistableProductOptionSet.setReadOnly(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductOptionSet);
-    MockHttpServletRequestBuilder requestBuilder =
+
+    MockHttpServletRequestBuilder putResult =
         MockMvcRequestBuilders.put(
-                "/api/v1/private/product/property/set/{id}", "Uri Vars", "Uri Vars")
+            "/api/v1/private/product/property/set/{id}", "Uri Vars", "Uri Vars");
+
+    MockHttpServletRequestBuilder requestBuilder =
+        putResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductOptionSet));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productPropertySetApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
                         + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
@@ -416,25 +437,30 @@ public class ProductPropertySetApiDiffblueTest {
     persistableProductOptionSet.setOptionValues(new ArrayList<>());
     persistableProductOptionSet.setProductTypes(new ArrayList<>());
     persistableProductOptionSet.setReadOnly(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductOptionSet);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/product/property/set/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductOptionSet));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productPropertySetApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
    * Test {@link ProductPropertySetApi#delete(Long, MerchantStore, Language)}.
    *
    * <ul>
-   *   <li>Given one.
+   *   <li>Given array of {@link Object} with one.
+   *   <li>When {@code Id}.
    *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
    * </ul>
    *
@@ -444,28 +470,29 @@ public class ProductPropertySetApiDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void ProductPropertySetApi.delete(Long, MerchantStore, Language)"})
-  public void testDelete_givenOne_thenStatusIsInternalServerError() throws Exception {
+  public void testDelete_givenArrayOfObjectWithOne_whenId_thenStatusIsInternalServerError()
+      throws Exception {
     // Arrange
     doNothing()
         .when(productOptionSetFacade)
         .delete(Mockito.<Long>any(), Mockito.<MerchantStore>any());
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.delete(
-            "/api/v1/private/product/property/set/{id}", "Uri Vars", "Uri Vars");
+        MockMvcRequestBuilders.delete("/api/v1/private/product/property/set/{id}", "Id");
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productPropertySetApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
-                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
-                        + " For input string: \\\"UriVars\\\"\"}"));
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
   }
 
   /**
@@ -487,6 +514,7 @@ public class ProductPropertySetApiDiffblueTest {
     doNothing()
         .when(productOptionSetFacade)
         .delete(Mockito.<Long>any(), Mockito.<MerchantStore>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/product/property/set/{id}", 1L);
 
@@ -495,7 +523,7 @@ public class ProductPropertySetApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -521,6 +549,7 @@ public class ProductPropertySetApiDiffblueTest {
         .thenReturn(new ArrayList<>());
     when(productOptionSetFacade.list(Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/product/property/set").param("productType", "");
 
@@ -529,9 +558,9 @@ public class ProductPropertySetApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -556,6 +585,7 @@ public class ProductPropertySetApiDiffblueTest {
         .thenReturn(new ArrayList<>());
     when(productOptionSetFacade.list(Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/product/property/set")
             .param("productType", "foo");
@@ -565,9 +595,9 @@ public class ProductPropertySetApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -588,6 +618,7 @@ public class ProductPropertySetApiDiffblueTest {
     // Arrange
     when(productOptionSetFacade.list(Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/product/property/set");
 
@@ -596,8 +627,8 @@ public class ProductPropertySetApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 }

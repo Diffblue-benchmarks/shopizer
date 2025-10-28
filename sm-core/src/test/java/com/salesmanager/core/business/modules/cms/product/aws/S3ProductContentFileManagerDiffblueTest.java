@@ -3,13 +3,18 @@ package com.salesmanager.core.business.modules.cms.product.aws;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import com.amazonaws.services.s3.model.AmazonS3Exception;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import com.salesmanager.core.business.exception.ServiceException;
 import com.salesmanager.core.business.modules.cms.impl.CMSManager;
 import com.salesmanager.core.business.modules.cms.impl.GCPCacheManagerImpl;
+import com.salesmanager.core.business.modules.cms.impl.LocalCacheManagerImpl;
 import com.salesmanager.core.model.catalog.product.Product;
 import com.salesmanager.core.model.catalog.product.file.ProductImageSize;
 import com.salesmanager.core.model.catalog.product.image.ProductImage;
@@ -29,6 +34,79 @@ public class S3ProductContentFileManagerDiffblueTest {
   public void testGetImagesWithProduct() throws ServiceException {
     // Arrange, Act and Assert
     assertNull(S3ProductContentFileManager.getInstance().getImages(mock(Product.class)));
+  }
+
+  /**
+   * Test {@link S3ProductContentFileManager#removeProductImage(ProductImage)}.
+   *
+   * <p>Method under test: {@link S3ProductContentFileManager#removeProductImage(ProductImage)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"void S3ProductContentFileManager.removeProductImage(ProductImage)"})
+  public void testRemoveProductImage() throws ServiceException {
+    // Arrange
+    S3ProductContentFileManager instance = S3ProductContentFileManager.getInstance();
+    instance.setCmsManager(new LocalCacheManagerImpl("U.s3.amazonaws.com"));
+
+    ProductImage productImage = mock(ProductImage.class);
+    when(productImage.getProduct()).thenThrow(new AmazonS3Exception("An error occurred"));
+
+    // Act and Assert
+    assertThrows(ServiceException.class, () -> instance.removeProductImage(productImage));
+    verify(productImage).getProduct();
+  }
+
+  /**
+   * Test {@link S3ProductContentFileManager#removeProductImage(ProductImage)}.
+   *
+   * <ul>
+   *   <li>Given Instance CmsManager is {@link GCPCacheManagerImpl} (default constructor).
+   * </ul>
+   *
+   * <p>Method under test: {@link S3ProductContentFileManager#removeProductImage(ProductImage)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"void S3ProductContentFileManager.removeProductImage(ProductImage)"})
+  public void testRemoveProductImage_givenInstanceCmsManagerIsGCPCacheManagerImpl()
+      throws ServiceException {
+    // Arrange
+    S3ProductContentFileManager instance = S3ProductContentFileManager.getInstance();
+    instance.setCmsManager(new GCPCacheManagerImpl());
+
+    ProductImage productImage = mock(ProductImage.class);
+    when(productImage.getProduct()).thenThrow(new AmazonS3Exception("An error occurred"));
+
+    // Act and Assert
+    assertThrows(ServiceException.class, () -> instance.removeProductImage(productImage));
+    verify(productImage).getProduct();
+  }
+
+  /**
+   * Test {@link S3ProductContentFileManager#removeProductImage(ProductImage)}.
+   *
+   * <ul>
+   *   <li>Given Instance.
+   *   <li>When {@link ProductImage}.
+   *   <li>Then throw {@link ServiceException}.
+   * </ul>
+   *
+   * <p>Method under test: {@link S3ProductContentFileManager#removeProductImage(ProductImage)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"void S3ProductContentFileManager.removeProductImage(ProductImage)"})
+  public void testRemoveProductImage_givenInstance_whenProductImage_thenThrowServiceException()
+      throws ServiceException {
+    // Arrange, Act and Assert
+    assertThrows(
+        ServiceException.class,
+        () ->
+            S3ProductContentFileManager.getInstance().removeProductImage(mock(ProductImage.class)));
   }
 
   /**

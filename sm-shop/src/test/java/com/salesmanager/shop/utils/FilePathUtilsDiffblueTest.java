@@ -1,9 +1,18 @@
 package com.salesmanager.shop.utils;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.isA;
+import static org.mockito.Mockito.atLeast;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
+import com.salesmanager.core.business.utils.CoreConfiguration;
 import com.salesmanager.core.model.catalog.product.Product;
 import com.salesmanager.core.model.catalog.product.ProductCondition;
 import com.salesmanager.core.model.catalog.product.RentalStatus;
@@ -23,7 +32,6 @@ import com.salesmanager.core.model.reference.geozone.GeoZone;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.core.model.reference.zone.Zone;
 import com.salesmanager.core.model.tax.taxclass.TaxClass;
-import com.salesmanager.shop.filter.XssHttpServletRequestWrapper;
 import com.salesmanager.shop.model.order.ReadableOrderProductDownload;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -36,13 +44,400 @@ import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockMultipartHttpServletRequest;
 import org.springframework.mock.web.MockServletContext;
 
 @RunWith(MockitoJUnitRunner.class)
 public class FilePathUtilsDiffblueTest {
+  @Mock private CoreConfiguration coreConfiguration;
+
   @InjectMocks private FilePathUtils filePathUtils;
+
+  @Mock private ImageFilePath imageFilePath;
+
+  /**
+   * Test {@link FilePathUtils#buildStaticFilePath(MerchantStore)} with {@code store}.
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStaticFilePath(MerchantStore)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStaticFilePath(MerchantStore)"})
+  public void testBuildStaticFilePathWithStore() {
+    // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone = new GeoZone();
+    geoZone.setCode("Code");
+    geoZone.setCountries(new ArrayList<>());
+    geoZone.setDescriptions(new ArrayList<>());
+    geoZone.setId(1L);
+    geoZone.setName("Name");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(geoZone);
+    country.setId(1);
+    country.setIsoCode("Iso Code");
+    country.setName("Name");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("Name");
+    currency.setSupported(true);
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(auditSection);
+    defaultLanguage.setCode("Code");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone2 = new GeoZone();
+    geoZone2.setCode("Code");
+    geoZone2.setCountries(new ArrayList<>());
+    geoZone2.setDescriptions(new ArrayList<>());
+    geoZone2.setId(1L);
+    geoZone2.setName("Name");
+
+    Country country2 = new Country();
+    country2.setDescriptions(new HashSet<>());
+    country2.setGeoZone(geoZone2);
+    country2.setId(1);
+    country2.setIsoCode("Iso Code");
+    country2.setName("Name");
+    country2.setSupported(true);
+    country2.setZones(new HashSet<>());
+
+    Currency currency2 = new Currency();
+    currency2.setId(1L);
+    currency2.setName("Name");
+    currency2.setSupported(true);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage2 = new Language();
+    defaultLanguage2.setAuditSection(auditSection2);
+    defaultLanguage2.setCode("Code");
+    defaultLanguage2.setId(1);
+    defaultLanguage2.setSortOrder(1);
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("JaneDoe");
+
+    Country country3 = new Country();
+    country3.setDescriptions(new HashSet<>());
+    country3.setGeoZone(new GeoZone());
+    country3.setId(1);
+    country3.setIsoCode("Iso Code");
+    country3.setName("Name");
+    country3.setSupported(true);
+    country3.setZones(new HashSet<>());
+
+    Currency currency3 = new Currency();
+    currency3.setId(1L);
+    currency3.setName("Name");
+    currency3.setSupported(true);
+
+    Language defaultLanguage3 = new Language();
+    defaultLanguage3.setAuditSection(new AuditSection());
+    defaultLanguage3.setCode("Code");
+    defaultLanguage3.setId(1);
+    defaultLanguage3.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("Code");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("Domain Name");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("Store Logo");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("Storecity");
+    parent.setStorename("Storename");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("Storestateprovince");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("Code");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("Name");
+
+    MerchantStore parent2 = new MerchantStore();
+    parent2.setAuditSection(audit3);
+    parent2.setCode("Code");
+    parent2.setContinueshoppingurl("https://example.org/example");
+    parent2.setCountry(country3);
+    parent2.setCurrency(currency3);
+    parent2.setCurrencyFormatNational(true);
+    parent2.setDateBusinessSince("2020-03-01");
+    parent2.setDefaultLanguage(defaultLanguage3);
+    parent2.setDomainName("Domain Name");
+    parent2.setId(1);
+    parent2.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent2.setInvoiceTemplate("Invoice Template");
+    parent2.setLanguages(new ArrayList<>());
+    parent2.setParent(parent);
+    parent2.setRetailer(true);
+    parent2.setSeizeunitcode("42");
+    parent2.setStoreEmailAddress("42 Main St");
+    parent2.setStoreLogo("Store Logo");
+    parent2.setStoreTemplate("Store Template");
+    parent2.setStoreaddress("42 Main St");
+    parent2.setStorecity("Storecity");
+    parent2.setStorename("Storename");
+    parent2.setStorephone("6625550144");
+    parent2.setStorepostalcode("Storepostalcode");
+    parent2.setStores(new HashSet<>());
+    parent2.setStorestateprovince("Storestateprovince");
+    parent2.setUseCache(true);
+    parent2.setWeightunitcode("42");
+    parent2.setZone(zone);
+
+    Country country4 = new Country();
+    country4.setDescriptions(new HashSet<>());
+    country4.setGeoZone(new GeoZone());
+    country4.setId(1);
+    country4.setIsoCode("Iso Code");
+    country4.setName("Name");
+    country4.setSupported(true);
+    country4.setZones(new HashSet<>());
+
+    Zone zone2 = new Zone();
+    zone2.setCode("Code");
+    zone2.setCountry(country4);
+    zone2.setDescriptons(new ArrayList<>());
+    zone2.setId(1L);
+    zone2.setName("Name");
+
+    MerchantStore parent3 = new MerchantStore();
+    parent3.setAuditSection(audit2);
+    parent3.setCode("Code");
+    parent3.setContinueshoppingurl("https://example.org/example");
+    parent3.setCountry(country2);
+    parent3.setCurrency(currency2);
+    parent3.setCurrencyFormatNational(true);
+    parent3.setDateBusinessSince("2020-03-01");
+    parent3.setDefaultLanguage(defaultLanguage2);
+    parent3.setDomainName("Domain Name");
+    parent3.setId(1);
+    parent3.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent3.setInvoiceTemplate("Invoice Template");
+    parent3.setLanguages(new ArrayList<>());
+    parent3.setParent(parent2);
+    parent3.setRetailer(true);
+    parent3.setSeizeunitcode("42");
+    parent3.setStoreEmailAddress("42 Main St");
+    parent3.setStoreLogo("Store Logo");
+    parent3.setStoreTemplate("Store Template");
+    parent3.setStoreaddress("42 Main St");
+    parent3.setStorecity("Storecity");
+    parent3.setStorename("Storename");
+    parent3.setStorephone("6625550144");
+    parent3.setStorepostalcode("Storepostalcode");
+    parent3.setStores(new HashSet<>());
+    parent3.setStorestateprovince("Storestateprovince");
+    parent3.setUseCache(true);
+    parent3.setWeightunitcode("42");
+    parent3.setZone(zone2);
+
+    GeoZone geoZone3 = new GeoZone();
+    geoZone3.setCode("Code");
+    geoZone3.setCountries(new ArrayList<>());
+    geoZone3.setDescriptions(new ArrayList<>());
+    geoZone3.setId(1L);
+    geoZone3.setName("Name");
+
+    Country country5 = new Country();
+    country5.setDescriptions(new HashSet<>());
+    country5.setGeoZone(geoZone3);
+    country5.setId(1);
+    country5.setIsoCode("Iso Code");
+    country5.setName("Name");
+    country5.setSupported(true);
+    country5.setZones(new HashSet<>());
+
+    Zone zone3 = new Zone();
+    zone3.setCode("Code");
+    zone3.setCountry(country5);
+    zone3.setDescriptons(new ArrayList<>());
+    zone3.setId(1L);
+    zone3.setName("Name");
+
+    MerchantStore store = new MerchantStore();
+    store.setAuditSection(audit);
+    store.setCode("Code");
+    store.setContinueshoppingurl("https://example.org/example");
+    store.setCountry(country);
+    store.setCurrency(currency);
+    store.setCurrencyFormatNational(true);
+    store.setDateBusinessSince("2020-03-01");
+    store.setDefaultLanguage(defaultLanguage);
+    store.setDomainName("Domain Name");
+    store.setId(1);
+    store.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    store.setInvoiceTemplate("Invoice Template");
+    store.setLanguages(new ArrayList<>());
+    store.setParent(parent3);
+    store.setRetailer(true);
+    store.setSeizeunitcode("42");
+    store.setStoreEmailAddress("42 Main St");
+    store.setStoreLogo("Store Logo");
+    store.setStoreTemplate("Store Template");
+    store.setStoreaddress("42 Main St");
+    store.setStorecity("Storecity");
+    store.setStorename("Storename");
+    store.setStorephone("6625550144");
+    store.setStorepostalcode("Storepostalcode");
+    store.setStores(new HashSet<>());
+    store.setStorestateprovince("Storestateprovince");
+    store.setUseCache(true);
+    store.setWeightunitcode("42");
+    store.setZone(zone3);
+
+    // Act and Assert
+    assertEquals("/static/files/Code/", filePathUtils.buildStaticFilePath(store));
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStaticFilePath(String, String)} with {@code storeCode}, {@code
+   * fileName}.
+   *
+   * <ul>
+   *   <li>Then return {@code /files/Store Code/foo.txt}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStaticFilePath(String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStaticFilePath(String, String)"})
+  public void testBuildStaticFilePathWithStoreCodeFileName_thenReturnFilesStoreCodeFooTxt() {
+    // Arrange, Act and Assert
+    assertEquals(
+        "/files/Store Code/foo.txt",
+        new FilePathUtils().buildStaticFilePath("Store Code", "foo.txt"));
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStaticFilePath(String, String)} with {@code storeCode}, {@code
+   * fileName}.
+   *
+   * <ul>
+   *   <li>When empty string.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStaticFilePath(String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStaticFilePath(String, String)"})
+  public void testBuildStaticFilePathWithStoreCodeFileName_whenEmptyString() {
+    // Arrange, Act and Assert
+    assertEquals("/files/Store Code/", new FilePathUtils().buildStaticFilePath("Store Code", ""));
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStaticFilePath(String, String)} with {@code storeCode}, {@code
+   * fileName}.
+   *
+   * <ul>
+   *   <li>When {@code null}.
+   *   <li>Then return {@code /files/Store Code/}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStaticFilePath(String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStaticFilePath(String, String)"})
+  public void testBuildStaticFilePathWithStoreCodeFileName_whenNull_thenReturnFilesStoreCode() {
+    // Arrange, Act and Assert
+    assertEquals("/files/Store Code/", new FilePathUtils().buildStaticFilePath("Store Code", null));
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStaticFilePath(String, String)} with {@code storeCode}, {@code
+   * fileName}.
+   *
+   * <ul>
+   *   <li>When space.
+   *   <li>Then return {@code /files/Store Code/}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStaticFilePath(String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStaticFilePath(String, String)"})
+  public void testBuildStaticFilePathWithStoreCodeFileName_whenSpace_thenReturnFilesStoreCode() {
+    // Arrange, Act and Assert
+    assertEquals("/files/Store Code/", new FilePathUtils().buildStaticFilePath("Store Code", " "));
+  }
 
   /**
    * Test {@link FilePathUtils#buildAdminDownloadProductFilePath(MerchantStore, DigitalProduct)}.
@@ -58,6 +453,8 @@ public class FilePathUtilsDiffblueTest {
   })
   public void testBuildAdminDownloadProductFilePath() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -748,6 +1145,8 @@ public class FilePathUtilsDiffblueTest {
   })
   public void testBuildOrderDownloadProductFilePath() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -1047,7 +1446,2167 @@ public class FilePathUtilsDiffblueTest {
   }
 
   /**
+   * Test {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}.
+   *
+   * <ul>
+   *   <li>Given Bean Name{img} {@link ImageFilePath#getBasePath(MerchantStore)} return empty
+   *       string.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStaticFileAbsolutePath(MerchantStore, String)"})
+  public void testBuildStaticFileAbsolutePath_givenBeanNameImgGetBasePathReturnEmptyString() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(coreConfiguration.getProperty(Mockito.<String>any())).thenReturn("Property");
+    when(imageFilePath.getBasePath(Mockito.<MerchantStore>any())).thenReturn("");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getDomainName()).thenReturn(" ");
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticFileAbsolutePathResult =
+        filePathUtils.buildStaticFileAbsolutePath(store, "foo.txt");
+
+    // Assert
+    verify(coreConfiguration).getProperty("CONTEXT_PATH");
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(imageFilePath).getBasePath(isA(MerchantStore.class));
+    assertEquals(" /Property/files/Code/foo.txt", actualBuildStaticFileAbsolutePathResult);
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}.
+   *
+   * <ul>
+   *   <li>Given Bean Name{img} {@link ImageFilePath#getBasePath(MerchantStore)} return {@code
+   *       null}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStaticFileAbsolutePath(MerchantStore, String)"})
+  public void testBuildStaticFileAbsolutePath_givenBeanNameImgGetBasePathReturnNull() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(coreConfiguration.getProperty(Mockito.<String>any())).thenReturn("Property");
+    when(imageFilePath.getBasePath(Mockito.<MerchantStore>any())).thenReturn(null);
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getDomainName()).thenReturn(" ");
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticFileAbsolutePathResult =
+        filePathUtils.buildStaticFileAbsolutePath(store, "foo.txt");
+
+    // Assert
+    verify(coreConfiguration).getProperty("CONTEXT_PATH");
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(imageFilePath).getBasePath(isA(MerchantStore.class));
+    assertEquals(" /Property/files/Code/foo.txt", actualBuildStaticFileAbsolutePathResult);
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}.
+   *
+   * <ul>
+   *   <li>Given empty string.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStaticFileAbsolutePath(MerchantStore, String)"})
+  public void testBuildStaticFileAbsolutePath_givenEmptyString() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(coreConfiguration.getProperty(Mockito.<String>any())).thenReturn("Property");
+    when(imageFilePath.getBasePath(Mockito.<MerchantStore>any())).thenReturn("Base Path");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getDomainName()).thenReturn("");
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticFileAbsolutePathResult =
+        filePathUtils.buildStaticFileAbsolutePath(store, "foo.txt");
+
+    // Assert
+    verify(coreConfiguration).getProperty("CONTEXT_PATH");
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(imageFilePath, atLeast(1)).getBasePath(isA(MerchantStore.class));
+    assertEquals("/Property/files/Code/foo.txt", actualBuildStaticFileAbsolutePathResult);
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}.
+   *
+   * <ul>
+   *   <li>Given {@code null}.
+   *   <li>Then return {@code null/Property/files/Code/foo.txt}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStaticFileAbsolutePath(MerchantStore, String)"})
+  public void testBuildStaticFileAbsolutePath_givenNull_thenReturnNullPropertyFilesCodeFooTxt() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(coreConfiguration.getProperty(Mockito.<String>any())).thenReturn("Property");
+    when(imageFilePath.getBasePath(Mockito.<MerchantStore>any())).thenReturn("Base Path");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getDomainName()).thenReturn(null);
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticFileAbsolutePathResult =
+        filePathUtils.buildStaticFileAbsolutePath(store, "foo.txt");
+
+    // Assert
+    verify(coreConfiguration).getProperty("CONTEXT_PATH");
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(imageFilePath, atLeast(1)).getBasePath(isA(MerchantStore.class));
+    assertEquals("null/Property/files/Code/foo.txt", actualBuildStaticFileAbsolutePathResult);
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}.
+   *
+   * <ul>
+   *   <li>Given space.
+   *   <li>Then return {@code /Property/files/Code/foo.txt}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStaticFileAbsolutePath(MerchantStore, String)"})
+  public void testBuildStaticFileAbsolutePath_givenSpace_thenReturnPropertyFilesCodeFooTxt() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(coreConfiguration.getProperty(Mockito.<String>any())).thenReturn("Property");
+    when(imageFilePath.getBasePath(Mockito.<MerchantStore>any())).thenReturn("Base Path");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getDomainName()).thenReturn(" ");
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticFileAbsolutePathResult =
+        filePathUtils.buildStaticFileAbsolutePath(store, "foo.txt");
+
+    // Assert
+    verify(coreConfiguration).getProperty("CONTEXT_PATH");
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(imageFilePath, atLeast(1)).getBasePath(isA(MerchantStore.class));
+    assertEquals(" /Property/files/Code/foo.txt", actualBuildStaticFileAbsolutePathResult);
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}.
+   *
+   * <ul>
+   *   <li>Given space.
+   *   <li>When {@code null}.
+   *   <li>Then return {@code /Property/files/Code/}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStaticFileAbsolutePath(MerchantStore, String)"})
+  public void testBuildStaticFileAbsolutePath_givenSpace_whenNull_thenReturnPropertyFilesCode() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(coreConfiguration.getProperty(Mockito.<String>any())).thenReturn("Property");
+    when(imageFilePath.getBasePath(Mockito.<MerchantStore>any())).thenReturn("Base Path");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getDomainName()).thenReturn(" ");
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticFileAbsolutePathResult =
+        filePathUtils.buildStaticFileAbsolutePath(store, null);
+
+    // Assert
+    verify(coreConfiguration).getProperty("CONTEXT_PATH");
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(imageFilePath, atLeast(1)).getBasePath(isA(MerchantStore.class));
+    assertEquals(" /Property/files/Code/", actualBuildStaticFileAbsolutePathResult);
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}.
+   *
+   * <ul>
+   *   <li>Then return {@code http/files/Code/STATIC_FILE/foo.txt}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStaticFileAbsolutePath(MerchantStore, String)"})
+  public void testBuildStaticFileAbsolutePath_thenReturnHttpFilesCodeStaticFileFooTxt() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(imageFilePath.getBasePath(Mockito.<MerchantStore>any())).thenReturn("http");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticFileAbsolutePathResult =
+        filePathUtils.buildStaticFileAbsolutePath(store, "foo.txt");
+
+    // Assert
+    verify(store).getCode();
+    verify(imageFilePath, atLeast(1)).getBasePath(isA(MerchantStore.class));
+    assertEquals("http/files/Code/STATIC_FILE/foo.txt", actualBuildStaticFileAbsolutePathResult);
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}.
+   *
+   * <ul>
+   *   <li>Then return {@code https://http://Property/files/Code/foo.txt}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStaticFileAbsolutePath(MerchantStore, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStaticFileAbsolutePath(MerchantStore, String)"})
+  public void testBuildStaticFileAbsolutePath_thenReturnHttpsHttpPropertyFilesCodeFooTxt() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    when(coreConfiguration.getProperty(Mockito.<String>any())).thenReturn("Property");
+    when(imageFilePath.getBasePath(Mockito.<MerchantStore>any())).thenReturn("Base Path");
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getDomainName()).thenReturn(FilePathUtils.HTTP);
+    when(store.getCode()).thenReturn("Code");
+
+    // Act
+    String actualBuildStaticFileAbsolutePathResult =
+        filePathUtils.buildStaticFileAbsolutePath(store, "foo.txt");
+
+    // Assert
+    verify(coreConfiguration).getProperty("CONTEXT_PATH");
+    verify(store).getCode();
+    verify(store).getDomainName();
+    verify(imageFilePath, atLeast(1)).getBasePath(isA(MerchantStore.class));
+    assertEquals(
+        "https://http://Property/files/Code/foo.txt", actualBuildStaticFileAbsolutePathResult);
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStoreUri(MerchantStore, String)} with {@code store}, {@code
+   * contextPath}.
+   *
+   * <ul>
+   *   <li>When {@code Context Path}.
+   *   <li>Then return {@code Context Path}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStoreUri(MerchantStore, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStoreUri(MerchantStore, String)"})
+  public void testBuildStoreUriWithStoreContextPath_whenContextPath_thenReturnContextPath() {
+    // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone = new GeoZone();
+    geoZone.setCode("Code");
+    geoZone.setCountries(new ArrayList<>());
+    geoZone.setDescriptions(new ArrayList<>());
+    geoZone.setId(1L);
+    geoZone.setName("Name");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(geoZone);
+    country.setId(1);
+    country.setIsoCode("Iso Code");
+    country.setName("Name");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("Name");
+    currency.setSupported(true);
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(auditSection);
+    defaultLanguage.setCode("Code");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone2 = new GeoZone();
+    geoZone2.setCode("Code");
+    geoZone2.setCountries(new ArrayList<>());
+    geoZone2.setDescriptions(new ArrayList<>());
+    geoZone2.setId(1L);
+    geoZone2.setName("Name");
+
+    Country country2 = new Country();
+    country2.setDescriptions(new HashSet<>());
+    country2.setGeoZone(geoZone2);
+    country2.setId(1);
+    country2.setIsoCode("Iso Code");
+    country2.setName("Name");
+    country2.setSupported(true);
+    country2.setZones(new HashSet<>());
+
+    Currency currency2 = new Currency();
+    currency2.setId(1L);
+    currency2.setName("Name");
+    currency2.setSupported(true);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage2 = new Language();
+    defaultLanguage2.setAuditSection(auditSection2);
+    defaultLanguage2.setCode("Code");
+    defaultLanguage2.setId(1);
+    defaultLanguage2.setSortOrder(1);
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("JaneDoe");
+
+    Country country3 = new Country();
+    country3.setDescriptions(new HashSet<>());
+    country3.setGeoZone(new GeoZone());
+    country3.setId(1);
+    country3.setIsoCode("Iso Code");
+    country3.setName("Name");
+    country3.setSupported(true);
+    country3.setZones(new HashSet<>());
+
+    Currency currency3 = new Currency();
+    currency3.setId(1L);
+    currency3.setName("Name");
+    currency3.setSupported(true);
+
+    Language defaultLanguage3 = new Language();
+    defaultLanguage3.setAuditSection(new AuditSection());
+    defaultLanguage3.setCode("Code");
+    defaultLanguage3.setId(1);
+    defaultLanguage3.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("Code");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("Domain Name");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("Store Logo");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("Storecity");
+    parent.setStorename("Storename");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("Storestateprovince");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("Code");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("Name");
+
+    MerchantStore parent2 = new MerchantStore();
+    parent2.setAuditSection(audit3);
+    parent2.setCode("Code");
+    parent2.setContinueshoppingurl("https://example.org/example");
+    parent2.setCountry(country3);
+    parent2.setCurrency(currency3);
+    parent2.setCurrencyFormatNational(true);
+    parent2.setDateBusinessSince("2020-03-01");
+    parent2.setDefaultLanguage(defaultLanguage3);
+    parent2.setDomainName("Domain Name");
+    parent2.setId(1);
+    parent2.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent2.setInvoiceTemplate("Invoice Template");
+    parent2.setLanguages(new ArrayList<>());
+    parent2.setParent(parent);
+    parent2.setRetailer(true);
+    parent2.setSeizeunitcode("42");
+    parent2.setStoreEmailAddress("42 Main St");
+    parent2.setStoreLogo("Store Logo");
+    parent2.setStoreTemplate("Store Template");
+    parent2.setStoreaddress("42 Main St");
+    parent2.setStorecity("Storecity");
+    parent2.setStorename("Storename");
+    parent2.setStorephone("6625550144");
+    parent2.setStorepostalcode("Storepostalcode");
+    parent2.setStores(new HashSet<>());
+    parent2.setStorestateprovince("Storestateprovince");
+    parent2.setUseCache(true);
+    parent2.setWeightunitcode("42");
+    parent2.setZone(zone);
+
+    Country country4 = new Country();
+    country4.setDescriptions(new HashSet<>());
+    country4.setGeoZone(new GeoZone());
+    country4.setId(1);
+    country4.setIsoCode("Iso Code");
+    country4.setName("Name");
+    country4.setSupported(true);
+    country4.setZones(new HashSet<>());
+
+    Zone zone2 = new Zone();
+    zone2.setCode("Code");
+    zone2.setCountry(country4);
+    zone2.setDescriptons(new ArrayList<>());
+    zone2.setId(1L);
+    zone2.setName("Name");
+
+    MerchantStore parent3 = new MerchantStore();
+    parent3.setAuditSection(audit2);
+    parent3.setCode("Code");
+    parent3.setContinueshoppingurl("https://example.org/example");
+    parent3.setCountry(country2);
+    parent3.setCurrency(currency2);
+    parent3.setCurrencyFormatNational(true);
+    parent3.setDateBusinessSince("2020-03-01");
+    parent3.setDefaultLanguage(defaultLanguage2);
+    parent3.setDomainName("Domain Name");
+    parent3.setId(1);
+    parent3.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent3.setInvoiceTemplate("Invoice Template");
+    parent3.setLanguages(new ArrayList<>());
+    parent3.setParent(parent2);
+    parent3.setRetailer(true);
+    parent3.setSeizeunitcode("42");
+    parent3.setStoreEmailAddress("42 Main St");
+    parent3.setStoreLogo("Store Logo");
+    parent3.setStoreTemplate("Store Template");
+    parent3.setStoreaddress("42 Main St");
+    parent3.setStorecity("Storecity");
+    parent3.setStorename("Storename");
+    parent3.setStorephone("6625550144");
+    parent3.setStorepostalcode("Storepostalcode");
+    parent3.setStores(new HashSet<>());
+    parent3.setStorestateprovince("Storestateprovince");
+    parent3.setUseCache(true);
+    parent3.setWeightunitcode("42");
+    parent3.setZone(zone2);
+
+    GeoZone geoZone3 = new GeoZone();
+    geoZone3.setCode("Code");
+    geoZone3.setCountries(new ArrayList<>());
+    geoZone3.setDescriptions(new ArrayList<>());
+    geoZone3.setId(1L);
+    geoZone3.setName("Name");
+
+    Country country5 = new Country();
+    country5.setDescriptions(new HashSet<>());
+    country5.setGeoZone(geoZone3);
+    country5.setId(1);
+    country5.setIsoCode("Iso Code");
+    country5.setName("Name");
+    country5.setSupported(true);
+    country5.setZones(new HashSet<>());
+
+    Zone zone3 = new Zone();
+    zone3.setCode("Code");
+    zone3.setCountry(country5);
+    zone3.setDescriptons(new ArrayList<>());
+    zone3.setId(1L);
+    zone3.setName("Name");
+
+    MerchantStore store = new MerchantStore();
+    store.setAuditSection(audit);
+    store.setCode("Code");
+    store.setContinueshoppingurl("https://example.org/example");
+    store.setCountry(country);
+    store.setCurrency(currency);
+    store.setCurrencyFormatNational(true);
+    store.setDateBusinessSince("2020-03-01");
+    store.setDefaultLanguage(defaultLanguage);
+    store.setDomainName("Domain Name");
+    store.setId(1);
+    store.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    store.setInvoiceTemplate("Invoice Template");
+    store.setLanguages(new ArrayList<>());
+    store.setParent(parent3);
+    store.setRetailer(true);
+    store.setSeizeunitcode("42");
+    store.setStoreEmailAddress("42 Main St");
+    store.setStoreLogo("Store Logo");
+    store.setStoreTemplate("Store Template");
+    store.setStoreaddress("42 Main St");
+    store.setStorecity("Storecity");
+    store.setStorename("Storename");
+    store.setStorephone("6625550144");
+    store.setStorepostalcode("Storepostalcode");
+    store.setStores(new HashSet<>());
+    store.setStorestateprovince("Storestateprovince");
+    store.setUseCache(true);
+    store.setWeightunitcode("42");
+    store.setZone(zone3);
+
+    // Act and Assert
+    assertEquals("Context Path", filePathUtils.buildStoreUri(store, "Context Path"));
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStoreUri(MerchantStore, String)} with {@code store}, {@code
+   * contextPath}.
+   *
+   * <ul>
+   *   <li>When {@code /}.
+   *   <li>Then return empty string.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStoreUri(MerchantStore, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStoreUri(MerchantStore, String)"})
+  public void testBuildStoreUriWithStoreContextPath_whenSlash_thenReturnEmptyString() {
+    // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone = new GeoZone();
+    geoZone.setCode("Code");
+    geoZone.setCountries(new ArrayList<>());
+    geoZone.setDescriptions(new ArrayList<>());
+    geoZone.setId(1L);
+    geoZone.setName("Name");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(geoZone);
+    country.setId(1);
+    country.setIsoCode("Iso Code");
+    country.setName("Name");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("Name");
+    currency.setSupported(true);
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(auditSection);
+    defaultLanguage.setCode("Code");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone2 = new GeoZone();
+    geoZone2.setCode("Code");
+    geoZone2.setCountries(new ArrayList<>());
+    geoZone2.setDescriptions(new ArrayList<>());
+    geoZone2.setId(1L);
+    geoZone2.setName("Name");
+
+    Country country2 = new Country();
+    country2.setDescriptions(new HashSet<>());
+    country2.setGeoZone(geoZone2);
+    country2.setId(1);
+    country2.setIsoCode("Iso Code");
+    country2.setName("Name");
+    country2.setSupported(true);
+    country2.setZones(new HashSet<>());
+
+    Currency currency2 = new Currency();
+    currency2.setId(1L);
+    currency2.setName("Name");
+    currency2.setSupported(true);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage2 = new Language();
+    defaultLanguage2.setAuditSection(auditSection2);
+    defaultLanguage2.setCode("Code");
+    defaultLanguage2.setId(1);
+    defaultLanguage2.setSortOrder(1);
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("JaneDoe");
+
+    Country country3 = new Country();
+    country3.setDescriptions(new HashSet<>());
+    country3.setGeoZone(new GeoZone());
+    country3.setId(1);
+    country3.setIsoCode("Iso Code");
+    country3.setName("Name");
+    country3.setSupported(true);
+    country3.setZones(new HashSet<>());
+
+    Currency currency3 = new Currency();
+    currency3.setId(1L);
+    currency3.setName("Name");
+    currency3.setSupported(true);
+
+    Language defaultLanguage3 = new Language();
+    defaultLanguage3.setAuditSection(new AuditSection());
+    defaultLanguage3.setCode("Code");
+    defaultLanguage3.setId(1);
+    defaultLanguage3.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("Code");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("Domain Name");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("Store Logo");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("Storecity");
+    parent.setStorename("Storename");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("Storestateprovince");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("Code");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("Name");
+
+    MerchantStore parent2 = new MerchantStore();
+    parent2.setAuditSection(audit3);
+    parent2.setCode("Code");
+    parent2.setContinueshoppingurl("https://example.org/example");
+    parent2.setCountry(country3);
+    parent2.setCurrency(currency3);
+    parent2.setCurrencyFormatNational(true);
+    parent2.setDateBusinessSince("2020-03-01");
+    parent2.setDefaultLanguage(defaultLanguage3);
+    parent2.setDomainName("Domain Name");
+    parent2.setId(1);
+    parent2.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent2.setInvoiceTemplate("Invoice Template");
+    parent2.setLanguages(new ArrayList<>());
+    parent2.setParent(parent);
+    parent2.setRetailer(true);
+    parent2.setSeizeunitcode("42");
+    parent2.setStoreEmailAddress("42 Main St");
+    parent2.setStoreLogo("Store Logo");
+    parent2.setStoreTemplate("Store Template");
+    parent2.setStoreaddress("42 Main St");
+    parent2.setStorecity("Storecity");
+    parent2.setStorename("Storename");
+    parent2.setStorephone("6625550144");
+    parent2.setStorepostalcode("Storepostalcode");
+    parent2.setStores(new HashSet<>());
+    parent2.setStorestateprovince("Storestateprovince");
+    parent2.setUseCache(true);
+    parent2.setWeightunitcode("42");
+    parent2.setZone(zone);
+
+    Country country4 = new Country();
+    country4.setDescriptions(new HashSet<>());
+    country4.setGeoZone(new GeoZone());
+    country4.setId(1);
+    country4.setIsoCode("Iso Code");
+    country4.setName("Name");
+    country4.setSupported(true);
+    country4.setZones(new HashSet<>());
+
+    Zone zone2 = new Zone();
+    zone2.setCode("Code");
+    zone2.setCountry(country4);
+    zone2.setDescriptons(new ArrayList<>());
+    zone2.setId(1L);
+    zone2.setName("Name");
+
+    MerchantStore parent3 = new MerchantStore();
+    parent3.setAuditSection(audit2);
+    parent3.setCode("Code");
+    parent3.setContinueshoppingurl("https://example.org/example");
+    parent3.setCountry(country2);
+    parent3.setCurrency(currency2);
+    parent3.setCurrencyFormatNational(true);
+    parent3.setDateBusinessSince("2020-03-01");
+    parent3.setDefaultLanguage(defaultLanguage2);
+    parent3.setDomainName("Domain Name");
+    parent3.setId(1);
+    parent3.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent3.setInvoiceTemplate("Invoice Template");
+    parent3.setLanguages(new ArrayList<>());
+    parent3.setParent(parent2);
+    parent3.setRetailer(true);
+    parent3.setSeizeunitcode("42");
+    parent3.setStoreEmailAddress("42 Main St");
+    parent3.setStoreLogo("Store Logo");
+    parent3.setStoreTemplate("Store Template");
+    parent3.setStoreaddress("42 Main St");
+    parent3.setStorecity("Storecity");
+    parent3.setStorename("Storename");
+    parent3.setStorephone("6625550144");
+    parent3.setStorepostalcode("Storepostalcode");
+    parent3.setStores(new HashSet<>());
+    parent3.setStorestateprovince("Storestateprovince");
+    parent3.setUseCache(true);
+    parent3.setWeightunitcode("42");
+    parent3.setZone(zone2);
+
+    GeoZone geoZone3 = new GeoZone();
+    geoZone3.setCode("Code");
+    geoZone3.setCountries(new ArrayList<>());
+    geoZone3.setDescriptions(new ArrayList<>());
+    geoZone3.setId(1L);
+    geoZone3.setName("Name");
+
+    Country country5 = new Country();
+    country5.setDescriptions(new HashSet<>());
+    country5.setGeoZone(geoZone3);
+    country5.setId(1);
+    country5.setIsoCode("Iso Code");
+    country5.setName("Name");
+    country5.setSupported(true);
+    country5.setZones(new HashSet<>());
+
+    Zone zone3 = new Zone();
+    zone3.setCode("Code");
+    zone3.setCountry(country5);
+    zone3.setDescriptons(new ArrayList<>());
+    zone3.setId(1L);
+    zone3.setName("Name");
+
+    MerchantStore store = new MerchantStore();
+    store.setAuditSection(audit);
+    store.setCode("Code");
+    store.setContinueshoppingurl("https://example.org/example");
+    store.setCountry(country);
+    store.setCurrency(currency);
+    store.setCurrencyFormatNational(true);
+    store.setDateBusinessSince("2020-03-01");
+    store.setDefaultLanguage(defaultLanguage);
+    store.setDomainName("Domain Name");
+    store.setId(1);
+    store.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    store.setInvoiceTemplate("Invoice Template");
+    store.setLanguages(new ArrayList<>());
+    store.setParent(parent3);
+    store.setRetailer(true);
+    store.setSeizeunitcode("42");
+    store.setStoreEmailAddress("42 Main St");
+    store.setStoreLogo("Store Logo");
+    store.setStoreTemplate("Store Template");
+    store.setStoreaddress("42 Main St");
+    store.setStorecity("Storecity");
+    store.setStorename("Storename");
+    store.setStorephone("6625550144");
+    store.setStorepostalcode("Storepostalcode");
+    store.setStores(new HashSet<>());
+    store.setStorestateprovince("Storestateprovince");
+    store.setUseCache(true);
+    store.setWeightunitcode("42");
+    store.setZone(zone3);
+
+    // Act and Assert
+    assertEquals("", filePathUtils.buildStoreUri(store, "/"));
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStoreUri(MerchantStore, HttpServletRequest)} with {@code store},
+   * {@code request}.
+   *
+   * <ul>
+   *   <li>Given {@code Domain Name}.
+   *   <li>Then return {@code https://Domain Name://}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStoreUri(MerchantStore, HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStoreUri(MerchantStore, HttpServletRequest)"})
+  public void testBuildStoreUriWithStoreRequest_givenDomainName_thenReturnHttpsDomainName() {
+    // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone = new GeoZone();
+    geoZone.setCode("Code");
+    geoZone.setCountries(new ArrayList<>());
+    geoZone.setDescriptions(new ArrayList<>());
+    geoZone.setId(1L);
+    geoZone.setName("Name");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(geoZone);
+    country.setId(1);
+    country.setIsoCode("Iso Code");
+    country.setName("Name");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("Name");
+    currency.setSupported(true);
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(auditSection);
+    defaultLanguage.setCode("Code");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone2 = new GeoZone();
+    geoZone2.setCode("Code");
+    geoZone2.setCountries(new ArrayList<>());
+    geoZone2.setDescriptions(new ArrayList<>());
+    geoZone2.setId(1L);
+    geoZone2.setName("Name");
+
+    Country country2 = new Country();
+    country2.setDescriptions(new HashSet<>());
+    country2.setGeoZone(geoZone2);
+    country2.setId(1);
+    country2.setIsoCode("Iso Code");
+    country2.setName("Name");
+    country2.setSupported(true);
+    country2.setZones(new HashSet<>());
+
+    Currency currency2 = new Currency();
+    currency2.setId(1L);
+    currency2.setName("Name");
+    currency2.setSupported(true);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage2 = new Language();
+    defaultLanguage2.setAuditSection(auditSection2);
+    defaultLanguage2.setCode("Code");
+    defaultLanguage2.setId(1);
+    defaultLanguage2.setSortOrder(1);
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("JaneDoe");
+
+    Country country3 = new Country();
+    country3.setDescriptions(new HashSet<>());
+    country3.setGeoZone(new GeoZone());
+    country3.setId(1);
+    country3.setIsoCode("Iso Code");
+    country3.setName("Name");
+    country3.setSupported(true);
+    country3.setZones(new HashSet<>());
+
+    Currency currency3 = new Currency();
+    currency3.setId(1L);
+    currency3.setName("Name");
+    currency3.setSupported(true);
+
+    Language defaultLanguage3 = new Language();
+    defaultLanguage3.setAuditSection(new AuditSection());
+    defaultLanguage3.setCode("Code");
+    defaultLanguage3.setId(1);
+    defaultLanguage3.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("Code");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("Domain Name");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("Store Logo");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("Storecity");
+    parent.setStorename("Storename");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("Storestateprovince");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("Code");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("Name");
+
+    MerchantStore parent2 = new MerchantStore();
+    parent2.setAuditSection(audit3);
+    parent2.setCode("Code");
+    parent2.setContinueshoppingurl("https://example.org/example");
+    parent2.setCountry(country3);
+    parent2.setCurrency(currency3);
+    parent2.setCurrencyFormatNational(true);
+    parent2.setDateBusinessSince("2020-03-01");
+    parent2.setDefaultLanguage(defaultLanguage3);
+    parent2.setDomainName("Domain Name");
+    parent2.setId(1);
+    parent2.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent2.setInvoiceTemplate("Invoice Template");
+    parent2.setLanguages(new ArrayList<>());
+    parent2.setParent(parent);
+    parent2.setRetailer(true);
+    parent2.setSeizeunitcode("42");
+    parent2.setStoreEmailAddress("42 Main St");
+    parent2.setStoreLogo("Store Logo");
+    parent2.setStoreTemplate("Store Template");
+    parent2.setStoreaddress("42 Main St");
+    parent2.setStorecity("Storecity");
+    parent2.setStorename("Storename");
+    parent2.setStorephone("6625550144");
+    parent2.setStorepostalcode("Storepostalcode");
+    parent2.setStores(new HashSet<>());
+    parent2.setStorestateprovince("Storestateprovince");
+    parent2.setUseCache(true);
+    parent2.setWeightunitcode("42");
+    parent2.setZone(zone);
+
+    Country country4 = new Country();
+    country4.setDescriptions(new HashSet<>());
+    country4.setGeoZone(new GeoZone());
+    country4.setId(1);
+    country4.setIsoCode("Iso Code");
+    country4.setName("Name");
+    country4.setSupported(true);
+    country4.setZones(new HashSet<>());
+
+    Zone zone2 = new Zone();
+    zone2.setCode("Code");
+    zone2.setCountry(country4);
+    zone2.setDescriptons(new ArrayList<>());
+    zone2.setId(1L);
+    zone2.setName("Name");
+
+    MerchantStore parent3 = new MerchantStore();
+    parent3.setAuditSection(audit2);
+    parent3.setCode("Code");
+    parent3.setContinueshoppingurl("https://example.org/example");
+    parent3.setCountry(country2);
+    parent3.setCurrency(currency2);
+    parent3.setCurrencyFormatNational(true);
+    parent3.setDateBusinessSince("2020-03-01");
+    parent3.setDefaultLanguage(defaultLanguage2);
+    parent3.setDomainName("Domain Name");
+    parent3.setId(1);
+    parent3.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent3.setInvoiceTemplate("Invoice Template");
+    parent3.setLanguages(new ArrayList<>());
+    parent3.setParent(parent2);
+    parent3.setRetailer(true);
+    parent3.setSeizeunitcode("42");
+    parent3.setStoreEmailAddress("42 Main St");
+    parent3.setStoreLogo("Store Logo");
+    parent3.setStoreTemplate("Store Template");
+    parent3.setStoreaddress("42 Main St");
+    parent3.setStorecity("Storecity");
+    parent3.setStorename("Storename");
+    parent3.setStorephone("6625550144");
+    parent3.setStorepostalcode("Storepostalcode");
+    parent3.setStores(new HashSet<>());
+    parent3.setStorestateprovince("Storestateprovince");
+    parent3.setUseCache(true);
+    parent3.setWeightunitcode("42");
+    parent3.setZone(zone2);
+
+    GeoZone geoZone3 = new GeoZone();
+    geoZone3.setCode("Code");
+    geoZone3.setCountries(new ArrayList<>());
+    geoZone3.setDescriptions(new ArrayList<>());
+    geoZone3.setId(1L);
+    geoZone3.setName("Name");
+
+    Country country5 = new Country();
+    country5.setDescriptions(new HashSet<>());
+    country5.setGeoZone(geoZone3);
+    country5.setId(1);
+    country5.setIsoCode("Iso Code");
+    country5.setName("Name");
+    country5.setSupported(true);
+    country5.setZones(new HashSet<>());
+
+    Zone zone3 = new Zone();
+    zone3.setCode("Code");
+    zone3.setCountry(country5);
+    zone3.setDescriptons(new ArrayList<>());
+    zone3.setId(1L);
+    zone3.setName("Name");
+
+    MerchantStore store = new MerchantStore();
+    store.setAuditSection(audit);
+    store.setCode("Code");
+    store.setContinueshoppingurl("https://example.org/example");
+    store.setCountry(country);
+    store.setCurrency(currency);
+    store.setCurrencyFormatNational(true);
+    store.setDateBusinessSince("2020-03-01");
+    store.setDefaultLanguage(defaultLanguage);
+    store.setDomainName("Domain Name");
+    store.setId(1);
+    store.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    store.setInvoiceTemplate("Invoice Template");
+    store.setLanguages(new ArrayList<>());
+    store.setParent(parent3);
+    store.setRetailer(true);
+    store.setSeizeunitcode("42");
+    store.setStoreEmailAddress("42 Main St");
+    store.setStoreLogo("Store Logo");
+    store.setStoreTemplate("Store Template");
+    store.setStoreaddress("42 Main St");
+    store.setStorecity("Storecity");
+    store.setStorename("Storename");
+    store.setStorephone("6625550144");
+    store.setStorepostalcode("Storepostalcode");
+    store.setStores(new HashSet<>());
+    store.setStorestateprovince("Storestateprovince");
+    store.setUseCache(true);
+    store.setWeightunitcode("42");
+    store.setZone(zone3);
+
+    // Act and Assert
+    assertEquals(
+        "https://Domain Name://", filePathUtils.buildStoreUri(store, new MockHttpServletRequest()));
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStoreUri(MerchantStore, HttpServletRequest)} with {@code store},
+   * {@code request}.
+   *
+   * <ul>
+   *   <li>Given {@link FilePathUtils#HTTP}.
+   *   <li>Then return {@code https://http:/://}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStoreUri(MerchantStore, HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStoreUri(MerchantStore, HttpServletRequest)"})
+  public void testBuildStoreUriWithStoreRequest_givenHttp_thenReturnHttpsHttp() {
+    // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone = new GeoZone();
+    geoZone.setCode("Code");
+    geoZone.setCountries(new ArrayList<>());
+    geoZone.setDescriptions(new ArrayList<>());
+    geoZone.setId(1L);
+    geoZone.setName("Name");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(geoZone);
+    country.setId(1);
+    country.setIsoCode("Iso Code");
+    country.setName("Name");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("Name");
+    currency.setSupported(true);
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(auditSection);
+    defaultLanguage.setCode("Code");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone2 = new GeoZone();
+    geoZone2.setCode("Code");
+    geoZone2.setCountries(new ArrayList<>());
+    geoZone2.setDescriptions(new ArrayList<>());
+    geoZone2.setId(1L);
+    geoZone2.setName("Name");
+
+    Country country2 = new Country();
+    country2.setDescriptions(new HashSet<>());
+    country2.setGeoZone(geoZone2);
+    country2.setId(1);
+    country2.setIsoCode("Iso Code");
+    country2.setName("Name");
+    country2.setSupported(true);
+    country2.setZones(new HashSet<>());
+
+    Currency currency2 = new Currency();
+    currency2.setId(1L);
+    currency2.setName("Name");
+    currency2.setSupported(true);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage2 = new Language();
+    defaultLanguage2.setAuditSection(auditSection2);
+    defaultLanguage2.setCode("Code");
+    defaultLanguage2.setId(1);
+    defaultLanguage2.setSortOrder(1);
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("JaneDoe");
+
+    Country country3 = new Country();
+    country3.setDescriptions(new HashSet<>());
+    country3.setGeoZone(new GeoZone());
+    country3.setId(1);
+    country3.setIsoCode("Iso Code");
+    country3.setName("Name");
+    country3.setSupported(true);
+    country3.setZones(new HashSet<>());
+
+    Currency currency3 = new Currency();
+    currency3.setId(1L);
+    currency3.setName("Name");
+    currency3.setSupported(true);
+
+    Language defaultLanguage3 = new Language();
+    defaultLanguage3.setAuditSection(new AuditSection());
+    defaultLanguage3.setCode("Code");
+    defaultLanguage3.setId(1);
+    defaultLanguage3.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("Code");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("Domain Name");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("Store Logo");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("Storecity");
+    parent.setStorename("Storename");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("Storestateprovince");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("Code");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("Name");
+
+    MerchantStore parent2 = new MerchantStore();
+    parent2.setAuditSection(audit3);
+    parent2.setCode("Code");
+    parent2.setContinueshoppingurl("https://example.org/example");
+    parent2.setCountry(country3);
+    parent2.setCurrency(currency3);
+    parent2.setCurrencyFormatNational(true);
+    parent2.setDateBusinessSince("2020-03-01");
+    parent2.setDefaultLanguage(defaultLanguage3);
+    parent2.setDomainName("Domain Name");
+    parent2.setId(1);
+    parent2.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent2.setInvoiceTemplate("Invoice Template");
+    parent2.setLanguages(new ArrayList<>());
+    parent2.setParent(parent);
+    parent2.setRetailer(true);
+    parent2.setSeizeunitcode("42");
+    parent2.setStoreEmailAddress("42 Main St");
+    parent2.setStoreLogo("Store Logo");
+    parent2.setStoreTemplate("Store Template");
+    parent2.setStoreaddress("42 Main St");
+    parent2.setStorecity("Storecity");
+    parent2.setStorename("Storename");
+    parent2.setStorephone("6625550144");
+    parent2.setStorepostalcode("Storepostalcode");
+    parent2.setStores(new HashSet<>());
+    parent2.setStorestateprovince("Storestateprovince");
+    parent2.setUseCache(true);
+    parent2.setWeightunitcode("42");
+    parent2.setZone(zone);
+
+    Country country4 = new Country();
+    country4.setDescriptions(new HashSet<>());
+    country4.setGeoZone(new GeoZone());
+    country4.setId(1);
+    country4.setIsoCode("Iso Code");
+    country4.setName("Name");
+    country4.setSupported(true);
+    country4.setZones(new HashSet<>());
+
+    Zone zone2 = new Zone();
+    zone2.setCode("Code");
+    zone2.setCountry(country4);
+    zone2.setDescriptons(new ArrayList<>());
+    zone2.setId(1L);
+    zone2.setName("Name");
+
+    MerchantStore parent3 = new MerchantStore();
+    parent3.setAuditSection(audit2);
+    parent3.setCode("Code");
+    parent3.setContinueshoppingurl("https://example.org/example");
+    parent3.setCountry(country2);
+    parent3.setCurrency(currency2);
+    parent3.setCurrencyFormatNational(true);
+    parent3.setDateBusinessSince("2020-03-01");
+    parent3.setDefaultLanguage(defaultLanguage2);
+    parent3.setDomainName("Domain Name");
+    parent3.setId(1);
+    parent3.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent3.setInvoiceTemplate("Invoice Template");
+    parent3.setLanguages(new ArrayList<>());
+    parent3.setParent(parent2);
+    parent3.setRetailer(true);
+    parent3.setSeizeunitcode("42");
+    parent3.setStoreEmailAddress("42 Main St");
+    parent3.setStoreLogo("Store Logo");
+    parent3.setStoreTemplate("Store Template");
+    parent3.setStoreaddress("42 Main St");
+    parent3.setStorecity("Storecity");
+    parent3.setStorename("Storename");
+    parent3.setStorephone("6625550144");
+    parent3.setStorepostalcode("Storepostalcode");
+    parent3.setStores(new HashSet<>());
+    parent3.setStorestateprovince("Storestateprovince");
+    parent3.setUseCache(true);
+    parent3.setWeightunitcode("42");
+    parent3.setZone(zone2);
+
+    GeoZone geoZone3 = new GeoZone();
+    geoZone3.setCode("Code");
+    geoZone3.setCountries(new ArrayList<>());
+    geoZone3.setDescriptions(new ArrayList<>());
+    geoZone3.setId(1L);
+    geoZone3.setName("Name");
+
+    Country country5 = new Country();
+    country5.setDescriptions(new HashSet<>());
+    country5.setGeoZone(geoZone3);
+    country5.setId(1);
+    country5.setIsoCode("Iso Code");
+    country5.setName("Name");
+    country5.setSupported(true);
+    country5.setZones(new HashSet<>());
+
+    Zone zone3 = new Zone();
+    zone3.setCode("Code");
+    zone3.setCountry(country5);
+    zone3.setDescriptons(new ArrayList<>());
+    zone3.setId(1L);
+    zone3.setName("Name");
+
+    MerchantStore store = new MerchantStore();
+    store.setAuditSection(audit);
+    store.setCode("Code");
+    store.setContinueshoppingurl("https://example.org/example");
+    store.setCountry(country);
+    store.setCurrency(currency);
+    store.setCurrencyFormatNational(true);
+    store.setDateBusinessSince("2020-03-01");
+    store.setDefaultLanguage(defaultLanguage);
+    store.setId(1);
+    store.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    store.setInvoiceTemplate("Invoice Template");
+    store.setLanguages(new ArrayList<>());
+    store.setParent(parent3);
+    store.setRetailer(true);
+    store.setSeizeunitcode("42");
+    store.setStoreEmailAddress("42 Main St");
+    store.setStoreLogo("Store Logo");
+    store.setStoreTemplate("Store Template");
+    store.setStoreaddress("42 Main St");
+    store.setStorecity("Storecity");
+    store.setStorename("Storename");
+    store.setStorephone("6625550144");
+    store.setStorepostalcode("Storepostalcode");
+    store.setStores(new HashSet<>());
+    store.setStorestateprovince("Storestateprovince");
+    store.setUseCache(true);
+    store.setWeightunitcode("42");
+    store.setZone(zone3);
+    store.setDomainName(FilePathUtils.HTTP);
+
+    MockMultipartHttpServletRequest request =
+        new MockMultipartHttpServletRequest(new MockServletContext());
+    request.setContextPath("/");
+
+    // Act and Assert
+    assertEquals("https://http:/://", filePathUtils.buildStoreUri(store, request));
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStoreUri(MerchantStore, HttpServletRequest)} with {@code store},
+   * {@code request}.
+   *
+   * <ul>
+   *   <li>Given {@code null}.
+   *   <li>Then return {@code null://}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStoreUri(MerchantStore, HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStoreUri(MerchantStore, HttpServletRequest)"})
+  public void testBuildStoreUriWithStoreRequest_givenNull_thenReturnNull() {
+    // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone = new GeoZone();
+    geoZone.setCode("Code");
+    geoZone.setCountries(new ArrayList<>());
+    geoZone.setDescriptions(new ArrayList<>());
+    geoZone.setId(1L);
+    geoZone.setName("Name");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(geoZone);
+    country.setId(1);
+    country.setIsoCode("Iso Code");
+    country.setName("Name");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("Name");
+    currency.setSupported(true);
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(auditSection);
+    defaultLanguage.setCode("Code");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone2 = new GeoZone();
+    geoZone2.setCode("Code");
+    geoZone2.setCountries(new ArrayList<>());
+    geoZone2.setDescriptions(new ArrayList<>());
+    geoZone2.setId(1L);
+    geoZone2.setName("Name");
+
+    Country country2 = new Country();
+    country2.setDescriptions(new HashSet<>());
+    country2.setGeoZone(geoZone2);
+    country2.setId(1);
+    country2.setIsoCode("Iso Code");
+    country2.setName("Name");
+    country2.setSupported(true);
+    country2.setZones(new HashSet<>());
+
+    Currency currency2 = new Currency();
+    currency2.setId(1L);
+    currency2.setName("Name");
+    currency2.setSupported(true);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage2 = new Language();
+    defaultLanguage2.setAuditSection(auditSection2);
+    defaultLanguage2.setCode("Code");
+    defaultLanguage2.setId(1);
+    defaultLanguage2.setSortOrder(1);
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("JaneDoe");
+
+    Country country3 = new Country();
+    country3.setDescriptions(new HashSet<>());
+    country3.setGeoZone(new GeoZone());
+    country3.setId(1);
+    country3.setIsoCode("Iso Code");
+    country3.setName("Name");
+    country3.setSupported(true);
+    country3.setZones(new HashSet<>());
+
+    Currency currency3 = new Currency();
+    currency3.setId(1L);
+    currency3.setName("Name");
+    currency3.setSupported(true);
+
+    Language defaultLanguage3 = new Language();
+    defaultLanguage3.setAuditSection(new AuditSection());
+    defaultLanguage3.setCode("Code");
+    defaultLanguage3.setId(1);
+    defaultLanguage3.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("Code");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("Domain Name");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("Store Logo");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("Storecity");
+    parent.setStorename("Storename");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("Storestateprovince");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("Code");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("Name");
+
+    MerchantStore parent2 = new MerchantStore();
+    parent2.setAuditSection(audit3);
+    parent2.setCode("Code");
+    parent2.setContinueshoppingurl("https://example.org/example");
+    parent2.setCountry(country3);
+    parent2.setCurrency(currency3);
+    parent2.setCurrencyFormatNational(true);
+    parent2.setDateBusinessSince("2020-03-01");
+    parent2.setDefaultLanguage(defaultLanguage3);
+    parent2.setDomainName("Domain Name");
+    parent2.setId(1);
+    parent2.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent2.setInvoiceTemplate("Invoice Template");
+    parent2.setLanguages(new ArrayList<>());
+    parent2.setParent(parent);
+    parent2.setRetailer(true);
+    parent2.setSeizeunitcode("42");
+    parent2.setStoreEmailAddress("42 Main St");
+    parent2.setStoreLogo("Store Logo");
+    parent2.setStoreTemplate("Store Template");
+    parent2.setStoreaddress("42 Main St");
+    parent2.setStorecity("Storecity");
+    parent2.setStorename("Storename");
+    parent2.setStorephone("6625550144");
+    parent2.setStorepostalcode("Storepostalcode");
+    parent2.setStores(new HashSet<>());
+    parent2.setStorestateprovince("Storestateprovince");
+    parent2.setUseCache(true);
+    parent2.setWeightunitcode("42");
+    parent2.setZone(zone);
+
+    Country country4 = new Country();
+    country4.setDescriptions(new HashSet<>());
+    country4.setGeoZone(new GeoZone());
+    country4.setId(1);
+    country4.setIsoCode("Iso Code");
+    country4.setName("Name");
+    country4.setSupported(true);
+    country4.setZones(new HashSet<>());
+
+    Zone zone2 = new Zone();
+    zone2.setCode("Code");
+    zone2.setCountry(country4);
+    zone2.setDescriptons(new ArrayList<>());
+    zone2.setId(1L);
+    zone2.setName("Name");
+
+    MerchantStore parent3 = new MerchantStore();
+    parent3.setAuditSection(audit2);
+    parent3.setCode("Code");
+    parent3.setContinueshoppingurl("https://example.org/example");
+    parent3.setCountry(country2);
+    parent3.setCurrency(currency2);
+    parent3.setCurrencyFormatNational(true);
+    parent3.setDateBusinessSince("2020-03-01");
+    parent3.setDefaultLanguage(defaultLanguage2);
+    parent3.setDomainName("Domain Name");
+    parent3.setId(1);
+    parent3.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent3.setInvoiceTemplate("Invoice Template");
+    parent3.setLanguages(new ArrayList<>());
+    parent3.setParent(parent2);
+    parent3.setRetailer(true);
+    parent3.setSeizeunitcode("42");
+    parent3.setStoreEmailAddress("42 Main St");
+    parent3.setStoreLogo("Store Logo");
+    parent3.setStoreTemplate("Store Template");
+    parent3.setStoreaddress("42 Main St");
+    parent3.setStorecity("Storecity");
+    parent3.setStorename("Storename");
+    parent3.setStorephone("6625550144");
+    parent3.setStorepostalcode("Storepostalcode");
+    parent3.setStores(new HashSet<>());
+    parent3.setStorestateprovince("Storestateprovince");
+    parent3.setUseCache(true);
+    parent3.setWeightunitcode("42");
+    parent3.setZone(zone2);
+
+    GeoZone geoZone3 = new GeoZone();
+    geoZone3.setCode("Code");
+    geoZone3.setCountries(new ArrayList<>());
+    geoZone3.setDescriptions(new ArrayList<>());
+    geoZone3.setId(1L);
+    geoZone3.setName("Name");
+
+    Country country5 = new Country();
+    country5.setDescriptions(new HashSet<>());
+    country5.setGeoZone(geoZone3);
+    country5.setId(1);
+    country5.setIsoCode("Iso Code");
+    country5.setName("Name");
+    country5.setSupported(true);
+    country5.setZones(new HashSet<>());
+
+    Zone zone3 = new Zone();
+    zone3.setCode("Code");
+    zone3.setCountry(country5);
+    zone3.setDescriptons(new ArrayList<>());
+    zone3.setId(1L);
+    zone3.setName("Name");
+
+    MerchantStore store = new MerchantStore();
+    store.setAuditSection(audit);
+    store.setCode("Code");
+    store.setContinueshoppingurl("https://example.org/example");
+    store.setCountry(country);
+    store.setCurrency(currency);
+    store.setCurrencyFormatNational(true);
+    store.setDateBusinessSince("2020-03-01");
+    store.setDefaultLanguage(defaultLanguage);
+    store.setId(1);
+    store.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    store.setInvoiceTemplate("Invoice Template");
+    store.setLanguages(new ArrayList<>());
+    store.setParent(parent3);
+    store.setRetailer(true);
+    store.setSeizeunitcode("42");
+    store.setStoreEmailAddress("42 Main St");
+    store.setStoreLogo("Store Logo");
+    store.setStoreTemplate("Store Template");
+    store.setStoreaddress("42 Main St");
+    store.setStorecity("Storecity");
+    store.setStorename("Storename");
+    store.setStorephone("6625550144");
+    store.setStorepostalcode("Storepostalcode");
+    store.setStores(new HashSet<>());
+    store.setStorestateprovince("Storestateprovince");
+    store.setUseCache(true);
+    store.setWeightunitcode("42");
+    store.setZone(zone3);
+    store.setDomainName(null);
+
+    MockMultipartHttpServletRequest request =
+        new MockMultipartHttpServletRequest(new MockServletContext());
+    request.setContextPath("/");
+
+    // Act and Assert
+    assertEquals("null://", filePathUtils.buildStoreUri(store, request));
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStoreUri(MerchantStore, HttpServletRequest)} with {@code store},
+   * {@code request}.
+   *
+   * <ul>
+   *   <li>Given space.
+   *   <li>Then return {@code ://}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStoreUri(MerchantStore, HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.buildStoreUri(MerchantStore, HttpServletRequest)"})
+  public void testBuildStoreUriWithStoreRequest_givenSpace_thenReturnColonSlashSlash() {
+    // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone = new GeoZone();
+    geoZone.setCode("Code");
+    geoZone.setCountries(new ArrayList<>());
+    geoZone.setDescriptions(new ArrayList<>());
+    geoZone.setId(1L);
+    geoZone.setName("Name");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(geoZone);
+    country.setId(1);
+    country.setIsoCode("Iso Code");
+    country.setName("Name");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("Name");
+    currency.setSupported(true);
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(auditSection);
+    defaultLanguage.setCode("Code");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone2 = new GeoZone();
+    geoZone2.setCode("Code");
+    geoZone2.setCountries(new ArrayList<>());
+    geoZone2.setDescriptions(new ArrayList<>());
+    geoZone2.setId(1L);
+    geoZone2.setName("Name");
+
+    Country country2 = new Country();
+    country2.setDescriptions(new HashSet<>());
+    country2.setGeoZone(geoZone2);
+    country2.setId(1);
+    country2.setIsoCode("Iso Code");
+    country2.setName("Name");
+    country2.setSupported(true);
+    country2.setZones(new HashSet<>());
+
+    Currency currency2 = new Currency();
+    currency2.setId(1L);
+    currency2.setName("Name");
+    currency2.setSupported(true);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage2 = new Language();
+    defaultLanguage2.setAuditSection(auditSection2);
+    defaultLanguage2.setCode("Code");
+    defaultLanguage2.setId(1);
+    defaultLanguage2.setSortOrder(1);
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("JaneDoe");
+
+    Country country3 = new Country();
+    country3.setDescriptions(new HashSet<>());
+    country3.setGeoZone(new GeoZone());
+    country3.setId(1);
+    country3.setIsoCode("Iso Code");
+    country3.setName("Name");
+    country3.setSupported(true);
+    country3.setZones(new HashSet<>());
+
+    Currency currency3 = new Currency();
+    currency3.setId(1L);
+    currency3.setName("Name");
+    currency3.setSupported(true);
+
+    Language defaultLanguage3 = new Language();
+    defaultLanguage3.setAuditSection(new AuditSection());
+    defaultLanguage3.setCode("Code");
+    defaultLanguage3.setId(1);
+    defaultLanguage3.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("Code");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("Domain Name");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("Store Logo");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("Storecity");
+    parent.setStorename("Storename");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("Storestateprovince");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("Code");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("Name");
+
+    MerchantStore parent2 = new MerchantStore();
+    parent2.setAuditSection(audit3);
+    parent2.setCode("Code");
+    parent2.setContinueshoppingurl("https://example.org/example");
+    parent2.setCountry(country3);
+    parent2.setCurrency(currency3);
+    parent2.setCurrencyFormatNational(true);
+    parent2.setDateBusinessSince("2020-03-01");
+    parent2.setDefaultLanguage(defaultLanguage3);
+    parent2.setDomainName("Domain Name");
+    parent2.setId(1);
+    parent2.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent2.setInvoiceTemplate("Invoice Template");
+    parent2.setLanguages(new ArrayList<>());
+    parent2.setParent(parent);
+    parent2.setRetailer(true);
+    parent2.setSeizeunitcode("42");
+    parent2.setStoreEmailAddress("42 Main St");
+    parent2.setStoreLogo("Store Logo");
+    parent2.setStoreTemplate("Store Template");
+    parent2.setStoreaddress("42 Main St");
+    parent2.setStorecity("Storecity");
+    parent2.setStorename("Storename");
+    parent2.setStorephone("6625550144");
+    parent2.setStorepostalcode("Storepostalcode");
+    parent2.setStores(new HashSet<>());
+    parent2.setStorestateprovince("Storestateprovince");
+    parent2.setUseCache(true);
+    parent2.setWeightunitcode("42");
+    parent2.setZone(zone);
+
+    Country country4 = new Country();
+    country4.setDescriptions(new HashSet<>());
+    country4.setGeoZone(new GeoZone());
+    country4.setId(1);
+    country4.setIsoCode("Iso Code");
+    country4.setName("Name");
+    country4.setSupported(true);
+    country4.setZones(new HashSet<>());
+
+    Zone zone2 = new Zone();
+    zone2.setCode("Code");
+    zone2.setCountry(country4);
+    zone2.setDescriptons(new ArrayList<>());
+    zone2.setId(1L);
+    zone2.setName("Name");
+
+    MerchantStore parent3 = new MerchantStore();
+    parent3.setAuditSection(audit2);
+    parent3.setCode("Code");
+    parent3.setContinueshoppingurl("https://example.org/example");
+    parent3.setCountry(country2);
+    parent3.setCurrency(currency2);
+    parent3.setCurrencyFormatNational(true);
+    parent3.setDateBusinessSince("2020-03-01");
+    parent3.setDefaultLanguage(defaultLanguage2);
+    parent3.setDomainName("Domain Name");
+    parent3.setId(1);
+    parent3.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent3.setInvoiceTemplate("Invoice Template");
+    parent3.setLanguages(new ArrayList<>());
+    parent3.setParent(parent2);
+    parent3.setRetailer(true);
+    parent3.setSeizeunitcode("42");
+    parent3.setStoreEmailAddress("42 Main St");
+    parent3.setStoreLogo("Store Logo");
+    parent3.setStoreTemplate("Store Template");
+    parent3.setStoreaddress("42 Main St");
+    parent3.setStorecity("Storecity");
+    parent3.setStorename("Storename");
+    parent3.setStorephone("6625550144");
+    parent3.setStorepostalcode("Storepostalcode");
+    parent3.setStores(new HashSet<>());
+    parent3.setStorestateprovince("Storestateprovince");
+    parent3.setUseCache(true);
+    parent3.setWeightunitcode("42");
+    parent3.setZone(zone2);
+
+    GeoZone geoZone3 = new GeoZone();
+    geoZone3.setCode("Code");
+    geoZone3.setCountries(new ArrayList<>());
+    geoZone3.setDescriptions(new ArrayList<>());
+    geoZone3.setId(1L);
+    geoZone3.setName("Name");
+
+    Country country5 = new Country();
+    country5.setDescriptions(new HashSet<>());
+    country5.setGeoZone(geoZone3);
+    country5.setId(1);
+    country5.setIsoCode("Iso Code");
+    country5.setName("Name");
+    country5.setSupported(true);
+    country5.setZones(new HashSet<>());
+
+    Zone zone3 = new Zone();
+    zone3.setCode("Code");
+    zone3.setCountry(country5);
+    zone3.setDescriptons(new ArrayList<>());
+    zone3.setId(1L);
+    zone3.setName("Name");
+
+    MerchantStore store = new MerchantStore();
+    store.setAuditSection(audit);
+    store.setCode("Code");
+    store.setContinueshoppingurl("https://example.org/example");
+    store.setCountry(country);
+    store.setCurrency(currency);
+    store.setCurrencyFormatNational(true);
+    store.setDateBusinessSince("2020-03-01");
+    store.setDefaultLanguage(defaultLanguage);
+    store.setId(1);
+    store.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    store.setInvoiceTemplate("Invoice Template");
+    store.setLanguages(new ArrayList<>());
+    store.setParent(parent3);
+    store.setRetailer(true);
+    store.setSeizeunitcode("42");
+    store.setStoreEmailAddress("42 Main St");
+    store.setStoreLogo("Store Logo");
+    store.setStoreTemplate("Store Template");
+    store.setStoreaddress("42 Main St");
+    store.setStorecity("Storecity");
+    store.setStorename("Storename");
+    store.setStorephone("6625550144");
+    store.setStorepostalcode("Storepostalcode");
+    store.setStores(new HashSet<>());
+    store.setStorestateprovince("Storestateprovince");
+    store.setUseCache(true);
+    store.setWeightunitcode("42");
+    store.setZone(zone3);
+    store.setDomainName(" ");
+
+    MockMultipartHttpServletRequest request =
+        new MockMultipartHttpServletRequest(new MockServletContext());
+    request.setContextPath("/");
+
+    // Act and Assert
+    assertEquals(" ://", filePathUtils.buildStoreUri(store, request));
+  }
+
+  /**
    * Test {@link FilePathUtils#buildRelativeStoreUri(HttpServletRequest, MerchantStore)}.
+   *
+   * <ul>
+   *   <li>Given {@code /}.
+   * </ul>
    *
    * <p>Method under test: {@link FilePathUtils#buildRelativeStoreUri(HttpServletRequest,
    * MerchantStore)}
@@ -1058,10 +3617,13 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({
     "String FilePathUtils.buildRelativeStoreUri(HttpServletRequest, MerchantStore)"
   })
-  public void testBuildRelativeStoreUri() {
+  public void testBuildRelativeStoreUri_givenSlash() {
     // Arrange
-    XssHttpServletRequestWrapper request =
-        new XssHttpServletRequestWrapper(new MockHttpServletRequest());
+    FilePathUtils filePathUtils = new FilePathUtils();
+
+    MockMultipartHttpServletRequest request =
+        new MockMultipartHttpServletRequest(new MockServletContext());
+    request.setContextPath("/");
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -1354,7 +3916,7 @@ public class FilePathUtilsDiffblueTest {
    * Test {@link FilePathUtils#buildRelativeStoreUri(HttpServletRequest, MerchantStore)}.
    *
    * <ul>
-   *   <li>Given {@code /}.
+   *   <li>When {@link MockHttpServletRequest#MockHttpServletRequest()}.
    * </ul>
    *
    * <p>Method under test: {@link FilePathUtils#buildRelativeStoreUri(HttpServletRequest,
@@ -1366,10 +3928,10 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({
     "String FilePathUtils.buildRelativeStoreUri(HttpServletRequest, MerchantStore)"
   })
-  public void testBuildRelativeStoreUri_givenSlash() {
+  public void testBuildRelativeStoreUri_whenMockHttpServletRequest() {
     // Arrange
-    MockHttpServletRequest request = new MockHttpServletRequest(new MockServletContext());
-    request.setContextPath("/");
+    FilePathUtils filePathUtils = new FilePathUtils();
+    MockHttpServletRequest request = new MockHttpServletRequest();
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -1674,6 +4236,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildCustomerUri(MerchantStore, String)"})
   public void testBuildCustomerUri_whenContextPath_thenReturnContextPath() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -1977,6 +4541,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildCustomerUri(MerchantStore, String)"})
   public void testBuildCustomerUri_whenSlash_thenReturnEmptyString() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -2280,6 +4846,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildAdminUri(MerchantStore, HttpServletRequest)"})
   public void testBuildAdminUri_givenDomainName_thenReturnHttpsDomainNameAdmin() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -2566,8 +5134,7 @@ public class FilePathUtilsDiffblueTest {
     // Act and Assert
     assertEquals(
         "https://Domain Name:///admin",
-        filePathUtils.buildAdminUri(
-            store, new XssHttpServletRequestWrapper(new MockHttpServletRequest())));
+        filePathUtils.buildAdminUri(store, new MockHttpServletRequest()));
   }
 
   /**
@@ -2586,6 +5153,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildAdminUri(MerchantStore, HttpServletRequest)"})
   public void testBuildAdminUri_givenHttp_thenReturnHttpsHttpAdmin() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -2869,7 +5438,8 @@ public class FilePathUtilsDiffblueTest {
     store.setZone(zone3);
     store.setDomainName(FilePathUtils.HTTP);
 
-    MockHttpServletRequest request = new MockHttpServletRequest(new MockServletContext());
+    MockMultipartHttpServletRequest request =
+        new MockMultipartHttpServletRequest(new MockServletContext());
     request.setContextPath("/");
 
     // Act and Assert
@@ -2892,6 +5462,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildAdminUri(MerchantStore, HttpServletRequest)"})
   public void testBuildAdminUri_givenNull_thenReturnNullAdmin() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -3175,7 +5747,8 @@ public class FilePathUtilsDiffblueTest {
     store.setZone(zone3);
     store.setDomainName(null);
 
-    MockHttpServletRequest request = new MockHttpServletRequest(new MockServletContext());
+    MockMultipartHttpServletRequest request =
+        new MockMultipartHttpServletRequest(new MockServletContext());
     request.setContextPath("/");
 
     // Act and Assert
@@ -3199,6 +5772,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildAdminUri(MerchantStore, HttpServletRequest)"})
   public void testBuildAdminUri_givenSpace_whenMerchantStoreDomainNameIsSpace_thenReturnAdmin() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -3482,7 +6057,8 @@ public class FilePathUtilsDiffblueTest {
     store.setZone(zone3);
     store.setDomainName(" ");
 
-    MockHttpServletRequest request = new MockHttpServletRequest(new MockServletContext());
+    MockMultipartHttpServletRequest request =
+        new MockMultipartHttpServletRequest(new MockServletContext());
     request.setContextPath("/");
 
     // Act and Assert
@@ -3500,6 +6076,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildCategoryUrl(MerchantStore, String, String)"})
   public void testBuildCategoryUrl() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -3806,6 +6384,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildCategoryUrl(MerchantStore, String, String)"})
   public void testBuildCategoryUrl_whenSlash_thenReturnShopCategoryHttpsExampleOrgExampleHtml() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -4106,6 +6686,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildProductUrl(MerchantStore, String, String)"})
   public void testBuildProductUrl() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -4412,6 +6994,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildProductUrl(MerchantStore, String, String)"})
   public void testBuildProductUrl_whenSlash_thenReturnShopProductHttpsExampleOrgExampleHtml() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -4702,6 +7286,117 @@ public class FilePathUtilsDiffblueTest {
   }
 
   /**
+   * Test {@link FilePathUtils#getContextPath()}.
+   *
+   * <p>Method under test: {@link FilePathUtils#getContextPath()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.getContextPath()"})
+  public void testGetContextPath() {
+    // Arrange, Act and Assert
+    assertNull(new FilePathUtils().getContextPath());
+  }
+
+  /**
+   * Test {@link FilePathUtils#validUrl(String)}.
+   *
+   * <ul>
+   *   <li>When empty string.
+   *   <li>Then return empty string.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#validUrl(String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.validUrl(String)"})
+  public void testValidUrl_whenEmptyString_thenReturnEmptyString() {
+    // Arrange, Act and Assert
+    assertEquals("", new FilePathUtils().validUrl(""));
+  }
+
+  /**
+   * Test {@link FilePathUtils#validUrl(String)}.
+   *
+   * <ul>
+   *   <li>When {@link FilePathUtils#HTTP}.
+   *   <li>Then return {@link FilePathUtils#HTTP}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#validUrl(String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.validUrl(String)"})
+  public void testValidUrl_whenHttp_thenReturnHttp() {
+    // Arrange, Act and Assert
+    assertEquals(FilePathUtils.HTTP, new FilePathUtils().validUrl(FilePathUtils.HTTP));
+  }
+
+  /**
+   * Test {@link FilePathUtils#validUrl(String)}.
+   *
+   * <ul>
+   *   <li>When {@code https://example.org/example}.
+   *   <li>Then return {@code https://https://example.org/example}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#validUrl(String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.validUrl(String)"})
+  public void testValidUrl_whenHttpsExampleOrgExample_thenReturnHttpsHttpsExampleOrgExample() {
+    // Arrange, Act and Assert
+    assertEquals(
+        "https://https://example.org/example",
+        new FilePathUtils().validUrl("https://example.org/example"));
+  }
+
+  /**
+   * Test {@link FilePathUtils#validUrl(String)}.
+   *
+   * <ul>
+   *   <li>When {@code null}.
+   *   <li>Then return {@code null}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#validUrl(String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.validUrl(String)"})
+  public void testValidUrl_whenNull_thenReturnNull() {
+    // Arrange, Act and Assert
+    assertNull(new FilePathUtils().validUrl(null));
+  }
+
+  /**
+   * Test {@link FilePathUtils#validUrl(String)}.
+   *
+   * <ul>
+   *   <li>When space.
+   *   <li>Then return space.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#validUrl(String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String FilePathUtils.validUrl(String)"})
+  public void testValidUrl_whenSpace_thenReturnSpace() {
+    // Arrange, Act and Assert
+    assertEquals(" ", new FilePathUtils().validUrl(" "));
+  }
+
+  /**
    * Test {@link FilePathUtils#buildBaseUrl(String, MerchantStore)} with {@code contextPath}, {@code
    * store}.
    *
@@ -4713,6 +7408,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildBaseUrl(String, MerchantStore)"})
   public void testBuildBaseUrlWithContextPathStore() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -5019,6 +7716,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildBaseUrl(String, MerchantStore)"})
   public void testBuildBaseUrlWithContextPathStore_givenHttp_thenReturnHttpsHttp() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -5323,6 +8022,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildBaseUrl(String, MerchantStore)"})
   public void testBuildBaseUrlWithContextPathStore_givenNull_thenReturnNull() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -5627,6 +8328,8 @@ public class FilePathUtilsDiffblueTest {
   @MethodsUnderTest({"String FilePathUtils.buildBaseUrl(String, MerchantStore)"})
   public void testBuildBaseUrlWithContextPathStore_givenSpace_thenReturnSlash() {
     // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -5912,5 +8615,1308 @@ public class FilePathUtilsDiffblueTest {
 
     // Act and Assert
     assertEquals(" /", filePathUtils.buildBaseUrl("/", store));
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStoreForwardedUri(MerchantStore, HttpServletRequest)}.
+   *
+   * <ul>
+   *   <li>Given {@code Domain Name}.
+   *   <li>Then return {@code https://Domain Name://}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStoreForwardedUri(MerchantStore,
+   * HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String FilePathUtils.buildStoreForwardedUri(MerchantStore, HttpServletRequest)"
+  })
+  public void testBuildStoreForwardedUri_givenDomainName_thenReturnHttpsDomainName() {
+    // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone = new GeoZone();
+    geoZone.setCode("Code");
+    geoZone.setCountries(new ArrayList<>());
+    geoZone.setDescriptions(new ArrayList<>());
+    geoZone.setId(1L);
+    geoZone.setName("Name");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(geoZone);
+    country.setId(1);
+    country.setIsoCode("Iso Code");
+    country.setName("Name");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("Name");
+    currency.setSupported(true);
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(auditSection);
+    defaultLanguage.setCode("Code");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone2 = new GeoZone();
+    geoZone2.setCode("Code");
+    geoZone2.setCountries(new ArrayList<>());
+    geoZone2.setDescriptions(new ArrayList<>());
+    geoZone2.setId(1L);
+    geoZone2.setName("Name");
+
+    Country country2 = new Country();
+    country2.setDescriptions(new HashSet<>());
+    country2.setGeoZone(geoZone2);
+    country2.setId(1);
+    country2.setIsoCode("Iso Code");
+    country2.setName("Name");
+    country2.setSupported(true);
+    country2.setZones(new HashSet<>());
+
+    Currency currency2 = new Currency();
+    currency2.setId(1L);
+    currency2.setName("Name");
+    currency2.setSupported(true);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage2 = new Language();
+    defaultLanguage2.setAuditSection(auditSection2);
+    defaultLanguage2.setCode("Code");
+    defaultLanguage2.setId(1);
+    defaultLanguage2.setSortOrder(1);
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("JaneDoe");
+
+    Country country3 = new Country();
+    country3.setDescriptions(new HashSet<>());
+    country3.setGeoZone(new GeoZone());
+    country3.setId(1);
+    country3.setIsoCode("Iso Code");
+    country3.setName("Name");
+    country3.setSupported(true);
+    country3.setZones(new HashSet<>());
+
+    Currency currency3 = new Currency();
+    currency3.setId(1L);
+    currency3.setName("Name");
+    currency3.setSupported(true);
+
+    Language defaultLanguage3 = new Language();
+    defaultLanguage3.setAuditSection(new AuditSection());
+    defaultLanguage3.setCode("Code");
+    defaultLanguage3.setId(1);
+    defaultLanguage3.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("Code");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("Domain Name");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("Store Logo");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("Storecity");
+    parent.setStorename("Storename");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("Storestateprovince");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("Code");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("Name");
+
+    MerchantStore parent2 = new MerchantStore();
+    parent2.setAuditSection(audit3);
+    parent2.setCode("Code");
+    parent2.setContinueshoppingurl("https://example.org/example");
+    parent2.setCountry(country3);
+    parent2.setCurrency(currency3);
+    parent2.setCurrencyFormatNational(true);
+    parent2.setDateBusinessSince("2020-03-01");
+    parent2.setDefaultLanguage(defaultLanguage3);
+    parent2.setDomainName("Domain Name");
+    parent2.setId(1);
+    parent2.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent2.setInvoiceTemplate("Invoice Template");
+    parent2.setLanguages(new ArrayList<>());
+    parent2.setParent(parent);
+    parent2.setRetailer(true);
+    parent2.setSeizeunitcode("42");
+    parent2.setStoreEmailAddress("42 Main St");
+    parent2.setStoreLogo("Store Logo");
+    parent2.setStoreTemplate("Store Template");
+    parent2.setStoreaddress("42 Main St");
+    parent2.setStorecity("Storecity");
+    parent2.setStorename("Storename");
+    parent2.setStorephone("6625550144");
+    parent2.setStorepostalcode("Storepostalcode");
+    parent2.setStores(new HashSet<>());
+    parent2.setStorestateprovince("Storestateprovince");
+    parent2.setUseCache(true);
+    parent2.setWeightunitcode("42");
+    parent2.setZone(zone);
+
+    Country country4 = new Country();
+    country4.setDescriptions(new HashSet<>());
+    country4.setGeoZone(new GeoZone());
+    country4.setId(1);
+    country4.setIsoCode("Iso Code");
+    country4.setName("Name");
+    country4.setSupported(true);
+    country4.setZones(new HashSet<>());
+
+    Zone zone2 = new Zone();
+    zone2.setCode("Code");
+    zone2.setCountry(country4);
+    zone2.setDescriptons(new ArrayList<>());
+    zone2.setId(1L);
+    zone2.setName("Name");
+
+    MerchantStore parent3 = new MerchantStore();
+    parent3.setAuditSection(audit2);
+    parent3.setCode("Code");
+    parent3.setContinueshoppingurl("https://example.org/example");
+    parent3.setCountry(country2);
+    parent3.setCurrency(currency2);
+    parent3.setCurrencyFormatNational(true);
+    parent3.setDateBusinessSince("2020-03-01");
+    parent3.setDefaultLanguage(defaultLanguage2);
+    parent3.setDomainName("Domain Name");
+    parent3.setId(1);
+    parent3.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent3.setInvoiceTemplate("Invoice Template");
+    parent3.setLanguages(new ArrayList<>());
+    parent3.setParent(parent2);
+    parent3.setRetailer(true);
+    parent3.setSeizeunitcode("42");
+    parent3.setStoreEmailAddress("42 Main St");
+    parent3.setStoreLogo("Store Logo");
+    parent3.setStoreTemplate("Store Template");
+    parent3.setStoreaddress("42 Main St");
+    parent3.setStorecity("Storecity");
+    parent3.setStorename("Storename");
+    parent3.setStorephone("6625550144");
+    parent3.setStorepostalcode("Storepostalcode");
+    parent3.setStores(new HashSet<>());
+    parent3.setStorestateprovince("Storestateprovince");
+    parent3.setUseCache(true);
+    parent3.setWeightunitcode("42");
+    parent3.setZone(zone2);
+
+    GeoZone geoZone3 = new GeoZone();
+    geoZone3.setCode("Code");
+    geoZone3.setCountries(new ArrayList<>());
+    geoZone3.setDescriptions(new ArrayList<>());
+    geoZone3.setId(1L);
+    geoZone3.setName("Name");
+
+    Country country5 = new Country();
+    country5.setDescriptions(new HashSet<>());
+    country5.setGeoZone(geoZone3);
+    country5.setId(1);
+    country5.setIsoCode("Iso Code");
+    country5.setName("Name");
+    country5.setSupported(true);
+    country5.setZones(new HashSet<>());
+
+    Zone zone3 = new Zone();
+    zone3.setCode("Code");
+    zone3.setCountry(country5);
+    zone3.setDescriptons(new ArrayList<>());
+    zone3.setId(1L);
+    zone3.setName("Name");
+
+    MerchantStore merchantStore = new MerchantStore();
+    merchantStore.setAuditSection(audit);
+    merchantStore.setCode("Code");
+    merchantStore.setContinueshoppingurl("https://example.org/example");
+    merchantStore.setCountry(country);
+    merchantStore.setCurrency(currency);
+    merchantStore.setCurrencyFormatNational(true);
+    merchantStore.setDateBusinessSince("2020-03-01");
+    merchantStore.setDefaultLanguage(defaultLanguage);
+    merchantStore.setDomainName("Domain Name");
+    merchantStore.setId(1);
+    merchantStore.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    merchantStore.setInvoiceTemplate("Invoice Template");
+    merchantStore.setLanguages(new ArrayList<>());
+    merchantStore.setParent(parent3);
+    merchantStore.setRetailer(true);
+    merchantStore.setSeizeunitcode("42");
+    merchantStore.setStoreEmailAddress("42 Main St");
+    merchantStore.setStoreLogo("Store Logo");
+    merchantStore.setStoreTemplate("Store Template");
+    merchantStore.setStoreaddress("42 Main St");
+    merchantStore.setStorecity("Storecity");
+    merchantStore.setStorename("Storename");
+    merchantStore.setStorephone("6625550144");
+    merchantStore.setStorepostalcode("Storepostalcode");
+    merchantStore.setStores(new HashSet<>());
+    merchantStore.setStorestateprovince("Storestateprovince");
+    merchantStore.setUseCache(true);
+    merchantStore.setWeightunitcode("42");
+    merchantStore.setZone(zone3);
+
+    // Act and Assert
+    assertEquals(
+        "https://Domain Name://",
+        filePathUtils.buildStoreForwardedUri(merchantStore, new MockHttpServletRequest()));
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStoreForwardedUri(MerchantStore, HttpServletRequest)}.
+   *
+   * <ul>
+   *   <li>Given {@link FilePathUtils#HTTP}.
+   *   <li>Then return {@code https://http:/://}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStoreForwardedUri(MerchantStore,
+   * HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String FilePathUtils.buildStoreForwardedUri(MerchantStore, HttpServletRequest)"
+  })
+  public void testBuildStoreForwardedUri_givenHttp_thenReturnHttpsHttp() {
+    // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone = new GeoZone();
+    geoZone.setCode("Code");
+    geoZone.setCountries(new ArrayList<>());
+    geoZone.setDescriptions(new ArrayList<>());
+    geoZone.setId(1L);
+    geoZone.setName("Name");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(geoZone);
+    country.setId(1);
+    country.setIsoCode("Iso Code");
+    country.setName("Name");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("Name");
+    currency.setSupported(true);
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(auditSection);
+    defaultLanguage.setCode("Code");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone2 = new GeoZone();
+    geoZone2.setCode("Code");
+    geoZone2.setCountries(new ArrayList<>());
+    geoZone2.setDescriptions(new ArrayList<>());
+    geoZone2.setId(1L);
+    geoZone2.setName("Name");
+
+    Country country2 = new Country();
+    country2.setDescriptions(new HashSet<>());
+    country2.setGeoZone(geoZone2);
+    country2.setId(1);
+    country2.setIsoCode("Iso Code");
+    country2.setName("Name");
+    country2.setSupported(true);
+    country2.setZones(new HashSet<>());
+
+    Currency currency2 = new Currency();
+    currency2.setId(1L);
+    currency2.setName("Name");
+    currency2.setSupported(true);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage2 = new Language();
+    defaultLanguage2.setAuditSection(auditSection2);
+    defaultLanguage2.setCode("Code");
+    defaultLanguage2.setId(1);
+    defaultLanguage2.setSortOrder(1);
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("JaneDoe");
+
+    Country country3 = new Country();
+    country3.setDescriptions(new HashSet<>());
+    country3.setGeoZone(new GeoZone());
+    country3.setId(1);
+    country3.setIsoCode("Iso Code");
+    country3.setName("Name");
+    country3.setSupported(true);
+    country3.setZones(new HashSet<>());
+
+    Currency currency3 = new Currency();
+    currency3.setId(1L);
+    currency3.setName("Name");
+    currency3.setSupported(true);
+
+    Language defaultLanguage3 = new Language();
+    defaultLanguage3.setAuditSection(new AuditSection());
+    defaultLanguage3.setCode("Code");
+    defaultLanguage3.setId(1);
+    defaultLanguage3.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("Code");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("Domain Name");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("Store Logo");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("Storecity");
+    parent.setStorename("Storename");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("Storestateprovince");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("Code");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("Name");
+
+    MerchantStore parent2 = new MerchantStore();
+    parent2.setAuditSection(audit3);
+    parent2.setCode("Code");
+    parent2.setContinueshoppingurl("https://example.org/example");
+    parent2.setCountry(country3);
+    parent2.setCurrency(currency3);
+    parent2.setCurrencyFormatNational(true);
+    parent2.setDateBusinessSince("2020-03-01");
+    parent2.setDefaultLanguage(defaultLanguage3);
+    parent2.setDomainName("Domain Name");
+    parent2.setId(1);
+    parent2.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent2.setInvoiceTemplate("Invoice Template");
+    parent2.setLanguages(new ArrayList<>());
+    parent2.setParent(parent);
+    parent2.setRetailer(true);
+    parent2.setSeizeunitcode("42");
+    parent2.setStoreEmailAddress("42 Main St");
+    parent2.setStoreLogo("Store Logo");
+    parent2.setStoreTemplate("Store Template");
+    parent2.setStoreaddress("42 Main St");
+    parent2.setStorecity("Storecity");
+    parent2.setStorename("Storename");
+    parent2.setStorephone("6625550144");
+    parent2.setStorepostalcode("Storepostalcode");
+    parent2.setStores(new HashSet<>());
+    parent2.setStorestateprovince("Storestateprovince");
+    parent2.setUseCache(true);
+    parent2.setWeightunitcode("42");
+    parent2.setZone(zone);
+
+    Country country4 = new Country();
+    country4.setDescriptions(new HashSet<>());
+    country4.setGeoZone(new GeoZone());
+    country4.setId(1);
+    country4.setIsoCode("Iso Code");
+    country4.setName("Name");
+    country4.setSupported(true);
+    country4.setZones(new HashSet<>());
+
+    Zone zone2 = new Zone();
+    zone2.setCode("Code");
+    zone2.setCountry(country4);
+    zone2.setDescriptons(new ArrayList<>());
+    zone2.setId(1L);
+    zone2.setName("Name");
+
+    MerchantStore parent3 = new MerchantStore();
+    parent3.setAuditSection(audit2);
+    parent3.setCode("Code");
+    parent3.setContinueshoppingurl("https://example.org/example");
+    parent3.setCountry(country2);
+    parent3.setCurrency(currency2);
+    parent3.setCurrencyFormatNational(true);
+    parent3.setDateBusinessSince("2020-03-01");
+    parent3.setDefaultLanguage(defaultLanguage2);
+    parent3.setDomainName("Domain Name");
+    parent3.setId(1);
+    parent3.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent3.setInvoiceTemplate("Invoice Template");
+    parent3.setLanguages(new ArrayList<>());
+    parent3.setParent(parent2);
+    parent3.setRetailer(true);
+    parent3.setSeizeunitcode("42");
+    parent3.setStoreEmailAddress("42 Main St");
+    parent3.setStoreLogo("Store Logo");
+    parent3.setStoreTemplate("Store Template");
+    parent3.setStoreaddress("42 Main St");
+    parent3.setStorecity("Storecity");
+    parent3.setStorename("Storename");
+    parent3.setStorephone("6625550144");
+    parent3.setStorepostalcode("Storepostalcode");
+    parent3.setStores(new HashSet<>());
+    parent3.setStorestateprovince("Storestateprovince");
+    parent3.setUseCache(true);
+    parent3.setWeightunitcode("42");
+    parent3.setZone(zone2);
+
+    GeoZone geoZone3 = new GeoZone();
+    geoZone3.setCode("Code");
+    geoZone3.setCountries(new ArrayList<>());
+    geoZone3.setDescriptions(new ArrayList<>());
+    geoZone3.setId(1L);
+    geoZone3.setName("Name");
+
+    Country country5 = new Country();
+    country5.setDescriptions(new HashSet<>());
+    country5.setGeoZone(geoZone3);
+    country5.setId(1);
+    country5.setIsoCode("Iso Code");
+    country5.setName("Name");
+    country5.setSupported(true);
+    country5.setZones(new HashSet<>());
+
+    Zone zone3 = new Zone();
+    zone3.setCode("Code");
+    zone3.setCountry(country5);
+    zone3.setDescriptons(new ArrayList<>());
+    zone3.setId(1L);
+    zone3.setName("Name");
+
+    MerchantStore merchantStore = new MerchantStore();
+    merchantStore.setAuditSection(audit);
+    merchantStore.setCode("Code");
+    merchantStore.setContinueshoppingurl("https://example.org/example");
+    merchantStore.setCountry(country);
+    merchantStore.setCurrency(currency);
+    merchantStore.setCurrencyFormatNational(true);
+    merchantStore.setDateBusinessSince("2020-03-01");
+    merchantStore.setDefaultLanguage(defaultLanguage);
+    merchantStore.setId(1);
+    merchantStore.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    merchantStore.setInvoiceTemplate("Invoice Template");
+    merchantStore.setLanguages(new ArrayList<>());
+    merchantStore.setParent(parent3);
+    merchantStore.setRetailer(true);
+    merchantStore.setSeizeunitcode("42");
+    merchantStore.setStoreEmailAddress("42 Main St");
+    merchantStore.setStoreLogo("Store Logo");
+    merchantStore.setStoreTemplate("Store Template");
+    merchantStore.setStoreaddress("42 Main St");
+    merchantStore.setStorecity("Storecity");
+    merchantStore.setStorename("Storename");
+    merchantStore.setStorephone("6625550144");
+    merchantStore.setStorepostalcode("Storepostalcode");
+    merchantStore.setStores(new HashSet<>());
+    merchantStore.setStorestateprovince("Storestateprovince");
+    merchantStore.setUseCache(true);
+    merchantStore.setWeightunitcode("42");
+    merchantStore.setZone(zone3);
+    merchantStore.setDomainName(FilePathUtils.HTTP);
+
+    MockMultipartHttpServletRequest request =
+        new MockMultipartHttpServletRequest(new MockServletContext());
+    request.setContextPath("/");
+
+    // Act and Assert
+    assertEquals("https://http:/://", filePathUtils.buildStoreForwardedUri(merchantStore, request));
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStoreForwardedUri(MerchantStore, HttpServletRequest)}.
+   *
+   * <ul>
+   *   <li>Given {@code null}.
+   *   <li>Then return {@code null://}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStoreForwardedUri(MerchantStore,
+   * HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String FilePathUtils.buildStoreForwardedUri(MerchantStore, HttpServletRequest)"
+  })
+  public void testBuildStoreForwardedUri_givenNull_thenReturnNull() {
+    // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone = new GeoZone();
+    geoZone.setCode("Code");
+    geoZone.setCountries(new ArrayList<>());
+    geoZone.setDescriptions(new ArrayList<>());
+    geoZone.setId(1L);
+    geoZone.setName("Name");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(geoZone);
+    country.setId(1);
+    country.setIsoCode("Iso Code");
+    country.setName("Name");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("Name");
+    currency.setSupported(true);
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(auditSection);
+    defaultLanguage.setCode("Code");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone2 = new GeoZone();
+    geoZone2.setCode("Code");
+    geoZone2.setCountries(new ArrayList<>());
+    geoZone2.setDescriptions(new ArrayList<>());
+    geoZone2.setId(1L);
+    geoZone2.setName("Name");
+
+    Country country2 = new Country();
+    country2.setDescriptions(new HashSet<>());
+    country2.setGeoZone(geoZone2);
+    country2.setId(1);
+    country2.setIsoCode("Iso Code");
+    country2.setName("Name");
+    country2.setSupported(true);
+    country2.setZones(new HashSet<>());
+
+    Currency currency2 = new Currency();
+    currency2.setId(1L);
+    currency2.setName("Name");
+    currency2.setSupported(true);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage2 = new Language();
+    defaultLanguage2.setAuditSection(auditSection2);
+    defaultLanguage2.setCode("Code");
+    defaultLanguage2.setId(1);
+    defaultLanguage2.setSortOrder(1);
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("JaneDoe");
+
+    Country country3 = new Country();
+    country3.setDescriptions(new HashSet<>());
+    country3.setGeoZone(new GeoZone());
+    country3.setId(1);
+    country3.setIsoCode("Iso Code");
+    country3.setName("Name");
+    country3.setSupported(true);
+    country3.setZones(new HashSet<>());
+
+    Currency currency3 = new Currency();
+    currency3.setId(1L);
+    currency3.setName("Name");
+    currency3.setSupported(true);
+
+    Language defaultLanguage3 = new Language();
+    defaultLanguage3.setAuditSection(new AuditSection());
+    defaultLanguage3.setCode("Code");
+    defaultLanguage3.setId(1);
+    defaultLanguage3.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("Code");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("Domain Name");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("Store Logo");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("Storecity");
+    parent.setStorename("Storename");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("Storestateprovince");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("Code");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("Name");
+
+    MerchantStore parent2 = new MerchantStore();
+    parent2.setAuditSection(audit3);
+    parent2.setCode("Code");
+    parent2.setContinueshoppingurl("https://example.org/example");
+    parent2.setCountry(country3);
+    parent2.setCurrency(currency3);
+    parent2.setCurrencyFormatNational(true);
+    parent2.setDateBusinessSince("2020-03-01");
+    parent2.setDefaultLanguage(defaultLanguage3);
+    parent2.setDomainName("Domain Name");
+    parent2.setId(1);
+    parent2.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent2.setInvoiceTemplate("Invoice Template");
+    parent2.setLanguages(new ArrayList<>());
+    parent2.setParent(parent);
+    parent2.setRetailer(true);
+    parent2.setSeizeunitcode("42");
+    parent2.setStoreEmailAddress("42 Main St");
+    parent2.setStoreLogo("Store Logo");
+    parent2.setStoreTemplate("Store Template");
+    parent2.setStoreaddress("42 Main St");
+    parent2.setStorecity("Storecity");
+    parent2.setStorename("Storename");
+    parent2.setStorephone("6625550144");
+    parent2.setStorepostalcode("Storepostalcode");
+    parent2.setStores(new HashSet<>());
+    parent2.setStorestateprovince("Storestateprovince");
+    parent2.setUseCache(true);
+    parent2.setWeightunitcode("42");
+    parent2.setZone(zone);
+
+    Country country4 = new Country();
+    country4.setDescriptions(new HashSet<>());
+    country4.setGeoZone(new GeoZone());
+    country4.setId(1);
+    country4.setIsoCode("Iso Code");
+    country4.setName("Name");
+    country4.setSupported(true);
+    country4.setZones(new HashSet<>());
+
+    Zone zone2 = new Zone();
+    zone2.setCode("Code");
+    zone2.setCountry(country4);
+    zone2.setDescriptons(new ArrayList<>());
+    zone2.setId(1L);
+    zone2.setName("Name");
+
+    MerchantStore parent3 = new MerchantStore();
+    parent3.setAuditSection(audit2);
+    parent3.setCode("Code");
+    parent3.setContinueshoppingurl("https://example.org/example");
+    parent3.setCountry(country2);
+    parent3.setCurrency(currency2);
+    parent3.setCurrencyFormatNational(true);
+    parent3.setDateBusinessSince("2020-03-01");
+    parent3.setDefaultLanguage(defaultLanguage2);
+    parent3.setDomainName("Domain Name");
+    parent3.setId(1);
+    parent3.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent3.setInvoiceTemplate("Invoice Template");
+    parent3.setLanguages(new ArrayList<>());
+    parent3.setParent(parent2);
+    parent3.setRetailer(true);
+    parent3.setSeizeunitcode("42");
+    parent3.setStoreEmailAddress("42 Main St");
+    parent3.setStoreLogo("Store Logo");
+    parent3.setStoreTemplate("Store Template");
+    parent3.setStoreaddress("42 Main St");
+    parent3.setStorecity("Storecity");
+    parent3.setStorename("Storename");
+    parent3.setStorephone("6625550144");
+    parent3.setStorepostalcode("Storepostalcode");
+    parent3.setStores(new HashSet<>());
+    parent3.setStorestateprovince("Storestateprovince");
+    parent3.setUseCache(true);
+    parent3.setWeightunitcode("42");
+    parent3.setZone(zone2);
+
+    GeoZone geoZone3 = new GeoZone();
+    geoZone3.setCode("Code");
+    geoZone3.setCountries(new ArrayList<>());
+    geoZone3.setDescriptions(new ArrayList<>());
+    geoZone3.setId(1L);
+    geoZone3.setName("Name");
+
+    Country country5 = new Country();
+    country5.setDescriptions(new HashSet<>());
+    country5.setGeoZone(geoZone3);
+    country5.setId(1);
+    country5.setIsoCode("Iso Code");
+    country5.setName("Name");
+    country5.setSupported(true);
+    country5.setZones(new HashSet<>());
+
+    Zone zone3 = new Zone();
+    zone3.setCode("Code");
+    zone3.setCountry(country5);
+    zone3.setDescriptons(new ArrayList<>());
+    zone3.setId(1L);
+    zone3.setName("Name");
+
+    MerchantStore merchantStore = new MerchantStore();
+    merchantStore.setAuditSection(audit);
+    merchantStore.setCode("Code");
+    merchantStore.setContinueshoppingurl("https://example.org/example");
+    merchantStore.setCountry(country);
+    merchantStore.setCurrency(currency);
+    merchantStore.setCurrencyFormatNational(true);
+    merchantStore.setDateBusinessSince("2020-03-01");
+    merchantStore.setDefaultLanguage(defaultLanguage);
+    merchantStore.setId(1);
+    merchantStore.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    merchantStore.setInvoiceTemplate("Invoice Template");
+    merchantStore.setLanguages(new ArrayList<>());
+    merchantStore.setParent(parent3);
+    merchantStore.setRetailer(true);
+    merchantStore.setSeizeunitcode("42");
+    merchantStore.setStoreEmailAddress("42 Main St");
+    merchantStore.setStoreLogo("Store Logo");
+    merchantStore.setStoreTemplate("Store Template");
+    merchantStore.setStoreaddress("42 Main St");
+    merchantStore.setStorecity("Storecity");
+    merchantStore.setStorename("Storename");
+    merchantStore.setStorephone("6625550144");
+    merchantStore.setStorepostalcode("Storepostalcode");
+    merchantStore.setStores(new HashSet<>());
+    merchantStore.setStorestateprovince("Storestateprovince");
+    merchantStore.setUseCache(true);
+    merchantStore.setWeightunitcode("42");
+    merchantStore.setZone(zone3);
+    merchantStore.setDomainName(null);
+
+    MockMultipartHttpServletRequest request =
+        new MockMultipartHttpServletRequest(new MockServletContext());
+    request.setContextPath("/");
+
+    // Act and Assert
+    assertEquals("null://", filePathUtils.buildStoreForwardedUri(merchantStore, request));
+  }
+
+  /**
+   * Test {@link FilePathUtils#buildStoreForwardedUri(MerchantStore, HttpServletRequest)}.
+   *
+   * <ul>
+   *   <li>Given space.
+   *   <li>Then return {@code ://}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#buildStoreForwardedUri(MerchantStore,
+   * HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "String FilePathUtils.buildStoreForwardedUri(MerchantStore, HttpServletRequest)"
+  })
+  public void testBuildStoreForwardedUri_givenSpace_thenReturnColonSlashSlash() {
+    // Arrange
+    FilePathUtils filePathUtils = new FilePathUtils();
+
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone = new GeoZone();
+    geoZone.setCode("Code");
+    geoZone.setCountries(new ArrayList<>());
+    geoZone.setDescriptions(new ArrayList<>());
+    geoZone.setId(1L);
+    geoZone.setName("Name");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(geoZone);
+    country.setId(1);
+    country.setIsoCode("Iso Code");
+    country.setName("Name");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("Name");
+    currency.setSupported(true);
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(auditSection);
+    defaultLanguage.setCode("Code");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone2 = new GeoZone();
+    geoZone2.setCode("Code");
+    geoZone2.setCountries(new ArrayList<>());
+    geoZone2.setDescriptions(new ArrayList<>());
+    geoZone2.setId(1L);
+    geoZone2.setName("Name");
+
+    Country country2 = new Country();
+    country2.setDescriptions(new HashSet<>());
+    country2.setGeoZone(geoZone2);
+    country2.setId(1);
+    country2.setIsoCode("Iso Code");
+    country2.setName("Name");
+    country2.setSupported(true);
+    country2.setZones(new HashSet<>());
+
+    Currency currency2 = new Currency();
+    currency2.setId(1L);
+    currency2.setName("Name");
+    currency2.setSupported(true);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage2 = new Language();
+    defaultLanguage2.setAuditSection(auditSection2);
+    defaultLanguage2.setCode("Code");
+    defaultLanguage2.setId(1);
+    defaultLanguage2.setSortOrder(1);
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("JaneDoe");
+
+    Country country3 = new Country();
+    country3.setDescriptions(new HashSet<>());
+    country3.setGeoZone(new GeoZone());
+    country3.setId(1);
+    country3.setIsoCode("Iso Code");
+    country3.setName("Name");
+    country3.setSupported(true);
+    country3.setZones(new HashSet<>());
+
+    Currency currency3 = new Currency();
+    currency3.setId(1L);
+    currency3.setName("Name");
+    currency3.setSupported(true);
+
+    Language defaultLanguage3 = new Language();
+    defaultLanguage3.setAuditSection(new AuditSection());
+    defaultLanguage3.setCode("Code");
+    defaultLanguage3.setId(1);
+    defaultLanguage3.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("Code");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("Domain Name");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("Store Logo");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("Storecity");
+    parent.setStorename("Storename");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("Storestateprovince");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("Code");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("Name");
+
+    MerchantStore parent2 = new MerchantStore();
+    parent2.setAuditSection(audit3);
+    parent2.setCode("Code");
+    parent2.setContinueshoppingurl("https://example.org/example");
+    parent2.setCountry(country3);
+    parent2.setCurrency(currency3);
+    parent2.setCurrencyFormatNational(true);
+    parent2.setDateBusinessSince("2020-03-01");
+    parent2.setDefaultLanguage(defaultLanguage3);
+    parent2.setDomainName("Domain Name");
+    parent2.setId(1);
+    parent2.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent2.setInvoiceTemplate("Invoice Template");
+    parent2.setLanguages(new ArrayList<>());
+    parent2.setParent(parent);
+    parent2.setRetailer(true);
+    parent2.setSeizeunitcode("42");
+    parent2.setStoreEmailAddress("42 Main St");
+    parent2.setStoreLogo("Store Logo");
+    parent2.setStoreTemplate("Store Template");
+    parent2.setStoreaddress("42 Main St");
+    parent2.setStorecity("Storecity");
+    parent2.setStorename("Storename");
+    parent2.setStorephone("6625550144");
+    parent2.setStorepostalcode("Storepostalcode");
+    parent2.setStores(new HashSet<>());
+    parent2.setStorestateprovince("Storestateprovince");
+    parent2.setUseCache(true);
+    parent2.setWeightunitcode("42");
+    parent2.setZone(zone);
+
+    Country country4 = new Country();
+    country4.setDescriptions(new HashSet<>());
+    country4.setGeoZone(new GeoZone());
+    country4.setId(1);
+    country4.setIsoCode("Iso Code");
+    country4.setName("Name");
+    country4.setSupported(true);
+    country4.setZones(new HashSet<>());
+
+    Zone zone2 = new Zone();
+    zone2.setCode("Code");
+    zone2.setCountry(country4);
+    zone2.setDescriptons(new ArrayList<>());
+    zone2.setId(1L);
+    zone2.setName("Name");
+
+    MerchantStore parent3 = new MerchantStore();
+    parent3.setAuditSection(audit2);
+    parent3.setCode("Code");
+    parent3.setContinueshoppingurl("https://example.org/example");
+    parent3.setCountry(country2);
+    parent3.setCurrency(currency2);
+    parent3.setCurrencyFormatNational(true);
+    parent3.setDateBusinessSince("2020-03-01");
+    parent3.setDefaultLanguage(defaultLanguage2);
+    parent3.setDomainName("Domain Name");
+    parent3.setId(1);
+    parent3.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent3.setInvoiceTemplate("Invoice Template");
+    parent3.setLanguages(new ArrayList<>());
+    parent3.setParent(parent2);
+    parent3.setRetailer(true);
+    parent3.setSeizeunitcode("42");
+    parent3.setStoreEmailAddress("42 Main St");
+    parent3.setStoreLogo("Store Logo");
+    parent3.setStoreTemplate("Store Template");
+    parent3.setStoreaddress("42 Main St");
+    parent3.setStorecity("Storecity");
+    parent3.setStorename("Storename");
+    parent3.setStorephone("6625550144");
+    parent3.setStorepostalcode("Storepostalcode");
+    parent3.setStores(new HashSet<>());
+    parent3.setStorestateprovince("Storestateprovince");
+    parent3.setUseCache(true);
+    parent3.setWeightunitcode("42");
+    parent3.setZone(zone2);
+
+    GeoZone geoZone3 = new GeoZone();
+    geoZone3.setCode("Code");
+    geoZone3.setCountries(new ArrayList<>());
+    geoZone3.setDescriptions(new ArrayList<>());
+    geoZone3.setId(1L);
+    geoZone3.setName("Name");
+
+    Country country5 = new Country();
+    country5.setDescriptions(new HashSet<>());
+    country5.setGeoZone(geoZone3);
+    country5.setId(1);
+    country5.setIsoCode("Iso Code");
+    country5.setName("Name");
+    country5.setSupported(true);
+    country5.setZones(new HashSet<>());
+
+    Zone zone3 = new Zone();
+    zone3.setCode("Code");
+    zone3.setCountry(country5);
+    zone3.setDescriptons(new ArrayList<>());
+    zone3.setId(1L);
+    zone3.setName("Name");
+
+    MerchantStore merchantStore = new MerchantStore();
+    merchantStore.setAuditSection(audit);
+    merchantStore.setCode("Code");
+    merchantStore.setContinueshoppingurl("https://example.org/example");
+    merchantStore.setCountry(country);
+    merchantStore.setCurrency(currency);
+    merchantStore.setCurrencyFormatNational(true);
+    merchantStore.setDateBusinessSince("2020-03-01");
+    merchantStore.setDefaultLanguage(defaultLanguage);
+    merchantStore.setId(1);
+    merchantStore.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    merchantStore.setInvoiceTemplate("Invoice Template");
+    merchantStore.setLanguages(new ArrayList<>());
+    merchantStore.setParent(parent3);
+    merchantStore.setRetailer(true);
+    merchantStore.setSeizeunitcode("42");
+    merchantStore.setStoreEmailAddress("42 Main St");
+    merchantStore.setStoreLogo("Store Logo");
+    merchantStore.setStoreTemplate("Store Template");
+    merchantStore.setStoreaddress("42 Main St");
+    merchantStore.setStorecity("Storecity");
+    merchantStore.setStorename("Storename");
+    merchantStore.setStorephone("6625550144");
+    merchantStore.setStorepostalcode("Storepostalcode");
+    merchantStore.setStores(new HashSet<>());
+    merchantStore.setStorestateprovince("Storestateprovince");
+    merchantStore.setUseCache(true);
+    merchantStore.setWeightunitcode("42");
+    merchantStore.setZone(zone3);
+    merchantStore.setDomainName(" ");
+
+    MockMultipartHttpServletRequest request =
+        new MockMultipartHttpServletRequest(new MockServletContext());
+    request.setContextPath("/");
+
+    // Act and Assert
+    assertEquals(" ://", filePathUtils.buildStoreForwardedUri(merchantStore, request));
+  }
+
+  /**
+   * Test {@link FilePathUtils#isValidURL(String)}.
+   *
+   * <ul>
+   *   <li>When {@link FilePathUtils#HTTP}.
+   *   <li>Then return {@code false}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#isValidURL(String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"boolean FilePathUtils.isValidURL(String)"})
+  public void testIsValidURL_whenHttp_thenReturnFalse() {
+    // Arrange, Act and Assert
+    assertFalse(new FilePathUtils().isValidURL(FilePathUtils.HTTP));
+  }
+
+  /**
+   * Test {@link FilePathUtils#isValidURL(String)}.
+   *
+   * <ul>
+   *   <li>When {@code https://example.org/example}.
+   *   <li>Then return {@code true}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#isValidURL(String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"boolean FilePathUtils.isValidURL(String)"})
+  public void testIsValidURL_whenHttpsExampleOrgExample_thenReturnTrue() {
+    // Arrange, Act and Assert
+    assertTrue(new FilePathUtils().isValidURL("https://example.org/example"));
+  }
+
+  /**
+   * Test {@link FilePathUtils#isValidURL(String)}.
+   *
+   * <ul>
+   *   <li>When {@code Url String}.
+   *   <li>Then return {@code false}.
+   * </ul>
+   *
+   * <p>Method under test: {@link FilePathUtils#isValidURL(String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"boolean FilePathUtils.isValidURL(String)"})
+  public void testIsValidURL_whenUrlString_thenReturnFalse() {
+    // Arrange, Act and Assert
+    assertFalse(new FilePathUtils().isValidURL("Url String"));
   }
 }

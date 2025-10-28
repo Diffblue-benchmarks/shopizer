@@ -1,6 +1,8 @@
 package com.salesmanager.shop.store.api.v1.system;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
@@ -23,7 +25,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -76,6 +77,7 @@ public class PublicConfigsApiDiffblueTest {
     when(merchantConfigurationFacade.getMerchantConfig(
             Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(configs);
+
     MockHttpServletRequestBuilder requestBuilder = MockMvcRequestBuilders.get("/api/v1/config");
 
     // Act and Assert
@@ -83,10 +85,10 @@ public class PublicConfigsApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"facebook\":\"Facebook\",\"pinterest\":\"Pinterest\",\"ga\":\"Ga\",\"instagram\":\"Instagram\",\"allowOnlinePurchase"
                         + "\":true,\"displaySearchBox\":true,\"displayContactUs\":true,\"displayShipping\":true,\"displayCustomerSection"

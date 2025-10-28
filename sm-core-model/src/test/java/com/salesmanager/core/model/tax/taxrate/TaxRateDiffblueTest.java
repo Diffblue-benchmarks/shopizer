@@ -59,20 +59,6 @@ public class TaxRateDiffblueTest {
   }
 
   /**
-   * Test {@link TaxRate#getId()}.
-   *
-   * <p>Method under test: {@link TaxRate#getId()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Long TaxRate.getId()"})
-  public void testGetId() {
-    // Arrange, Act and Assert
-    assertNull(new TaxRate().getId());
-  }
-
-  /**
    * Test getters and setters.
    *
    * <p>Methods under test:

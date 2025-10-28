@@ -2,20 +2,33 @@ package com.salesmanager.core.business.utils;
 
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import com.salesmanager.core.model.common.audit.AuditSection;
+import com.salesmanager.core.model.user.Group;
 import com.salesmanager.core.model.user.GroupType;
 import com.salesmanager.core.model.user.Permission;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
 
+@RunWith(MockitoJUnitRunner.class)
 public class SecurityGroupsBuilderDiffblueTest {
+  @Mock private Group group;
+
+  @InjectMocks private SecurityGroupsBuilder securityGroupsBuilder;
+
   /**
    * Test {@link SecurityGroupsBuilder#addGroup(String, GroupType)}.
    *
@@ -29,8 +42,12 @@ public class SecurityGroupsBuilderDiffblueTest {
     // Arrange
     SecurityGroupsBuilder securityGroupsBuilder = new SecurityGroupsBuilder();
 
-    // Act and Assert
-    assertSame(securityGroupsBuilder, securityGroupsBuilder.addGroup("Name", GroupType.ADMIN));
+    // Act
+    SecurityGroupsBuilder actualAddGroupResult =
+        securityGroupsBuilder.addGroup("Name", GroupType.ADMIN);
+
+    // Assert
+    assertSame(securityGroupsBuilder, actualAddGroupResult);
   }
 
   /**
@@ -53,8 +70,11 @@ public class SecurityGroupsBuilderDiffblueTest {
     securityGroupsBuilder.addGroup("42", GroupType.CUSTOMER);
     securityGroupsBuilder.addPermission("Name");
 
-    // Act and Assert
-    assertSame(securityGroupsBuilder, securityGroupsBuilder.addPermission("Name"));
+    // Act
+    SecurityGroupsBuilder actualAddPermissionResult = securityGroupsBuilder.addPermission("Name");
+
+    // Assert
+    assertSame(securityGroupsBuilder, actualAddPermissionResult);
   }
 
   /**
@@ -76,8 +96,36 @@ public class SecurityGroupsBuilderDiffblueTest {
     SecurityGroupsBuilder securityGroupsBuilder = new SecurityGroupsBuilder();
     securityGroupsBuilder.addGroup("Name", GroupType.ADMIN);
 
-    // Act and Assert
-    assertSame(securityGroupsBuilder, securityGroupsBuilder.addPermission("Name"));
+    // Act
+    SecurityGroupsBuilder actualAddPermissionResult = securityGroupsBuilder.addPermission("Name");
+
+    // Assert
+    assertSame(securityGroupsBuilder, actualAddPermissionResult);
+  }
+
+  /**
+   * Test {@link SecurityGroupsBuilder#addPermission(String)} with {@code name}.
+   *
+   * <ul>
+   *   <li>Then return {@link SecurityGroupsBuilder}.
+   * </ul>
+   *
+   * <p>Method under test: {@link SecurityGroupsBuilder#addPermission(String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"SecurityGroupsBuilder SecurityGroupsBuilder.addPermission(String)"})
+  public void testAddPermissionWithName_thenReturnSecurityGroupsBuilder() {
+    // Arrange
+    when(group.getPermissions()).thenReturn(new HashSet<>());
+
+    // Act
+    SecurityGroupsBuilder actualAddPermissionResult = securityGroupsBuilder.addPermission("Name");
+
+    // Assert
+    verify(group).getPermissions();
+    assertSame(securityGroupsBuilder, actualAddPermissionResult);
   }
 
   /**
@@ -126,8 +174,12 @@ public class SecurityGroupsBuilderDiffblueTest {
     permission2.setId(1);
     permission2.setPermissionName("Permission Name");
 
-    // Act and Assert
-    assertSame(securityGroupsBuilder, securityGroupsBuilder.addPermission(permission2));
+    // Act
+    SecurityGroupsBuilder actualAddPermissionResult =
+        securityGroupsBuilder.addPermission(permission2);
+
+    // Assert
+    assertSame(securityGroupsBuilder, actualAddPermissionResult);
   }
 
   /**
@@ -161,8 +213,51 @@ public class SecurityGroupsBuilderDiffblueTest {
     permission.setId(1);
     permission.setPermissionName("Permission Name");
 
-    // Act and Assert
-    assertSame(securityGroupsBuilder, securityGroupsBuilder.addPermission(permission));
+    // Act
+    SecurityGroupsBuilder actualAddPermissionResult =
+        securityGroupsBuilder.addPermission(permission);
+
+    // Assert
+    assertSame(securityGroupsBuilder, actualAddPermissionResult);
+  }
+
+  /**
+   * Test {@link SecurityGroupsBuilder#addPermission(Permission)} with {@code permission}.
+   *
+   * <ul>
+   *   <li>Then return {@link SecurityGroupsBuilder}.
+   * </ul>
+   *
+   * <p>Method under test: {@link SecurityGroupsBuilder#addPermission(Permission)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"SecurityGroupsBuilder SecurityGroupsBuilder.addPermission(Permission)"})
+  public void testAddPermissionWithPermission_thenReturnSecurityGroupsBuilder2() {
+    // Arrange
+    when(group.getPermissions()).thenReturn(new HashSet<>());
+
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    Permission permission = new Permission();
+    permission.setAuditSection(audit);
+    permission.setGroups(new ArrayList<>());
+    permission.setId(1);
+    permission.setPermissionName("Permission Name");
+
+    // Act
+    SecurityGroupsBuilder actualAddPermissionResult =
+        securityGroupsBuilder.addPermission(permission);
+
+    // Assert
+    verify(group).getPermissions();
+    assertSame(securityGroupsBuilder, actualAddPermissionResult);
   }
 
   /**

@@ -3,10 +3,12 @@ package com.salesmanager.shop.store.api.v1.order;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.business.services.catalog.pricing.PricingService;
 import com.salesmanager.core.business.services.customer.CustomerService;
 import com.salesmanager.core.business.services.order.OrderService;
@@ -41,7 +43,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -100,22 +101,24 @@ public class OrderPaymentApiDiffblueTest {
     persistablePayment.setPaymentToken("ABC123");
     persistablePayment.setPaymentType("Payment Type");
     persistablePayment.setTransactionType("Transaction Type");
-    String content = new ObjectMapper().writeValueAsString(persistablePayment);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/cart/{code}/payment/init", "Code")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistablePayment));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderPaymentApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -136,6 +139,7 @@ public class OrderPaymentApiDiffblueTest {
     // Arrange
     when(customerService.getByNick(Mockito.<String>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder postResult =
         MockMvcRequestBuilders.post("/api/v1/auth/cart/{code}/payment/init", "Code");
     postResult.principal(new UserPrincipal("principal"));
@@ -146,16 +150,22 @@ public class OrderPaymentApiDiffblueTest {
     persistablePayment.setPaymentToken("ABC123");
     persistablePayment.setPaymentType("Payment Type");
     persistablePayment.setTransactionType("Transaction Type");
-    String content = new ObjectMapper().writeValueAsString(persistablePayment);
+
     MockHttpServletRequestBuilder requestBuilder =
-        postResult.contentType(MediaType.APPLICATION_JSON).content(content);
+        postResult
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistablePayment));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderPaymentApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 
   /**
@@ -185,18 +195,22 @@ public class OrderPaymentApiDiffblueTest {
     persistablePayment.setPaymentToken("ABC123");
     persistablePayment.setPaymentType("Payment Type");
     persistablePayment.setTransactionType("Transaction Type");
-    String content = new ObjectMapper().writeValueAsString(persistablePayment);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/auth/cart/{code}/payment/init", "Code")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistablePayment));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderPaymentApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 
   /**
@@ -216,6 +230,7 @@ public class OrderPaymentApiDiffblueTest {
         .when(authorizationUtils)
         .authorizeUser(
             Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders/{id}/payment/nextTransaction", 1L);
 
@@ -224,11 +239,9 @@ public class OrderPaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -249,6 +262,7 @@ public class OrderPaymentApiDiffblueTest {
             Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
     when(orderFacade.nextTransaction(Mockito.<Long>any(), Mockito.<MerchantStore>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders/{id}/payment/nextTransaction", 1L);
 
@@ -257,18 +271,16 @@ public class OrderPaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
    * Test {@link OrderPaymentApi#nextTransaction(Long, MerchantStore, Language)}.
    *
    * <ul>
-   *   <li>Given one.
+   *   <li>Given array of {@link Object} with one.
    *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
    * </ul>
    *
@@ -278,7 +290,8 @@ public class OrderPaymentApiDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String OrderPaymentApi.nextTransaction(Long, MerchantStore, Language)"})
-  public void testNextTransaction_givenOne_thenStatusIsInternalServerError() throws Exception {
+  public void testNextTransaction_givenArrayOfObjectWithOne_thenStatusIsInternalServerError()
+      throws Exception {
     // Arrange
     when(authorizationUtils.authenticatedUser()).thenReturn("Authenticated User");
     doNothing()
@@ -287,23 +300,23 @@ public class OrderPaymentApiDiffblueTest {
             Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
     when(orderFacade.nextTransaction(Mockito.<Long>any(), Mockito.<MerchantStore>any()))
         .thenReturn(TransactionType.INIT);
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get(
-            "/api/v1/private/orders/{id}/payment/nextTransaction", "Uri Vars", "Uri Vars");
+        MockMvcRequestBuilders.get("/api/v1/private/orders/{id}/payment/nextTransaction", "Id");
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderPaymentApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
-                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
-                        + " For input string: \\\"UriVars\\\"\"}"));
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
   }
 
   /**
@@ -331,6 +344,7 @@ public class OrderPaymentApiDiffblueTest {
             Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
     when(orderFacade.nextTransaction(Mockito.<Long>any(), Mockito.<MerchantStore>any()))
         .thenReturn(TransactionType.INIT);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders/{id}/payment/nextTransaction", 1L);
 
@@ -339,9 +353,9 @@ public class OrderPaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("text/plain;charset=ISO-8859-1"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"transactionType\":\"INIT\"}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("text/plain;charset=ISO-8859-1"))
+        .andExpect(content().string("{\"transactionType\":\"INIT\"}"));
   }
 
   /**
@@ -361,6 +375,7 @@ public class OrderPaymentApiDiffblueTest {
         .when(authorizationUtils)
         .authorizeUser(
             Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders/{id}/payment/transactions", 1L);
 
@@ -369,11 +384,9 @@ public class OrderPaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -394,6 +407,7 @@ public class OrderPaymentApiDiffblueTest {
             Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
     when(orderFacade.listTransactions(Mockito.<Long>any(), Mockito.<MerchantStore>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders/{id}/payment/transactions", 1L);
 
@@ -402,18 +416,16 @@ public class OrderPaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
    * Test {@link OrderPaymentApi#listTransactions(Long, MerchantStore, Language)}.
    *
    * <ul>
-   *   <li>Given one.
+   *   <li>Given array of {@link Object} with one.
    *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
    * </ul>
    *
@@ -423,7 +435,8 @@ public class OrderPaymentApiDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List OrderPaymentApi.listTransactions(Long, MerchantStore, Language)"})
-  public void testListTransactions_givenOne_thenStatusIsInternalServerError() throws Exception {
+  public void testListTransactions_givenArrayOfObjectWithOne_thenStatusIsInternalServerError()
+      throws Exception {
     // Arrange
     when(authorizationUtils.authenticatedUser()).thenReturn("Authenticated User");
     doNothing()
@@ -432,23 +445,23 @@ public class OrderPaymentApiDiffblueTest {
             Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
     when(orderFacade.listTransactions(Mockito.<Long>any(), Mockito.<MerchantStore>any()))
         .thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get(
-            "/api/v1/private/orders/{id}/payment/transactions", "Uri Vars", "Uri Vars");
+        MockMvcRequestBuilders.get("/api/v1/private/orders/{id}/payment/transactions", "Id");
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderPaymentApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
-                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
-                        + " For input string: \\\"UriVars\\\"\"}"));
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
   }
 
   /**
@@ -473,6 +486,7 @@ public class OrderPaymentApiDiffblueTest {
             Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
     when(orderFacade.listTransactions(Mockito.<Long>any(), Mockito.<MerchantStore>any()))
         .thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders/{id}/payment/transactions", 1L);
 
@@ -481,9 +495,9 @@ public class OrderPaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -519,6 +533,7 @@ public class OrderPaymentApiDiffblueTest {
             Mockito.<Date>any(),
             Mockito.<Language>any()))
         .thenReturn(readableOrderList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders/payment/capturable");
 
@@ -527,10 +542,10 @@ public class OrderPaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isAccepted())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isAccepted())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"orders\":[]}"));
   }
@@ -560,6 +575,7 @@ public class OrderPaymentApiDiffblueTest {
             Mockito.<Date>any(),
             Mockito.<Language>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders/payment/capturable");
 
@@ -568,14 +584,14 @@ public class OrderPaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 
   /**
    * Test {@link OrderPaymentApi#capturePayment(Long, MerchantStore, Language)}.
    *
    * <ul>
-   *   <li>Given one.
+   *   <li>Given array of {@link Object} with one.
    *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
    * </ul>
    *
@@ -587,24 +603,25 @@ public class OrderPaymentApiDiffblueTest {
   @MethodsUnderTest({
     "com.salesmanager.shop.model.order.transaction.ReadableTransaction OrderPaymentApi.capturePayment(Long, MerchantStore, Language)"
   })
-  public void testCapturePayment_givenOne_thenStatusIsInternalServerError() throws Exception {
+  public void testCapturePayment_givenArrayOfObjectWithOne_thenStatusIsInternalServerError()
+      throws Exception {
     // Arrange
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.post("/api/v1/private/orders/{id}/capture", "Uri Vars", "Uri Vars");
+        MockMvcRequestBuilders.post("/api/v1/private/orders/{id}/capture", "Id");
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderPaymentApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
-                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
-                        + " For input string: \\\"UriVars\\\"\"}"));
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
   }
 
   /**
@@ -633,14 +650,14 @@ public class OrderPaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
    * Test {@link OrderPaymentApi#refundPayment(Long, MerchantStore, Language)}.
    *
    * <ul>
-   *   <li>Given one.
+   *   <li>Given array of {@link Object} with one.
    *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
    * </ul>
    *
@@ -652,24 +669,25 @@ public class OrderPaymentApiDiffblueTest {
   @MethodsUnderTest({
     "com.salesmanager.shop.model.order.transaction.ReadableTransaction OrderPaymentApi.refundPayment(Long, MerchantStore, Language)"
   })
-  public void testRefundPayment_givenOne_thenStatusIsInternalServerError() throws Exception {
+  public void testRefundPayment_givenArrayOfObjectWithOne_thenStatusIsInternalServerError()
+      throws Exception {
     // Arrange
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.post("/api/v1/private/orders/{id}/refund", "Uri Vars", "Uri Vars");
+        MockMvcRequestBuilders.post("/api/v1/private/orders/{id}/refund", "Id");
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderPaymentApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
-                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
-                        + " For input string: \\\"UriVars\\\"\"}"));
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
   }
 
   /**
@@ -698,14 +716,14 @@ public class OrderPaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
    * Test {@link OrderPaymentApi#authorizePayment(Long, MerchantStore, Language)}.
    *
    * <ul>
-   *   <li>Given one.
+   *   <li>Given array of {@link Object} with one.
    *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
    * </ul>
    *
@@ -717,25 +735,25 @@ public class OrderPaymentApiDiffblueTest {
   @MethodsUnderTest({
     "com.salesmanager.shop.model.order.transaction.ReadableTransaction OrderPaymentApi.authorizePayment(Long, MerchantStore, Language)"
   })
-  public void testAuthorizePayment_givenOne_thenStatusIsInternalServerError() throws Exception {
+  public void testAuthorizePayment_givenArrayOfObjectWithOne_thenStatusIsInternalServerError()
+      throws Exception {
     // Arrange
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.post(
-            "/api/v1/private/orders/{id}/authorize", "Uri Vars", "Uri Vars");
+        MockMvcRequestBuilders.post("/api/v1/private/orders/{id}/authorize", "Id");
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderPaymentApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
-                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
-                        + " For input string: \\\"UriVars\\\"\"}"));
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
   }
 
   /**
@@ -764,6 +782,6 @@ public class OrderPaymentApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 }

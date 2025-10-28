@@ -17,19 +17,10 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
-import java.util.Properties;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
-import org.mockito.junit.MockitoJUnitRunner;
 
-@RunWith(MockitoJUnitRunner.class)
 public class ImageFilePathUtilsDiffblueTest {
-  @InjectMocks private ImageFilePathUtils imageFilePathUtils;
-
-  @InjectMocks private Properties properties;
-
   /**
    * Test {@link ImageFilePathUtils#getBasePath(MerchantStore)}.
    *
@@ -41,6 +32,8 @@ public class ImageFilePathUtilsDiffblueTest {
   @MethodsUnderTest({"java.lang.String ImageFilePathUtils.getBasePath(MerchantStore)"})
   public void testGetBasePath() {
     // Arrange
+    ImageFilePathUtils imageFilePathUtils = new ImageFilePathUtils();
+
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -339,6 +332,6 @@ public class ImageFilePathUtilsDiffblueTest {
   @MethodsUnderTest({"java.lang.String ImageFilePathUtils.getContextPath()"})
   public void testGetContextPath() {
     // Arrange, Act and Assert
-    assertNull(imageFilePathUtils.getContextPath());
+    assertNull(new ImageFilePathUtils().getContextPath());
   }
 }

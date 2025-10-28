@@ -8,10 +8,8 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isA;
-import static org.mockito.Mockito.anyBoolean;
 import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.atLeast;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -35,7 +33,6 @@ import com.salesmanager.core.model.reference.currency.Currency;
 import com.salesmanager.core.model.reference.geozone.GeoZone;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.core.model.reference.zone.Zone;
-import com.salesmanager.shop.filter.XssHttpServletRequestWrapper;
 import com.salesmanager.shop.model.references.MeasureUnit;
 import com.salesmanager.shop.model.references.PersistableAddress;
 import com.salesmanager.shop.model.references.WeightUnit;
@@ -65,6 +62,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.querydsl.QPageRequest;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
@@ -101,24 +99,6 @@ public class StoreFacadeImplDiffblueTest {
   @ManagedByDiffblue
   @MethodsUnderTest({"MerchantStore StoreFacadeImpl.getByCode(String)"})
   public void testGetByCodeWithCode() throws ServiceException {
-    // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
-
-    // Act and Assert
-    assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.getByCode("Code"));
-    verify(merchantStoreService).getByCode("Code");
-  }
-
-  /**
-   * Test {@link StoreFacadeImpl#getByCode(String)} with {@code code}.
-   *
-   * <p>Method under test: {@link StoreFacadeImpl#getByCode(String)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"MerchantStore StoreFacadeImpl.getByCode(String)"})
-  public void testGetByCodeWithCode2() throws ServiceException {
     // Arrange
     when(merchantStoreService.getByCode(Mockito.<String>any()))
         .thenThrow(new ServiceRuntimeException("An error occurred"));
@@ -175,7 +155,7 @@ public class StoreFacadeImplDiffblueTest {
     language.setId(1);
     language.setSortOrder(1);
     when(languageUtils.getServiceLanguage(Mockito.<String>any())).thenReturn(language);
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     // Act and Assert
     assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.getByCode("Code", "Lang"));
@@ -194,7 +174,7 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({"ReadableMerchantStore StoreFacadeImpl.getByCode(String, Language)"})
   public void testGetByCodeWithCodeLanguage() throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
@@ -243,6 +223,30 @@ public class StoreFacadeImplDiffblueTest {
 
     // Act and Assert
     assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.getByCode("Code", language));
+    verify(merchantStoreService).getByCode("Code");
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#getByCode(String)} with {@code code}.
+   *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#getByCode(String)} throw
+   *       {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#getByCode(String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"MerchantStore StoreFacadeImpl.getByCode(String)"})
+  public void testGetByCodeWithCode_givenMerchantStoreServiceGetByCodeThrowServiceException()
+      throws ServiceException {
+    // Arrange
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
+
+    // Act and Assert
+    assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.getByCode("Code"));
     verify(merchantStoreService).getByCode("Code");
   }
 
@@ -660,19 +664,22 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({"MerchantStore StoreFacadeImpl.getByCode(HttpServletRequest)"})
   public void testGetByCodeWithRequest() throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any()))
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     // Act and Assert
     assertThrows(
         ServiceRuntimeException.class,
-        () ->
-            storeFacadeImpl.getByCode(
-                new XssHttpServletRequestWrapper(new MockHttpServletRequest())));
+        () -> storeFacadeImpl.getByCode(new MockHttpServletRequest()));
     verify(merchantStoreService).getByCode("DEFAULT");
   }
 
   /**
    * Test {@link StoreFacadeImpl#getByCode(HttpServletRequest)} with {@code request}.
+   *
+   * <ul>
+   *   <li>Given {@code 42}.
+   * </ul>
    *
    * <p>Method under test: {@link StoreFacadeImpl#getByCode(HttpServletRequest)}
    */
@@ -680,17 +687,447 @@ public class StoreFacadeImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"MerchantStore StoreFacadeImpl.getByCode(HttpServletRequest)"})
-  public void testGetByCodeWithRequest2() throws ServiceException {
+  public void testGetByCodeWithRequest_given42() throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any()))
-        .thenThrow(new ServiceRuntimeException("An error occurred"));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
+
+    MockHttpServletRequest request = new MockHttpServletRequest();
+    request.addParameter("store", "42");
+
+    // Act and Assert
+    assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.getByCode(request));
+    verify(merchantStoreService).getByCode("42");
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#getByCode(HttpServletRequest)} with {@code request}.
+   *
+   * <ul>
+   *   <li>Given empty string.
+   * </ul>
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#getByCode(HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"MerchantStore StoreFacadeImpl.getByCode(HttpServletRequest)"})
+  public void testGetByCodeWithRequest_givenEmptyString() throws ServiceException {
+    // Arrange
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone = new GeoZone();
+    geoZone.setCode("Code");
+    geoZone.setCountries(new ArrayList<>());
+    geoZone.setDescriptions(new ArrayList<>());
+    geoZone.setId(1L);
+    geoZone.setName("Name");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(geoZone);
+    country.setId(1);
+    country.setIsoCode("Iso Code");
+    country.setName("Name");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("Name");
+    currency.setSupported(true);
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(auditSection);
+    defaultLanguage.setCode("Code");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone2 = new GeoZone();
+    geoZone2.setCode("Code");
+    geoZone2.setCountries(new ArrayList<>());
+    geoZone2.setDescriptions(new ArrayList<>());
+    geoZone2.setId(1L);
+    geoZone2.setName("Name");
+
+    Country country2 = new Country();
+    country2.setDescriptions(new HashSet<>());
+    country2.setGeoZone(geoZone2);
+    country2.setId(1);
+    country2.setIsoCode("Iso Code");
+    country2.setName("Name");
+    country2.setSupported(true);
+    country2.setZones(new HashSet<>());
+
+    Currency currency2 = new Currency();
+    currency2.setId(1L);
+    currency2.setName("Name");
+    currency2.setSupported(true);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage2 = new Language();
+    defaultLanguage2.setAuditSection(auditSection2);
+    defaultLanguage2.setCode("Code");
+    defaultLanguage2.setId(1);
+    defaultLanguage2.setSortOrder(1);
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone3 = new GeoZone();
+    geoZone3.setCode("Code");
+    geoZone3.setCountries(new ArrayList<>());
+    geoZone3.setDescriptions(new ArrayList<>());
+    geoZone3.setId(1L);
+    geoZone3.setName("Name");
+
+    Country country3 = new Country();
+    country3.setDescriptions(new HashSet<>());
+    country3.setGeoZone(geoZone3);
+    country3.setId(1);
+    country3.setIsoCode("Iso Code");
+    country3.setName("Name");
+    country3.setSupported(true);
+    country3.setZones(new HashSet<>());
+
+    Currency currency3 = new Currency();
+    currency3.setId(1L);
+    currency3.setName("Name");
+    currency3.setSupported(true);
+
+    AuditSection auditSection3 = new AuditSection();
+    auditSection3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection3.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage3 = new Language();
+    defaultLanguage3.setAuditSection(auditSection3);
+    defaultLanguage3.setCode("Code");
+    defaultLanguage3.setId(1);
+    defaultLanguage3.setSortOrder(1);
+
+    AuditSection audit4 = new AuditSection();
+    audit4.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit4.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit4.setModifiedBy("JaneDoe");
+
+    Country country4 = new Country();
+    country4.setDescriptions(new HashSet<>());
+    country4.setGeoZone(new GeoZone());
+    country4.setId(1);
+    country4.setIsoCode("Iso Code");
+    country4.setName("Name");
+    country4.setSupported(true);
+    country4.setZones(new HashSet<>());
+
+    Currency currency4 = new Currency();
+    currency4.setId(1L);
+    currency4.setName("Name");
+    currency4.setSupported(true);
+
+    Language defaultLanguage4 = new Language();
+    defaultLanguage4.setAuditSection(new AuditSection());
+    defaultLanguage4.setCode("Code");
+    defaultLanguage4.setId(1);
+    defaultLanguage4.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("Code");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("Domain Name");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("Store Logo");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("Storecity");
+    parent.setStorename("Storename");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("Storestateprovince");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("Code");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("Name");
+
+    MerchantStore parent2 = new MerchantStore();
+    parent2.setAuditSection(audit4);
+    parent2.setCode("Code");
+    parent2.setContinueshoppingurl("https://example.org/example");
+    parent2.setCountry(country4);
+    parent2.setCurrency(currency4);
+    parent2.setCurrencyFormatNational(true);
+    parent2.setDateBusinessSince("2020-03-01");
+    parent2.setDefaultLanguage(defaultLanguage4);
+    parent2.setDomainName("Domain Name");
+    parent2.setId(1);
+    parent2.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent2.setInvoiceTemplate("Invoice Template");
+    parent2.setLanguages(new ArrayList<>());
+    parent2.setParent(parent);
+    parent2.setRetailer(true);
+    parent2.setSeizeunitcode("42");
+    parent2.setStoreEmailAddress("42 Main St");
+    parent2.setStoreLogo("Store Logo");
+    parent2.setStoreTemplate("Store Template");
+    parent2.setStoreaddress("42 Main St");
+    parent2.setStorecity("Storecity");
+    parent2.setStorename("Storename");
+    parent2.setStorephone("6625550144");
+    parent2.setStorepostalcode("Storepostalcode");
+    parent2.setStores(new HashSet<>());
+    parent2.setStorestateprovince("Storestateprovince");
+    parent2.setUseCache(true);
+    parent2.setWeightunitcode("42");
+    parent2.setZone(zone);
+
+    Country country5 = new Country();
+    country5.setDescriptions(new HashSet<>());
+    country5.setGeoZone(new GeoZone());
+    country5.setId(1);
+    country5.setIsoCode("Iso Code");
+    country5.setName("Name");
+    country5.setSupported(true);
+    country5.setZones(new HashSet<>());
+
+    Zone zone2 = new Zone();
+    zone2.setCode("Code");
+    zone2.setCountry(country5);
+    zone2.setDescriptons(new ArrayList<>());
+    zone2.setId(1L);
+    zone2.setName("Name");
+
+    MerchantStore parent3 = new MerchantStore();
+    parent3.setAuditSection(audit3);
+    parent3.setCode("Code");
+    parent3.setContinueshoppingurl("https://example.org/example");
+    parent3.setCountry(country3);
+    parent3.setCurrency(currency3);
+    parent3.setCurrencyFormatNational(true);
+    parent3.setDateBusinessSince("2020-03-01");
+    parent3.setDefaultLanguage(defaultLanguage3);
+    parent3.setDomainName("Domain Name");
+    parent3.setId(1);
+    parent3.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent3.setInvoiceTemplate("Invoice Template");
+    parent3.setLanguages(new ArrayList<>());
+    parent3.setParent(parent2);
+    parent3.setRetailer(true);
+    parent3.setSeizeunitcode("42");
+    parent3.setStoreEmailAddress("42 Main St");
+    parent3.setStoreLogo("Store Logo");
+    parent3.setStoreTemplate("Store Template");
+    parent3.setStoreaddress("42 Main St");
+    parent3.setStorecity("Storecity");
+    parent3.setStorename("Storename");
+    parent3.setStorephone("6625550144");
+    parent3.setStorepostalcode("Storepostalcode");
+    parent3.setStores(new HashSet<>());
+    parent3.setStorestateprovince("Storestateprovince");
+    parent3.setUseCache(true);
+    parent3.setWeightunitcode("42");
+    parent3.setZone(zone2);
+
+    GeoZone geoZone4 = new GeoZone();
+    geoZone4.setCode("Code");
+    geoZone4.setCountries(new ArrayList<>());
+    geoZone4.setDescriptions(new ArrayList<>());
+    geoZone4.setId(1L);
+    geoZone4.setName("Name");
+
+    Country country6 = new Country();
+    country6.setDescriptions(new HashSet<>());
+    country6.setGeoZone(geoZone4);
+    country6.setId(1);
+    country6.setIsoCode("Iso Code");
+    country6.setName("Name");
+    country6.setSupported(true);
+    country6.setZones(new HashSet<>());
+
+    Zone zone3 = new Zone();
+    zone3.setCode("Code");
+    zone3.setCountry(country6);
+    zone3.setDescriptons(new ArrayList<>());
+    zone3.setId(1L);
+    zone3.setName("Name");
+
+    MerchantStore parent4 = new MerchantStore();
+    parent4.setAuditSection(audit2);
+    parent4.setCode("Code");
+    parent4.setContinueshoppingurl("https://example.org/example");
+    parent4.setCountry(country2);
+    parent4.setCurrency(currency2);
+    parent4.setCurrencyFormatNational(true);
+    parent4.setDateBusinessSince("2020-03-01");
+    parent4.setDefaultLanguage(defaultLanguage2);
+    parent4.setDomainName("Domain Name");
+    parent4.setId(1);
+    parent4.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent4.setInvoiceTemplate("Invoice Template");
+    parent4.setLanguages(new ArrayList<>());
+    parent4.setParent(parent3);
+    parent4.setRetailer(true);
+    parent4.setSeizeunitcode("42");
+    parent4.setStoreEmailAddress("42 Main St");
+    parent4.setStoreLogo("Store Logo");
+    parent4.setStoreTemplate("Store Template");
+    parent4.setStoreaddress("42 Main St");
+    parent4.setStorecity("Storecity");
+    parent4.setStorename("Storename");
+    parent4.setStorephone("6625550144");
+    parent4.setStorepostalcode("Storepostalcode");
+    parent4.setStores(new HashSet<>());
+    parent4.setStorestateprovince("Storestateprovince");
+    parent4.setUseCache(true);
+    parent4.setWeightunitcode("42");
+    parent4.setZone(zone3);
+
+    GeoZone geoZone5 = new GeoZone();
+    geoZone5.setCode("Code");
+    geoZone5.setCountries(new ArrayList<>());
+    geoZone5.setDescriptions(new ArrayList<>());
+    geoZone5.setId(1L);
+    geoZone5.setName("Name");
+
+    Country country7 = new Country();
+    country7.setDescriptions(new HashSet<>());
+    country7.setGeoZone(geoZone5);
+    country7.setId(1);
+    country7.setIsoCode("Iso Code");
+    country7.setName("Name");
+    country7.setSupported(true);
+    country7.setZones(new HashSet<>());
+
+    Zone zone4 = new Zone();
+    zone4.setCode("Code");
+    zone4.setCountry(country7);
+    zone4.setDescriptons(new ArrayList<>());
+    zone4.setId(1L);
+    zone4.setName("Name");
+
+    MerchantStore merchantStore = new MerchantStore();
+    merchantStore.setAuditSection(audit);
+    merchantStore.setCode("Code");
+    merchantStore.setContinueshoppingurl("https://example.org/example");
+    merchantStore.setCountry(country);
+    merchantStore.setCurrency(currency);
+    merchantStore.setCurrencyFormatNational(true);
+    merchantStore.setDateBusinessSince("2020-03-01");
+    merchantStore.setDefaultLanguage(defaultLanguage);
+    merchantStore.setDomainName("Domain Name");
+    merchantStore.setId(1);
+    merchantStore.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    merchantStore.setInvoiceTemplate("Invoice Template");
+    merchantStore.setLanguages(new ArrayList<>());
+    merchantStore.setParent(parent4);
+    merchantStore.setRetailer(true);
+    merchantStore.setSeizeunitcode("42");
+    merchantStore.setStoreEmailAddress("42 Main St");
+    merchantStore.setStoreLogo("Store Logo");
+    merchantStore.setStoreTemplate("Store Template");
+    merchantStore.setStoreaddress("42 Main St");
+    merchantStore.setStorecity("Storecity");
+    merchantStore.setStorename("Storename");
+    merchantStore.setStorephone("6625550144");
+    merchantStore.setStorepostalcode("Storepostalcode");
+    merchantStore.setStores(new HashSet<>());
+    merchantStore.setStorestateprovince("Storestateprovince");
+    merchantStore.setUseCache(true);
+    merchantStore.setWeightunitcode("42");
+    merchantStore.setZone(zone4);
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenReturn(merchantStore);
+
+    MockHttpServletRequest request = new MockHttpServletRequest();
+    request.addParameter("store", "");
+
+    // Act
+    MerchantStore actualByCode = storeFacadeImpl.getByCode(request);
+
+    // Assert
+    verify(merchantStoreService).getByCode("DEFAULT");
+    assertSame(merchantStore, actualByCode);
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#getByCode(HttpServletRequest)} with {@code request}.
+   *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#getByCode(String)} throw
+   *       {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#getByCode(HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"MerchantStore StoreFacadeImpl.getByCode(HttpServletRequest)"})
+  public void testGetByCodeWithRequest_givenMerchantStoreServiceGetByCodeThrowServiceException()
+      throws ServiceException {
+    // Arrange
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     // Act and Assert
     assertThrows(
         ServiceRuntimeException.class,
-        () ->
-            storeFacadeImpl.getByCode(
-                new XssHttpServletRequestWrapper(new MockHttpServletRequest())));
+        () -> storeFacadeImpl.getByCode(new MockHttpServletRequest()));
     verify(merchantStoreService).getByCode("DEFAULT");
   }
 
@@ -1090,8 +1527,7 @@ public class StoreFacadeImplDiffblueTest {
     when(merchantStoreService.getByCode(Mockito.<String>any())).thenReturn(merchantStore);
 
     // Act
-    MerchantStore actualByCode =
-        storeFacadeImpl.getByCode(new XssHttpServletRequestWrapper(new MockHttpServletRequest()));
+    MerchantStore actualByCode = storeFacadeImpl.getByCode(new MockHttpServletRequest());
 
     // Assert
     verify(merchantStoreService).getByCode("DEFAULT");
@@ -1146,7 +1582,7 @@ public class StoreFacadeImplDiffblueTest {
     language.setId(1);
     language.setSortOrder(1);
     when(languageUtils.getServiceLanguage(Mockito.<String>any())).thenReturn(language);
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     // Act and Assert
     assertThrows(
@@ -1167,7 +1603,7 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({"ReadableMerchantStore StoreFacadeImpl.getFullByCode(String, Language)"})
   public void testGetFullByCodeWithCodeLanguage() throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
@@ -1233,7 +1669,8 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({"MerchantStore StoreFacadeImpl.get(String)"})
   public void testGet() throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any()))
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     // Act and Assert
     assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.get("Code"));
@@ -1243,16 +1680,21 @@ public class StoreFacadeImplDiffblueTest {
   /**
    * Test {@link StoreFacadeImpl#get(String)}.
    *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#getByCode(String)} throw
+   *       {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
    * <p>Method under test: {@link StoreFacadeImpl#get(String)}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"MerchantStore StoreFacadeImpl.get(String)"})
-  public void testGet2() throws ServiceException {
+  public void testGet_givenMerchantStoreServiceGetByCodeThrowServiceException()
+      throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any()))
-        .thenThrow(new ServiceRuntimeException("An error occurred"));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     // Act and Assert
     assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.get("Code"));
@@ -1673,7 +2115,8 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({"boolean StoreFacadeImpl.existByCode(String)"})
   public void testExistByCode() throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any()))
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     // Act and Assert
     assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.existByCode("Code"));
@@ -1683,16 +2126,21 @@ public class StoreFacadeImplDiffblueTest {
   /**
    * Test {@link StoreFacadeImpl#existByCode(String)}.
    *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#getByCode(String)} throw
+   *       {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
    * <p>Method under test: {@link StoreFacadeImpl#existByCode(String)}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"boolean StoreFacadeImpl.existByCode(String)"})
-  public void testExistByCode2() throws ServiceException {
+  public void testExistByCode_givenMerchantStoreServiceGetByCodeThrowServiceException()
+      throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any()))
-        .thenThrow(new ServiceRuntimeException("An error occurred"));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     // Act and Assert
     assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.existByCode("Code"));
@@ -2113,43 +2561,6 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({"void StoreFacadeImpl.create(PersistableMerchantStore)"})
   public void testCreate() throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(3));
-
-    PersistableMerchantStore store = new PersistableMerchantStore();
-    store.setAddress(new PersistableAddress());
-    store.setCode("Code");
-    store.setCurrency("GBP");
-    store.setCurrencyFormatNational(true);
-    store.setDefaultLanguage("en");
-    store.setDimension(MeasureUnit.CM);
-    store.setEmail("jane.doe@example.org");
-    store.setId(1);
-    store.setInBusinessSince("In Business Since");
-    store.setName("Name");
-    store.setPhone("6625550144");
-    store.setRetailer(true);
-    store.setRetailerStore("Retailer Store");
-    store.setSupportedLanguages(new ArrayList<>());
-    store.setTemplate("Template");
-    store.setUseCache(true);
-    store.setWeight(WeightUnit.LB);
-
-    // Act and Assert
-    assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.create(store));
-    verify(merchantStoreService).getByCode("Code");
-  }
-
-  /**
-   * Test {@link StoreFacadeImpl#create(PersistableMerchantStore)}.
-   *
-   * <p>Method under test: {@link StoreFacadeImpl#create(PersistableMerchantStore)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"void StoreFacadeImpl.create(PersistableMerchantStore)"})
-  public void testCreate2() throws ServiceException {
-    // Arrange
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -2563,10 +2974,53 @@ public class StoreFacadeImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void StoreFacadeImpl.create(PersistableMerchantStore)"})
-  public void testCreate3() throws ServiceException {
+  public void testCreate2() throws ServiceException {
     // Arrange
     when(merchantStoreService.getByCode(Mockito.<String>any()))
         .thenThrow(new ServiceRuntimeException("An error occurred"));
+
+    PersistableMerchantStore store = new PersistableMerchantStore();
+    store.setAddress(new PersistableAddress());
+    store.setCode("Code");
+    store.setCurrency("GBP");
+    store.setCurrencyFormatNational(true);
+    store.setDefaultLanguage("en");
+    store.setDimension(MeasureUnit.CM);
+    store.setEmail("jane.doe@example.org");
+    store.setId(1);
+    store.setInBusinessSince("In Business Since");
+    store.setName("Name");
+    store.setPhone("6625550144");
+    store.setRetailer(true);
+    store.setRetailerStore("Retailer Store");
+    store.setSupportedLanguages(new ArrayList<>());
+    store.setTemplate("Template");
+    store.setUseCache(true);
+    store.setWeight(WeightUnit.LB);
+
+    // Act and Assert
+    assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.create(store));
+    verify(merchantStoreService).getByCode("Code");
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#create(PersistableMerchantStore)}.
+   *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#getByCode(String)} throw
+   *       {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#create(PersistableMerchantStore)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"void StoreFacadeImpl.create(PersistableMerchantStore)"})
+  public void testCreate_givenMerchantStoreServiceGetByCodeThrowServiceException()
+      throws ServiceException {
+    // Arrange
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     PersistableMerchantStore store = new PersistableMerchantStore();
     store.setAddress(new PersistableAddress());
@@ -2654,7 +3108,8 @@ public class StoreFacadeImplDiffblueTest {
     language.setId(1);
     language.setSortOrder(1);
     when(languageService.defaultLanguage()).thenReturn(language);
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any()))
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     PersistableMerchantStore store = new PersistableMerchantStore();
     store.setAddress(new PersistableAddress());
@@ -2684,13 +3139,19 @@ public class StoreFacadeImplDiffblueTest {
   /**
    * Test {@link StoreFacadeImpl#update(PersistableMerchantStore)}.
    *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#getByCode(String)} throw
+   *       {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
    * <p>Method under test: {@link StoreFacadeImpl#update(PersistableMerchantStore)}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void StoreFacadeImpl.update(PersistableMerchantStore)"})
-  public void testUpdate3() throws ServiceException {
+  public void testUpdate_givenMerchantStoreServiceGetByCodeThrowServiceException()
+      throws ServiceException {
     // Arrange
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
@@ -2705,8 +3166,7 @@ public class StoreFacadeImplDiffblueTest {
     language.setId(1);
     language.setSortOrder(1);
     when(languageService.defaultLanguage()).thenReturn(language);
-    when(merchantStoreService.getByCode(Mockito.<String>any()))
-        .thenThrow(new ServiceRuntimeException("An error occurred"));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     PersistableMerchantStore store = new PersistableMerchantStore();
     store.setAddress(new PersistableAddress());
@@ -2821,7 +3281,7 @@ public class StoreFacadeImplDiffblueTest {
   public void testGetByCriteria_thenThrowServiceRuntimeException() throws ServiceException {
     // Arrange
     when(merchantStoreService.getByCriteria(Mockito.<MerchantStoreCriteria>any()))
-        .thenThrow(new ServiceException(1));
+        .thenThrow(new ServiceException());
 
     MerchantStoreCriteria criteria = new MerchantStoreCriteria();
     criteria.setCode("Code");
@@ -2871,7 +3331,8 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({"void StoreFacadeImpl.delete(String)"})
   public void testDelete() throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any()))
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     // Act and Assert
     assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.delete("Code"));
@@ -2881,16 +3342,21 @@ public class StoreFacadeImplDiffblueTest {
   /**
    * Test {@link StoreFacadeImpl#delete(String)}.
    *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#getByCode(String)} throw
+   *       {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
    * <p>Method under test: {@link StoreFacadeImpl#delete(String)}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void StoreFacadeImpl.delete(String)"})
-  public void testDelete2() throws ServiceException {
+  public void testDelete_givenMerchantStoreServiceGetByCodeThrowServiceException()
+      throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any()))
-        .thenThrow(new ServiceRuntimeException("An error occurred"));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     // Act and Assert
     assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.delete("Code"));
@@ -2929,7 +3395,8 @@ public class StoreFacadeImplDiffblueTest {
   })
   public void testGetBrand() throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any()))
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     // Act and Assert
     assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.getBrand("Code"));
@@ -2939,6 +3406,11 @@ public class StoreFacadeImplDiffblueTest {
   /**
    * Test {@link StoreFacadeImpl#getBrand(String)}.
    *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#getByCode(String)} throw
+   *       {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
    * <p>Method under test: {@link StoreFacadeImpl#getBrand(String)}
    */
   @Test
@@ -2947,10 +3419,10 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({
     "com.salesmanager.shop.model.store.ReadableBrand StoreFacadeImpl.getBrand(String)"
   })
-  public void testGetBrand2() throws ServiceException {
+  public void testGetBrand_givenMerchantStoreServiceGetByCodeThrowServiceException()
+      throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any()))
-        .thenThrow(new ServiceRuntimeException("An error occurred"));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     // Act and Assert
     assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.getBrand("Code"));
@@ -2968,7 +3440,8 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({"void StoreFacadeImpl.deleteLogo(String)"})
   public void testDeleteLogo() throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any()))
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     // Act and Assert
     assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.deleteLogo("Code"));
@@ -2978,16 +3451,21 @@ public class StoreFacadeImplDiffblueTest {
   /**
    * Test {@link StoreFacadeImpl#deleteLogo(String)}.
    *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#getByCode(String)} throw
+   *       {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
    * <p>Method under test: {@link StoreFacadeImpl#deleteLogo(String)}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void StoreFacadeImpl.deleteLogo(String)"})
-  public void testDeleteLogo2() throws ServiceException {
+  public void testDeleteLogo_givenMerchantStoreServiceGetByCodeThrowServiceException()
+      throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any()))
-        .thenThrow(new ServiceRuntimeException("An error occurred"));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     // Act and Assert
     assertThrows(ServiceRuntimeException.class, () -> storeFacadeImpl.deleteLogo("Code"));
@@ -3005,13 +3483,14 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({"void StoreFacadeImpl.addStoreLogo(String, InputContentFile)"})
   public void testAddStoreLogo() throws ServiceException, UnsupportedEncodingException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any()))
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     InputContentFile cmsContentImage = new InputContentFile();
     cmsContentImage.setFile(new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
     cmsContentImage.setFileContentType(FileContentType.STATIC_FILE);
     cmsContentImage.setFileName("foo.txt");
-    cmsContentImage.setMimeType("Mime Type");
+    cmsContentImage.setMimeType("text/plain");
     cmsContentImage.setPath("Path");
 
     // Act and Assert
@@ -3023,22 +3502,27 @@ public class StoreFacadeImplDiffblueTest {
   /**
    * Test {@link StoreFacadeImpl#addStoreLogo(String, InputContentFile)}.
    *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#getByCode(String)} throw
+   *       {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
    * <p>Method under test: {@link StoreFacadeImpl#addStoreLogo(String, InputContentFile)}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void StoreFacadeImpl.addStoreLogo(String, InputContentFile)"})
-  public void testAddStoreLogo2() throws ServiceException, UnsupportedEncodingException {
+  public void testAddStoreLogo_givenMerchantStoreServiceGetByCodeThrowServiceException()
+      throws ServiceException, UnsupportedEncodingException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any()))
-        .thenThrow(new ServiceRuntimeException("An error occurred"));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     InputContentFile cmsContentImage = new InputContentFile();
     cmsContentImage.setFile(new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
     cmsContentImage.setFileContentType(FileContentType.STATIC_FILE);
     cmsContentImage.setFileName("foo.txt");
-    cmsContentImage.setMimeType("Mime Type");
+    cmsContentImage.setMimeType("text/plain");
     cmsContentImage.setPath("Path");
 
     // Act and Assert
@@ -3456,7 +3940,8 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({"void StoreFacadeImpl.createBrand(String, PersistableBrand)"})
   public void testCreateBrand2() throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any()))
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     // Act and Assert
     assertThrows(
@@ -3468,16 +3953,21 @@ public class StoreFacadeImplDiffblueTest {
   /**
    * Test {@link StoreFacadeImpl#createBrand(String, PersistableBrand)}.
    *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#getByCode(String)} throw
+   *       {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
    * <p>Method under test: {@link StoreFacadeImpl#createBrand(String, PersistableBrand)}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void StoreFacadeImpl.createBrand(String, PersistableBrand)"})
-  public void testCreateBrand3() throws ServiceException {
+  public void testCreateBrand_givenMerchantStoreServiceGetByCodeThrowServiceException()
+      throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any()))
-        .thenThrow(new ServiceRuntimeException("An error occurred"));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     // Act and Assert
     assertThrows(
@@ -3499,7 +3989,8 @@ public class StoreFacadeImplDiffblueTest {
   })
   public void testGetChildStores() throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(merchantStoreService.getByCode(Mockito.<String>any()))
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
@@ -3524,6 +4015,11 @@ public class StoreFacadeImplDiffblueTest {
   /**
    * Test {@link StoreFacadeImpl#getChildStores(Language, String, int, int)}.
    *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#getByCode(String)} throw
+   *       {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
    * <p>Method under test: {@link StoreFacadeImpl#getChildStores(Language, String, int, int)}
    */
   @Test
@@ -3532,10 +4028,10 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({
     "ReadableMerchantStoreList StoreFacadeImpl.getChildStores(Language, String, int, int)"
   })
-  public void testGetChildStores2() throws ServiceException {
+  public void testGetChildStores_givenMerchantStoreServiceGetByCodeThrowServiceException()
+      throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any()))
-        .thenThrow(new ServiceRuntimeException("An error occurred"));
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
@@ -3573,7 +4069,7 @@ public class StoreFacadeImplDiffblueTest {
     // Arrange
     when(merchantStoreService.listByGroup(
             Mockito.<Optional<String>>any(), Mockito.<String>any(), anyInt(), anyInt()))
-        .thenThrow(new ServiceException(1));
+        .thenReturn(new PageImpl<>(new ArrayList<>()));
 
     MerchantStoreCriteria criteria = new MerchantStoreCriteria();
     criteria.setCode("Code");
@@ -3606,10 +4102,17 @@ public class StoreFacadeImplDiffblueTest {
     language.setId(1);
     language.setSortOrder(1);
 
-    // Act and Assert
-    assertThrows(
-        ServiceRuntimeException.class, () -> storeFacadeImpl.findAll(criteria, language, 1, 3));
+    // Act
+    ReadableMerchantStoreList actualFindAllResult =
+        storeFacadeImpl.findAll(criteria, language, 1, 3);
+
+    // Assert
     verify(merchantStoreService).listByGroup(isA(Optional.class), eq("Store Code"), eq(1), eq(3));
+    assertEquals(0, actualFindAllResult.getNumber());
+    assertEquals(0, actualFindAllResult.getRecordsFiltered());
+    assertEquals(0L, actualFindAllResult.getRecordsTotal());
+    assertEquals(1, actualFindAllResult.getTotalPages());
+    assertTrue(actualFindAllResult.getData().isEmpty());
   }
 
   /**
@@ -3670,8 +4173,178 @@ public class StoreFacadeImplDiffblueTest {
   /**
    * Test {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int, int)}.
    *
+   * <p>Method under test: {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int,
+   * int)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "ReadableMerchantStoreList StoreFacadeImpl.findAll(MerchantStoreCriteria, Language, int, int)"
+  })
+  public void testFindAll3() throws ServiceException {
+    // Arrange
+    when(merchantStoreService.listAllRetailers(Mockito.<Optional<String>>any(), anyInt(), anyInt()))
+        .thenReturn(new PageImpl<>(new ArrayList<>()));
+
+    MerchantStoreCriteria criteria = new MerchantStoreCriteria();
+    criteria.setCode("Code");
+    criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setLanguage("en");
+    criteria.setLegacyPagination(true);
+    criteria.setMaxCount(3);
+    criteria.setName("Name");
+    criteria.setOrderBy(CriteriaOrderBy.ASC);
+    criteria.setPageSize(3);
+    criteria.setRetailers(true);
+    criteria.setSearch("Search");
+    criteria.setStartIndex(1);
+    criteria.setStartPage(1);
+    criteria.setStoreCode(null);
+    criteria.setStoreIds(new ArrayList<>());
+    criteria.setStores(true);
+    criteria.setUser("User");
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language language = new Language();
+    language.setAuditSection(auditSection);
+    language.setCode("Code");
+    language.setId(1);
+    language.setSortOrder(1);
+
+    // Act
+    ReadableMerchantStoreList actualFindAllResult =
+        storeFacadeImpl.findAll(criteria, language, 1, 3);
+
+    // Assert
+    verify(merchantStoreService).listAllRetailers(isA(Optional.class), eq(1), eq(3));
+    assertEquals(0, actualFindAllResult.getNumber());
+    assertEquals(0, actualFindAllResult.getRecordsFiltered());
+    assertEquals(0L, actualFindAllResult.getRecordsTotal());
+    assertEquals(1, actualFindAllResult.getTotalPages());
+    assertTrue(actualFindAllResult.getData().isEmpty());
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int, int)}.
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int,
+   * int)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "ReadableMerchantStoreList StoreFacadeImpl.findAll(MerchantStoreCriteria, Language, int, int)"
+  })
+  public void testFindAll4() throws ServiceException {
+    // Arrange
+    when(merchantStoreService.listAllRetailers(Mockito.<Optional<String>>any(), anyInt(), anyInt()))
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
+
+    MerchantStoreCriteria criteria = new MerchantStoreCriteria();
+    criteria.setCode("Code");
+    criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setLanguage("en");
+    criteria.setLegacyPagination(true);
+    criteria.setMaxCount(3);
+    criteria.setName("Name");
+    criteria.setOrderBy(CriteriaOrderBy.ASC);
+    criteria.setPageSize(3);
+    criteria.setRetailers(true);
+    criteria.setSearch("Search");
+    criteria.setStartIndex(1);
+    criteria.setStartPage(1);
+    criteria.setStoreCode(null);
+    criteria.setStoreIds(new ArrayList<>());
+    criteria.setStores(true);
+    criteria.setUser("User");
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language language = new Language();
+    language.setAuditSection(auditSection);
+    language.setCode("Code");
+    language.setId(1);
+    language.setSortOrder(1);
+
+    // Act and Assert
+    assertThrows(
+        ServiceRuntimeException.class, () -> storeFacadeImpl.findAll(criteria, language, 1, 3));
+    verify(merchantStoreService).listAllRetailers(isA(Optional.class), eq(1), eq(3));
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int, int)}.
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int,
+   * int)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "ReadableMerchantStoreList StoreFacadeImpl.findAll(MerchantStoreCriteria, Language, int, int)"
+  })
+  public void testFindAll5() throws ServiceException {
+    // Arrange
+    when(merchantStoreService.listAll(Mockito.<Optional<String>>any(), anyInt(), anyInt()))
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
+
+    MerchantStoreCriteria criteria = new MerchantStoreCriteria();
+    criteria.setCode("Code");
+    criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setLanguage("en");
+    criteria.setLegacyPagination(true);
+    criteria.setMaxCount(3);
+    criteria.setName("Name");
+    criteria.setOrderBy(CriteriaOrderBy.ASC);
+    criteria.setPageSize(3);
+    criteria.setRetailers(false);
+    criteria.setSearch("Search");
+    criteria.setStartIndex(1);
+    criteria.setStartPage(1);
+    criteria.setStoreCode(null);
+    criteria.setStoreIds(new ArrayList<>());
+    criteria.setStores(true);
+    criteria.setUser("User");
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language language = new Language();
+    language.setAuditSection(auditSection);
+    language.setCode("Code");
+    language.setId(1);
+    language.setSortOrder(1);
+
+    // Act and Assert
+    assertThrows(
+        ServiceRuntimeException.class, () -> storeFacadeImpl.findAll(criteria, language, 1, 3));
+    verify(merchantStoreService).listAll(isA(Optional.class), eq(1), eq(3));
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int, int)}.
+   *
    * <ul>
-   *   <li>Then return Number is zero.
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#listAllRetailers(Optional,
+   *       int, int)} throw {@link ServiceException#ServiceException()}.
    * </ul>
    *
    * <p>Method under test: {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int,
@@ -3683,11 +4356,261 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({
     "ReadableMerchantStoreList StoreFacadeImpl.findAll(MerchantStoreCriteria, Language, int, int)"
   })
-  public void testFindAll_thenReturnNumberIsZero() throws ServiceException {
+  public void testFindAll_givenMerchantStoreServiceListAllRetailersThrowServiceException()
+      throws ServiceException {
+    // Arrange
+    when(merchantStoreService.listAllRetailers(Mockito.<Optional<String>>any(), anyInt(), anyInt()))
+        .thenThrow(new ServiceException());
+
+    MerchantStoreCriteria criteria = new MerchantStoreCriteria();
+    criteria.setCode("Code");
+    criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setLanguage("en");
+    criteria.setLegacyPagination(true);
+    criteria.setMaxCount(3);
+    criteria.setName("Name");
+    criteria.setOrderBy(CriteriaOrderBy.ASC);
+    criteria.setPageSize(3);
+    criteria.setRetailers(true);
+    criteria.setSearch("Search");
+    criteria.setStartIndex(1);
+    criteria.setStartPage(1);
+    criteria.setStoreCode(null);
+    criteria.setStoreIds(new ArrayList<>());
+    criteria.setStores(true);
+    criteria.setUser("User");
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language language = new Language();
+    language.setAuditSection(auditSection);
+    language.setCode("Code");
+    language.setId(1);
+    language.setSortOrder(1);
+
+    // Act and Assert
+    assertThrows(
+        ServiceRuntimeException.class, () -> storeFacadeImpl.findAll(criteria, language, 1, 3));
+    verify(merchantStoreService).listAllRetailers(isA(Optional.class), eq(1), eq(3));
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int, int)}.
+   *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#listAll(Optional, int,
+   *       int)} return {@link PageImpl#PageImpl(List)} with content is {@link
+   *       ArrayList#ArrayList()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int,
+   * int)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "ReadableMerchantStoreList StoreFacadeImpl.findAll(MerchantStoreCriteria, Language, int, int)"
+  })
+  public void testFindAll_givenMerchantStoreServiceListAllReturnPageImplWithContentIsArrayList()
+      throws ServiceException {
+    // Arrange
+    when(merchantStoreService.listAll(Mockito.<Optional<String>>any(), anyInt(), anyInt()))
+        .thenReturn(new PageImpl<>(new ArrayList<>()));
+
+    MerchantStoreCriteria criteria = new MerchantStoreCriteria();
+    criteria.setCode("Code");
+    criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setLanguage("en");
+    criteria.setLegacyPagination(true);
+    criteria.setMaxCount(3);
+    criteria.setName("Name");
+    criteria.setOrderBy(CriteriaOrderBy.ASC);
+    criteria.setPageSize(3);
+    criteria.setRetailers(false);
+    criteria.setSearch("Search");
+    criteria.setStartIndex(1);
+    criteria.setStartPage(1);
+    criteria.setStoreCode(null);
+    criteria.setStoreIds(new ArrayList<>());
+    criteria.setStores(true);
+    criteria.setUser("User");
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language language = new Language();
+    language.setAuditSection(auditSection);
+    language.setCode("Code");
+    language.setId(1);
+    language.setSortOrder(1);
+
+    // Act
+    ReadableMerchantStoreList actualFindAllResult =
+        storeFacadeImpl.findAll(criteria, language, 1, 3);
+
+    // Assert
+    verify(merchantStoreService).listAll(isA(Optional.class), eq(1), eq(3));
+    assertEquals(0, actualFindAllResult.getNumber());
+    assertEquals(0, actualFindAllResult.getRecordsFiltered());
+    assertEquals(0L, actualFindAllResult.getRecordsTotal());
+    assertEquals(1, actualFindAllResult.getTotalPages());
+    assertTrue(actualFindAllResult.getData().isEmpty());
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int, int)}.
+   *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#listAll(Optional, int,
+   *       int)} throw {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int,
+   * int)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "ReadableMerchantStoreList StoreFacadeImpl.findAll(MerchantStoreCriteria, Language, int, int)"
+  })
+  public void testFindAll_givenMerchantStoreServiceListAllThrowServiceException()
+      throws ServiceException {
+    // Arrange
+    when(merchantStoreService.listAll(Mockito.<Optional<String>>any(), anyInt(), anyInt()))
+        .thenThrow(new ServiceException());
+
+    MerchantStoreCriteria criteria = new MerchantStoreCriteria();
+    criteria.setCode("Code");
+    criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setLanguage("en");
+    criteria.setLegacyPagination(true);
+    criteria.setMaxCount(3);
+    criteria.setName("Name");
+    criteria.setOrderBy(CriteriaOrderBy.ASC);
+    criteria.setPageSize(3);
+    criteria.setRetailers(false);
+    criteria.setSearch("Search");
+    criteria.setStartIndex(1);
+    criteria.setStartPage(1);
+    criteria.setStoreCode(null);
+    criteria.setStoreIds(new ArrayList<>());
+    criteria.setStores(true);
+    criteria.setUser("User");
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language language = new Language();
+    language.setAuditSection(auditSection);
+    language.setCode("Code");
+    language.setId(1);
+    language.setSortOrder(1);
+
+    // Act and Assert
+    assertThrows(
+        ServiceRuntimeException.class, () -> storeFacadeImpl.findAll(criteria, language, 1, 3));
+    verify(merchantStoreService).listAll(isA(Optional.class), eq(1), eq(3));
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int, int)}.
+   *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#listByGroup(Optional,
+   *       String, int, int)} throw {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int,
+   * int)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "ReadableMerchantStoreList StoreFacadeImpl.findAll(MerchantStoreCriteria, Language, int, int)"
+  })
+  public void testFindAll_givenMerchantStoreServiceListByGroupThrowServiceException()
+      throws ServiceException {
     // Arrange
     when(merchantStoreService.listByGroup(
             Mockito.<Optional<String>>any(), Mockito.<String>any(), anyInt(), anyInt()))
-        .thenReturn(new PageImpl<>(new ArrayList<>()));
+        .thenThrow(new ServiceException());
+
+    MerchantStoreCriteria criteria = new MerchantStoreCriteria();
+    criteria.setCode("Code");
+    criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setLanguage("en");
+    criteria.setLegacyPagination(true);
+    criteria.setMaxCount(3);
+    criteria.setName("Name");
+    criteria.setOrderBy(CriteriaOrderBy.ASC);
+    criteria.setPageSize(3);
+    criteria.setRetailers(true);
+    criteria.setSearch("Search");
+    criteria.setStartIndex(1);
+    criteria.setStartPage(1);
+    criteria.setStoreCode("Store Code");
+    criteria.setStoreIds(new ArrayList<>());
+    criteria.setStores(true);
+    criteria.setUser("User");
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language language = new Language();
+    language.setAuditSection(auditSection);
+    language.setCode("Code");
+    language.setId(1);
+    language.setSortOrder(1);
+
+    // Act and Assert
+    assertThrows(
+        ServiceRuntimeException.class, () -> storeFacadeImpl.findAll(criteria, language, 1, 3));
+    verify(merchantStoreService).listByGroup(isA(Optional.class), eq("Store Code"), eq(1), eq(3));
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int, int)}.
+   *
+   * <ul>
+   *   <li>Then return RecordsTotal is one.
+   * </ul>
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int,
+   * int)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "ReadableMerchantStoreList StoreFacadeImpl.findAll(MerchantStoreCriteria, Language, int, int)"
+  })
+  public void testFindAll_thenReturnRecordsTotalIsOne() throws ServiceException {
+    // Arrange
+    ArrayList<MerchantStore> content = new ArrayList<>();
+    PageImpl<MerchantStore> pageImpl = new PageImpl<>(content, QPageRequest.of(1, 3), 1L);
+    when(merchantStoreService.listByGroup(
+            Mockito.<Optional<String>>any(), Mockito.<String>any(), anyInt(), anyInt()))
+        .thenReturn(pageImpl);
 
     MerchantStoreCriteria criteria = new MerchantStoreCriteria();
     criteria.setCode("Code");
@@ -3726,114 +4649,10 @@ public class StoreFacadeImplDiffblueTest {
 
     // Assert
     verify(merchantStoreService).listByGroup(isA(Optional.class), eq("Store Code"), eq(1), eq(3));
-    assertEquals(0, actualFindAllResult.getNumber());
-    assertEquals(0, actualFindAllResult.getRecordsFiltered());
-    assertEquals(0L, actualFindAllResult.getRecordsTotal());
     assertEquals(1, actualFindAllResult.getTotalPages());
-    assertTrue(actualFindAllResult.getData().isEmpty());
-  }
-
-  /**
-   * Test {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int, int)}.
-   *
-   * <ul>
-   *   <li>When {@link MerchantStoreCriteria} {@link MerchantStoreCriteria#getName()} return {@code
-   *       Name}.
-   *   <li>Then calls {@link MerchantStoreCriteria#getName()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link StoreFacadeImpl#findAll(MerchantStoreCriteria, Language, int,
-   * int)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "ReadableMerchantStoreList StoreFacadeImpl.findAll(MerchantStoreCriteria, Language, int, int)"
-  })
-  public void testFindAll_whenMerchantStoreCriteriaGetNameReturnName_thenCallsGetName()
-      throws ServiceException {
-    // Arrange
-    when(merchantStoreService.listByGroup(
-            Mockito.<Optional<String>>any(), Mockito.<String>any(), anyInt(), anyInt()))
-        .thenReturn(new PageImpl<>(new ArrayList<>()));
-    MerchantStoreCriteria criteria = mock(MerchantStoreCriteria.class);
-    when(criteria.getName()).thenReturn("Name");
-    when(criteria.getStoreCode()).thenReturn("Store Code");
-    doNothing().when(criteria).setCode(Mockito.<String>any());
-    doNothing().when(criteria).setCriteriaOrderByField(Mockito.<String>any());
-    doNothing().when(criteria).setLanguage(Mockito.<String>any());
-    doNothing().when(criteria).setLegacyPagination(anyBoolean());
-    doNothing().when(criteria).setMaxCount(anyInt());
-    doNothing().when(criteria).setName(Mockito.<String>any());
-    doNothing().when(criteria).setOrderBy(Mockito.<CriteriaOrderBy>any());
-    doNothing().when(criteria).setPageSize(anyInt());
-    doNothing().when(criteria).setSearch(Mockito.<String>any());
-    doNothing().when(criteria).setStartIndex(anyInt());
-    doNothing().when(criteria).setStartPage(anyInt());
-    doNothing().when(criteria).setStoreCode(Mockito.<String>any());
-    doNothing().when(criteria).setStoreIds(Mockito.<List<Integer>>any());
-    doNothing().when(criteria).setUser(Mockito.<String>any());
-    doNothing().when(criteria).setRetailers(anyBoolean());
-    doNothing().when(criteria).setStores(anyBoolean());
-    criteria.setCode("Code");
-    criteria.setCriteriaOrderByField("Criteria Order By Field");
-    criteria.setLanguage("en");
-    criteria.setLegacyPagination(true);
-    criteria.setMaxCount(3);
-    criteria.setName("Name");
-    criteria.setOrderBy(CriteriaOrderBy.ASC);
-    criteria.setPageSize(3);
-    criteria.setRetailers(true);
-    criteria.setSearch("Search");
-    criteria.setStartIndex(1);
-    criteria.setStartPage(1);
-    criteria.setStoreCode("Store Code");
-    criteria.setStoreIds(new ArrayList<>());
-    criteria.setStores(true);
-    criteria.setUser("User");
-
-    AuditSection auditSection = new AuditSection();
-    auditSection.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setModifiedBy("JaneDoe");
-
-    Language language = new Language();
-    language.setAuditSection(auditSection);
-    language.setCode("Code");
-    language.setId(1);
-    language.setSortOrder(1);
-
-    // Act
-    ReadableMerchantStoreList actualFindAllResult =
-        storeFacadeImpl.findAll(criteria, language, 1, 3);
-
-    // Assert
-    verify(merchantStoreService).listByGroup(isA(Optional.class), eq("Store Code"), eq(1), eq(3));
-    verify(criteria).getName();
-    verify(criteria).getStoreCode();
-    verify(criteria).setCode("Code");
-    verify(criteria).setCriteriaOrderByField("Criteria Order By Field");
-    verify(criteria).setLanguage("en");
-    verify(criteria).setLegacyPagination(true);
-    verify(criteria).setMaxCount(3);
-    verify(criteria).setName("Name");
-    verify(criteria).setOrderBy(CriteriaOrderBy.ASC);
-    verify(criteria).setPageSize(3);
-    verify(criteria).setSearch("Search");
-    verify(criteria).setStartIndex(1);
-    verify(criteria).setStartPage(1);
-    verify(criteria).setStoreCode("Store Code");
-    verify(criteria).setStoreIds(isA(List.class));
-    verify(criteria).setUser("User");
-    verify(criteria).setRetailers(true);
-    verify(criteria).setStores(true);
-    assertEquals(0, actualFindAllResult.getNumber());
-    assertEquals(0, actualFindAllResult.getRecordsFiltered());
-    assertEquals(0L, actualFindAllResult.getRecordsTotal());
-    assertEquals(1, actualFindAllResult.getTotalPages());
+    assertEquals(1L, actualFindAllResult.getRecordsTotal());
+    assertEquals(3, actualFindAllResult.getNumber());
+    assertEquals(3, actualFindAllResult.getRecordsFiltered());
     assertTrue(actualFindAllResult.getData().isEmpty());
   }
 
@@ -3849,7 +4668,7 @@ public class StoreFacadeImplDiffblueTest {
   public void testGetMerchantStoreNames() throws ServiceException {
     // Arrange
     when(merchantStoreService.findAllStoreNames(Mockito.<String>any()))
-        .thenThrow(new ServiceException(1));
+        .thenThrow(new ServiceException());
 
     MerchantStoreCriteria criteria = new MerchantStoreCriteria();
     criteria.setCode("Code");
@@ -3916,6 +4735,81 @@ public class StoreFacadeImplDiffblueTest {
   /**
    * Test {@link StoreFacadeImpl#getMerchantStoreNames(MerchantStoreCriteria)}.
    *
+   * <p>Method under test: {@link StoreFacadeImpl#getMerchantStoreNames(MerchantStoreCriteria)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"List StoreFacadeImpl.getMerchantStoreNames(MerchantStoreCriteria)"})
+  public void testGetMerchantStoreNames3() throws ServiceException {
+    // Arrange
+    when(merchantStoreService.findAllStoreNames()).thenThrow(new ServiceException());
+
+    MerchantStoreCriteria criteria = new MerchantStoreCriteria();
+    criteria.setCode("Code");
+    criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setLanguage("en");
+    criteria.setLegacyPagination(true);
+    criteria.setMaxCount(3);
+    criteria.setName("Name");
+    criteria.setOrderBy(CriteriaOrderBy.ASC);
+    criteria.setPageSize(3);
+    criteria.setRetailers(true);
+    criteria.setSearch("Search");
+    criteria.setStartIndex(1);
+    criteria.setStartPage(1);
+    criteria.setStoreCode(null);
+    criteria.setStoreIds(new ArrayList<>());
+    criteria.setStores(true);
+    criteria.setUser("User");
+
+    // Act and Assert
+    assertThrows(
+        ServiceRuntimeException.class, () -> storeFacadeImpl.getMerchantStoreNames(criteria));
+    verify(merchantStoreService).findAllStoreNames();
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#getMerchantStoreNames(MerchantStoreCriteria)}.
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#getMerchantStoreNames(MerchantStoreCriteria)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"List StoreFacadeImpl.getMerchantStoreNames(MerchantStoreCriteria)"})
+  public void testGetMerchantStoreNames4() throws ServiceException {
+    // Arrange
+    when(merchantStoreService.findAllStoreNames())
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
+
+    MerchantStoreCriteria criteria = new MerchantStoreCriteria();
+    criteria.setCode("Code");
+    criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setLanguage("en");
+    criteria.setLegacyPagination(true);
+    criteria.setMaxCount(3);
+    criteria.setName("Name");
+    criteria.setOrderBy(CriteriaOrderBy.ASC);
+    criteria.setPageSize(3);
+    criteria.setRetailers(true);
+    criteria.setSearch("Search");
+    criteria.setStartIndex(1);
+    criteria.setStartPage(1);
+    criteria.setStoreCode(null);
+    criteria.setStoreIds(new ArrayList<>());
+    criteria.setStores(true);
+    criteria.setUser("User");
+
+    // Act and Assert
+    assertThrows(
+        ServiceRuntimeException.class, () -> storeFacadeImpl.getMerchantStoreNames(criteria));
+    verify(merchantStoreService).findAllStoreNames();
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#getMerchantStoreNames(MerchantStoreCriteria)}.
+   *
    * <ul>
    *   <li>Then return Empty.
    * </ul>
@@ -3955,6 +4849,50 @@ public class StoreFacadeImplDiffblueTest {
 
     // Assert
     verify(merchantStoreService).findAllStoreNames("Store Code");
+    assertTrue(actualMerchantStoreNames.isEmpty());
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#getMerchantStoreNames(MerchantStoreCriteria)}.
+   *
+   * <ul>
+   *   <li>Then return Empty.
+   * </ul>
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#getMerchantStoreNames(MerchantStoreCriteria)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"List StoreFacadeImpl.getMerchantStoreNames(MerchantStoreCriteria)"})
+  public void testGetMerchantStoreNames_thenReturnEmpty2() throws ServiceException {
+    // Arrange
+    when(merchantStoreService.findAllStoreNames()).thenReturn(new ArrayList<>());
+
+    MerchantStoreCriteria criteria = new MerchantStoreCriteria();
+    criteria.setCode("Code");
+    criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setLanguage("en");
+    criteria.setLegacyPagination(true);
+    criteria.setMaxCount(3);
+    criteria.setName("Name");
+    criteria.setOrderBy(CriteriaOrderBy.ASC);
+    criteria.setPageSize(3);
+    criteria.setRetailers(true);
+    criteria.setSearch("Search");
+    criteria.setStartIndex(1);
+    criteria.setStartPage(1);
+    criteria.setStoreCode(null);
+    criteria.setStoreIds(new ArrayList<>());
+    criteria.setStores(true);
+    criteria.setUser("User");
+
+    // Act
+    List<ReadableMerchantStore> actualMerchantStoreNames =
+        storeFacadeImpl.getMerchantStoreNames(criteria);
+
+    // Assert
+    verify(merchantStoreService).findAllStoreNames();
     assertTrue(actualMerchantStoreNames.isEmpty());
   }
 
@@ -4310,6 +5248,356 @@ public class StoreFacadeImplDiffblueTest {
   }
 
   /**
+   * Test {@link StoreFacadeImpl#getMerchantStoreNames(MerchantStoreCriteria)}.
+   *
+   * <ul>
+   *   <li>Then return size is one.
+   * </ul>
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#getMerchantStoreNames(MerchantStoreCriteria)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"List StoreFacadeImpl.getMerchantStoreNames(MerchantStoreCriteria)"})
+  public void testGetMerchantStoreNames_thenReturnSizeIsOne2() throws ServiceException {
+    // Arrange
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone = new GeoZone();
+    geoZone.setCode("MerchantStoreCriteria must not be null");
+    geoZone.setCountries(new ArrayList<>());
+    geoZone.setDescriptions(new ArrayList<>());
+    geoZone.setId(1L);
+    geoZone.setName("MerchantStoreCriteria must not be null");
+
+    Country country = new Country();
+    country.setDescriptions(new HashSet<>());
+    country.setGeoZone(geoZone);
+    country.setId(1);
+    country.setIsoCode("MerchantStoreCriteria must not be null");
+    country.setName("MerchantStoreCriteria must not be null");
+    country.setSupported(true);
+    country.setZones(new HashSet<>());
+
+    Currency currency = new Currency();
+    currency.setId(1L);
+    currency.setName("MerchantStoreCriteria must not be null");
+    currency.setSupported(true);
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage = new Language();
+    defaultLanguage.setAuditSection(auditSection);
+    defaultLanguage.setCode("MerchantStoreCriteria must not be null");
+    defaultLanguage.setId(1);
+    defaultLanguage.setSortOrder(1);
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    GeoZone geoZone2 = new GeoZone();
+    geoZone2.setCode("MerchantStoreCriteria must not be null");
+    geoZone2.setCountries(new ArrayList<>());
+    geoZone2.setDescriptions(new ArrayList<>());
+    geoZone2.setId(1L);
+    geoZone2.setName("MerchantStoreCriteria must not be null");
+
+    Country country2 = new Country();
+    country2.setDescriptions(new HashSet<>());
+    country2.setGeoZone(geoZone2);
+    country2.setId(1);
+    country2.setIsoCode("MerchantStoreCriteria must not be null");
+    country2.setName("MerchantStoreCriteria must not be null");
+    country2.setSupported(true);
+    country2.setZones(new HashSet<>());
+
+    Currency currency2 = new Currency();
+    currency2.setId(1L);
+    currency2.setName("MerchantStoreCriteria must not be null");
+    currency2.setSupported(true);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("JaneDoe");
+
+    Language defaultLanguage2 = new Language();
+    defaultLanguage2.setAuditSection(auditSection2);
+    defaultLanguage2.setCode("MerchantStoreCriteria must not be null");
+    defaultLanguage2.setId(1);
+    defaultLanguage2.setSortOrder(1);
+
+    AuditSection audit3 = new AuditSection();
+    audit3.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit3.setModifiedBy("JaneDoe");
+
+    Country country3 = new Country();
+    country3.setDescriptions(new HashSet<>());
+    country3.setGeoZone(new GeoZone());
+    country3.setId(1);
+    country3.setIsoCode("MerchantStoreCriteria must not be null");
+    country3.setName("MerchantStoreCriteria must not be null");
+    country3.setSupported(true);
+    country3.setZones(new HashSet<>());
+
+    Currency currency3 = new Currency();
+    currency3.setId(1L);
+    currency3.setName("MerchantStoreCriteria must not be null");
+    currency3.setSupported(true);
+
+    Language defaultLanguage3 = new Language();
+    defaultLanguage3.setAuditSection(new AuditSection());
+    defaultLanguage3.setCode("MerchantStoreCriteria must not be null");
+    defaultLanguage3.setId(1);
+    defaultLanguage3.setSortOrder(1);
+
+    MerchantStore parent = new MerchantStore();
+    parent.setAuditSection(new AuditSection());
+    parent.setCode("MerchantStoreCriteria must not be null");
+    parent.setContinueshoppingurl("https://example.org/example");
+    parent.setCountry(new Country());
+    parent.setCurrency(new Currency());
+    parent.setCurrencyFormatNational(true);
+    parent.setDateBusinessSince("2020-03-01");
+    parent.setDefaultLanguage(new Language());
+    parent.setDomainName("MerchantStoreCriteria must not be null");
+    parent.setId(1);
+    parent.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent.setInvoiceTemplate("Invoice Template");
+    parent.setLanguages(new ArrayList<>());
+    parent.setParent(new MerchantStore());
+    parent.setRetailer(true);
+    parent.setSeizeunitcode("42");
+    parent.setStoreEmailAddress("42 Main St");
+    parent.setStoreLogo("MerchantStoreCriteria must not be null");
+    parent.setStoreTemplate("Store Template");
+    parent.setStoreaddress("42 Main St");
+    parent.setStorecity("MerchantStoreCriteria must not be null");
+    parent.setStorename("MerchantStoreCriteria must not be null");
+    parent.setStorephone("6625550144");
+    parent.setStorepostalcode("Storepostalcode");
+    parent.setStores(new HashSet<>());
+    parent.setStorestateprovince("MerchantStoreCriteria must not be null");
+    parent.setUseCache(true);
+    parent.setWeightunitcode("42");
+    parent.setZone(new Zone());
+
+    Zone zone = new Zone();
+    zone.setCode("MerchantStoreCriteria must not be null");
+    zone.setCountry(new Country());
+    zone.setDescriptons(new ArrayList<>());
+    zone.setId(1L);
+    zone.setName("MerchantStoreCriteria must not be null");
+
+    MerchantStore parent2 = new MerchantStore();
+    parent2.setAuditSection(audit3);
+    parent2.setCode("MerchantStoreCriteria must not be null");
+    parent2.setContinueshoppingurl("https://example.org/example");
+    parent2.setCountry(country3);
+    parent2.setCurrency(currency3);
+    parent2.setCurrencyFormatNational(true);
+    parent2.setDateBusinessSince("2020-03-01");
+    parent2.setDefaultLanguage(defaultLanguage3);
+    parent2.setDomainName("MerchantStoreCriteria must not be null");
+    parent2.setId(1);
+    parent2.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent2.setInvoiceTemplate("Invoice Template");
+    parent2.setLanguages(new ArrayList<>());
+    parent2.setParent(parent);
+    parent2.setRetailer(true);
+    parent2.setSeizeunitcode("42");
+    parent2.setStoreEmailAddress("42 Main St");
+    parent2.setStoreLogo("MerchantStoreCriteria must not be null");
+    parent2.setStoreTemplate("Store Template");
+    parent2.setStoreaddress("42 Main St");
+    parent2.setStorecity("MerchantStoreCriteria must not be null");
+    parent2.setStorename("MerchantStoreCriteria must not be null");
+    parent2.setStorephone("6625550144");
+    parent2.setStorepostalcode("Storepostalcode");
+    parent2.setStores(new HashSet<>());
+    parent2.setStorestateprovince("MerchantStoreCriteria must not be null");
+    parent2.setUseCache(true);
+    parent2.setWeightunitcode("42");
+    parent2.setZone(zone);
+
+    Country country4 = new Country();
+    country4.setDescriptions(new HashSet<>());
+    country4.setGeoZone(new GeoZone());
+    country4.setId(1);
+    country4.setIsoCode("MerchantStoreCriteria must not be null");
+    country4.setName("MerchantStoreCriteria must not be null");
+    country4.setSupported(true);
+    country4.setZones(new HashSet<>());
+
+    Zone zone2 = new Zone();
+    zone2.setCode("MerchantStoreCriteria must not be null");
+    zone2.setCountry(country4);
+    zone2.setDescriptons(new ArrayList<>());
+    zone2.setId(1L);
+    zone2.setName("MerchantStoreCriteria must not be null");
+
+    MerchantStore parent3 = new MerchantStore();
+    parent3.setAuditSection(audit2);
+    parent3.setCode("MerchantStoreCriteria must not be null");
+    parent3.setContinueshoppingurl("https://example.org/example");
+    parent3.setCountry(country2);
+    parent3.setCurrency(currency2);
+    parent3.setCurrencyFormatNational(true);
+    parent3.setDateBusinessSince("2020-03-01");
+    parent3.setDefaultLanguage(defaultLanguage2);
+    parent3.setDomainName("MerchantStoreCriteria must not be null");
+    parent3.setId(1);
+    parent3.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    parent3.setInvoiceTemplate("Invoice Template");
+    parent3.setLanguages(new ArrayList<>());
+    parent3.setParent(parent2);
+    parent3.setRetailer(true);
+    parent3.setSeizeunitcode("42");
+    parent3.setStoreEmailAddress("42 Main St");
+    parent3.setStoreLogo("MerchantStoreCriteria must not be null");
+    parent3.setStoreTemplate("Store Template");
+    parent3.setStoreaddress("42 Main St");
+    parent3.setStorecity("MerchantStoreCriteria must not be null");
+    parent3.setStorename("MerchantStoreCriteria must not be null");
+    parent3.setStorephone("6625550144");
+    parent3.setStorepostalcode("Storepostalcode");
+    parent3.setStores(new HashSet<>());
+    parent3.setStorestateprovince("MerchantStoreCriteria must not be null");
+    parent3.setUseCache(true);
+    parent3.setWeightunitcode("42");
+    parent3.setZone(zone2);
+
+    GeoZone geoZone3 = new GeoZone();
+    geoZone3.setCode("MerchantStoreCriteria must not be null");
+    geoZone3.setCountries(new ArrayList<>());
+    geoZone3.setDescriptions(new ArrayList<>());
+    geoZone3.setId(1L);
+    geoZone3.setName("MerchantStoreCriteria must not be null");
+
+    Country country5 = new Country();
+    country5.setDescriptions(new HashSet<>());
+    country5.setGeoZone(geoZone3);
+    country5.setId(1);
+    country5.setIsoCode("MerchantStoreCriteria must not be null");
+    country5.setName("MerchantStoreCriteria must not be null");
+    country5.setSupported(true);
+    country5.setZones(new HashSet<>());
+
+    Zone zone3 = new Zone();
+    zone3.setCode("MerchantStoreCriteria must not be null");
+    zone3.setCountry(country5);
+    zone3.setDescriptons(new ArrayList<>());
+    zone3.setId(1L);
+    zone3.setName("MerchantStoreCriteria must not be null");
+
+    MerchantStore merchantStore = new MerchantStore();
+    merchantStore.setAuditSection(audit);
+    merchantStore.setCode("MerchantStoreCriteria must not be null");
+    merchantStore.setContinueshoppingurl("https://example.org/example");
+    merchantStore.setCountry(country);
+    merchantStore.setCurrency(currency);
+    merchantStore.setCurrencyFormatNational(true);
+    merchantStore.setDateBusinessSince("2020-03-01");
+    merchantStore.setDefaultLanguage(defaultLanguage);
+    merchantStore.setDomainName("MerchantStoreCriteria must not be null");
+    merchantStore.setId(1);
+    merchantStore.setInBusinessSince(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    merchantStore.setInvoiceTemplate("Invoice Template");
+    merchantStore.setLanguages(new ArrayList<>());
+    merchantStore.setParent(parent3);
+    merchantStore.setRetailer(true);
+    merchantStore.setSeizeunitcode("42");
+    merchantStore.setStoreEmailAddress("42 Main St");
+    merchantStore.setStoreLogo("MerchantStoreCriteria must not be null");
+    merchantStore.setStoreTemplate("Store Template");
+    merchantStore.setStoreaddress("42 Main St");
+    merchantStore.setStorecity("MerchantStoreCriteria must not be null");
+    merchantStore.setStorename("MerchantStoreCriteria must not be null");
+    merchantStore.setStorephone("6625550144");
+    merchantStore.setStorepostalcode("Storepostalcode");
+    merchantStore.setStores(new HashSet<>());
+    merchantStore.setStorestateprovince("MerchantStoreCriteria must not be null");
+    merchantStore.setUseCache(true);
+    merchantStore.setWeightunitcode("42");
+    merchantStore.setZone(zone3);
+
+    ArrayList<MerchantStore> merchantStoreList = new ArrayList<>();
+    merchantStoreList.add(merchantStore);
+    when(merchantStoreService.findAllStoreNames()).thenReturn(merchantStoreList);
+
+    MerchantStoreCriteria criteria = new MerchantStoreCriteria();
+    criteria.setCode("Code");
+    criteria.setCriteriaOrderByField("Criteria Order By Field");
+    criteria.setLanguage("en");
+    criteria.setLegacyPagination(true);
+    criteria.setMaxCount(3);
+    criteria.setName("Name");
+    criteria.setOrderBy(CriteriaOrderBy.ASC);
+    criteria.setPageSize(3);
+    criteria.setRetailers(true);
+    criteria.setSearch("Search");
+    criteria.setStartIndex(1);
+    criteria.setStartPage(1);
+    criteria.setStoreCode(null);
+    criteria.setStoreIds(new ArrayList<>());
+    criteria.setStores(true);
+    criteria.setUser("User");
+
+    // Act
+    List<ReadableMerchantStore> actualMerchantStoreNames =
+        storeFacadeImpl.getMerchantStoreNames(criteria);
+
+    // Assert
+    verify(merchantStoreService).findAllStoreNames();
+    assertEquals(1, actualMerchantStoreNames.size());
+    ReadableMerchantStore getResult = actualMerchantStoreNames.get(0);
+    assertEquals("MerchantStoreCriteria must not be null", getResult.getCode());
+    assertEquals("MerchantStoreCriteria must not be null", getResult.getName());
+    assertNull(getResult.getLogo());
+    assertNull(getResult.getReadableAudit());
+    assertNull(getResult.getDimension());
+    assertNull(getResult.getAddress());
+    assertNull(getResult.getWeight());
+    assertNull(getResult.getParent());
+    assertNull(getResult.getCurrency());
+    assertNull(getResult.getDefaultLanguage());
+    assertNull(getResult.getEmail());
+    assertNull(getResult.getInBusinessSince());
+    assertNull(getResult.getPhone());
+    assertNull(getResult.getTemplate());
+    assertNull(getResult.getCurrentUserLanguage());
+    assertNull(getResult.getSupportedLanguages());
+    assertEquals(1, getResult.getId());
+    assertFalse(getResult.isCurrencyFormatNational());
+    assertFalse(getResult.isRetailer());
+    assertFalse(getResult.isUseCache());
+  }
+
+  /**
    * Test {@link StoreFacadeImpl#supportedLanguages(MerchantStore)}.
    *
    * <p>Method under test: {@link StoreFacadeImpl#supportedLanguages(MerchantStore)}
@@ -4320,26 +5608,6 @@ public class StoreFacadeImplDiffblueTest {
   @MethodsUnderTest({"List StoreFacadeImpl.supportedLanguages(MerchantStore)"})
   public void testSupportedLanguages() throws ServiceException {
     // Arrange
-    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
-
-    // Act and Assert
-    assertThrows(
-        ServiceRuntimeException.class,
-        () -> storeFacadeImpl.supportedLanguages(new MerchantStore()));
-    verify(merchantStoreService).getByCode(null);
-  }
-
-  /**
-   * Test {@link StoreFacadeImpl#supportedLanguages(MerchantStore)}.
-   *
-   * <p>Method under test: {@link StoreFacadeImpl#supportedLanguages(MerchantStore)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"List StoreFacadeImpl.supportedLanguages(MerchantStore)"})
-  public void testSupportedLanguages2() throws ServiceException {
-    // Arrange
     when(merchantStoreService.getByCode(Mockito.<String>any()))
         .thenThrow(new ServiceRuntimeException("An error occurred"));
 
@@ -4348,50 +5616,6 @@ public class StoreFacadeImplDiffblueTest {
         ServiceRuntimeException.class,
         () -> storeFacadeImpl.supportedLanguages(new MerchantStore()));
     verify(merchantStoreService).getByCode(null);
-  }
-
-  /**
-   * Test {@link StoreFacadeImpl#supportedLanguages(MerchantStore)}.
-   *
-   * <ul>
-   *   <li>Given {@link ArrayList#ArrayList()} add {@link Language#Language()}.
-   *   <li>Then return {@link ArrayList#ArrayList()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link StoreFacadeImpl#supportedLanguages(MerchantStore)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"List StoreFacadeImpl.supportedLanguages(MerchantStore)"})
-  public void testSupportedLanguages_givenArrayListAddLanguage_thenReturnArrayList() {
-    // Arrange
-    StoreFacadeImpl storeFacadeImpl = new StoreFacadeImpl();
-
-    AuditSection auditSection = new AuditSection();
-    auditSection.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setModifiedBy("JaneDoe");
-
-    Language language = new Language();
-    language.setAuditSection(auditSection);
-    language.setCode("Code");
-    language.setId(1);
-    language.setSortOrder(1);
-
-    ArrayList<Language> languageList = new ArrayList<>();
-    languageList.add(language);
-    MerchantStore store = mock(MerchantStore.class);
-    when(store.getLanguages()).thenReturn(languageList);
-
-    // Act
-    List<Language> actualSupportedLanguagesResult = storeFacadeImpl.supportedLanguages(store);
-
-    // Assert
-    verify(store, atLeast(1)).getLanguages();
-    assertSame(languageList, actualSupportedLanguagesResult);
   }
 
   /**
@@ -4799,5 +6023,75 @@ public class StoreFacadeImplDiffblueTest {
     // Assert
     verify(merchantStoreService).getByCode(null);
     assertTrue(actualSupportedLanguagesResult.isEmpty());
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#supportedLanguages(MerchantStore)}.
+   *
+   * <ul>
+   *   <li>Given {@link MerchantStoreService} {@link MerchantStoreService#getByCode(String)} throw
+   *       {@link ServiceException#ServiceException()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#supportedLanguages(MerchantStore)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"List StoreFacadeImpl.supportedLanguages(MerchantStore)"})
+  public void testSupportedLanguages_givenMerchantStoreServiceGetByCodeThrowServiceException()
+      throws ServiceException {
+    // Arrange
+    when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new ServiceException());
+
+    // Act and Assert
+    assertThrows(
+        ServiceRuntimeException.class,
+        () -> storeFacadeImpl.supportedLanguages(new MerchantStore()));
+    verify(merchantStoreService).getByCode(null);
+  }
+
+  /**
+   * Test {@link StoreFacadeImpl#supportedLanguages(MerchantStore)}.
+   *
+   * <ul>
+   *   <li>Then return {@link ArrayList#ArrayList()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link StoreFacadeImpl#supportedLanguages(MerchantStore)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"List StoreFacadeImpl.supportedLanguages(MerchantStore)"})
+  public void testSupportedLanguages_thenReturnArrayList() {
+    // Arrange
+    StoreFacadeImpl storeFacadeImpl = new StoreFacadeImpl();
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language language = new Language();
+    language.setAuditSection(auditSection);
+    language.setCode("MerchantStore cannot be null");
+    language.setId(1);
+    language.setSortOrder(1);
+
+    ArrayList<Language> languageList = new ArrayList<>();
+    languageList.add(language);
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getLanguages()).thenReturn(languageList);
+
+    // Act
+    List<Language> actualSupportedLanguagesResult = storeFacadeImpl.supportedLanguages(store);
+
+    // Assert
+    verify(store, atLeast(1)).getLanguages();
+    assertSame(languageList, actualSupportedLanguagesResult);
   }
 }

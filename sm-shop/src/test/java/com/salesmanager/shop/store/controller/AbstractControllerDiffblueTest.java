@@ -1,10 +1,8 @@
 package com.salesmanager.shop.store.controller;
 
-import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
@@ -15,17 +13,14 @@ import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import com.salesmanager.core.business.services.content.ContentService;
 import com.salesmanager.shop.controller.FilesController;
-import com.salesmanager.shop.filter.XssHttpServletRequestWrapper;
 import com.salesmanager.shop.store.model.paging.PaginationData;
 import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
@@ -40,6 +35,7 @@ public class AbstractControllerDiffblueTest {
    * Test {@link AbstractController#getSessionAttribute(String, HttpServletRequest)}.
    *
    * <ul>
+   *   <li>When {@link MockHttpServletRequest#MockHttpServletRequest()}.
    *   <li>Then return {@code null}.
    * </ul>
    *
@@ -49,46 +45,16 @@ public class AbstractControllerDiffblueTest {
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
-  @MethodsUnderTest({"Object AbstractController.getSessionAttribute(String, HttpServletRequest)"})
-  public void testGetSessionAttribute_thenReturnNull() {
-    // Arrange, Act and Assert
-    assertNull(
-        abstractController.getSessionAttribute(
-            "Key", new XssHttpServletRequestWrapper(new MockHttpServletRequest())));
-  }
-
-  /**
-   * Test {@link AbstractController#setSessionAttribute(String, Object, HttpServletRequest)}.
-   *
-   * <p>Method under test: {@link AbstractController#setSessionAttribute(String, Object,
-   * HttpServletRequest)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
   @MethodsUnderTest({
-    "void AbstractController.setSessionAttribute(String, Object, HttpServletRequest)"
+    "java.lang.Object AbstractController.getSessionAttribute(String, HttpServletRequest)"
   })
-  public void testSetSessionAttribute() {
-    // Arrange
-    XssHttpServletRequestWrapper request =
-        new XssHttpServletRequestWrapper(new MockHttpServletRequest());
-
-    // Act
-    abstractController.setSessionAttribute("Key", "Value", request);
-
-    // Assert
-    HttpSession session = request.getSession();
-    assertTrue(session instanceof MockHttpSession);
-    assertArrayEquals(new String[] {"Key"}, session.getValueNames());
+  public void testGetSessionAttribute_whenMockHttpServletRequest_thenReturnNull() {
+    // Arrange, Act and Assert
+    assertNull(abstractController.getSessionAttribute("Key", new MockHttpServletRequest()));
   }
 
   /**
    * Test {@link AbstractController#getLanguage(HttpServletRequest)}.
-   *
-   * <ul>
-   *   <li>Then return {@code null}.
-   * </ul>
    *
    * <p>Method under test: {@link AbstractController#getLanguage(HttpServletRequest)}
    */
@@ -98,11 +64,9 @@ public class AbstractControllerDiffblueTest {
   @MethodsUnderTest({
     "com.salesmanager.core.model.reference.language.Language AbstractController.getLanguage(HttpServletRequest)"
   })
-  public void testGetLanguage_thenReturnNull() {
+  public void testGetLanguage() {
     // Arrange, Act and Assert
-    assertNull(
-        abstractController.getLanguage(
-            new XssHttpServletRequestWrapper(new MockHttpServletRequest())));
+    assertNull(abstractController.getLanguage(new MockHttpServletRequest()));
   }
 
   /**

@@ -15,6 +15,47 @@ public class ProductPriceEntityDiffblueTest {
    * Test {@link ProductPriceEntity#getCode()}.
    *
    * <ul>
+   *   <li>Given {@link ProductPriceEntity} (default constructor).
+   * </ul>
+   *
+   * <p>Method under test: {@link ProductPriceEntity#getCode()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String ProductPriceEntity.getCode()"})
+  public void testGetCode_givenProductPriceEntity() {
+    // Arrange, Act and Assert
+    assertEquals(ProductPrice.DEFAULT_PRICE_CODE, new ProductPriceEntity().getCode());
+  }
+
+  /**
+   * Test {@link ProductPriceEntity#getCode()}.
+   *
+   * <ul>
+   *   <li>Given {@link ProductPriceEntity} (default constructor) Code is {@link
+   *       ProductPrice#DEFAULT_PRICE_CODE}.
+   * </ul>
+   *
+   * <p>Method under test: {@link ProductPriceEntity#getCode()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String ProductPriceEntity.getCode()"})
+  public void testGetCode_givenProductPriceEntityCodeIsDefault_price_code() {
+    // Arrange
+    ProductPriceEntity productPriceEntity = new ProductPriceEntity();
+    productPriceEntity.setCode(ProductPrice.DEFAULT_PRICE_CODE);
+
+    // Act and Assert
+    assertEquals(ProductPrice.DEFAULT_PRICE_CODE, productPriceEntity.getCode());
+  }
+
+  /**
+   * Test {@link ProductPriceEntity#getCode()}.
+   *
+   * <ul>
    *   <li>Given {@link ProductPriceEntity} (default constructor) Code is empty string.
    * </ul>
    *
@@ -27,13 +68,6 @@ public class ProductPriceEntityDiffblueTest {
   public void testGetCode_givenProductPriceEntityCodeIsEmptyString() {
     // Arrange
     ProductPriceEntity productPriceEntity = new ProductPriceEntity();
-    productPriceEntity.setDefaultPrice(true);
-    productPriceEntity.setDiscountEndDate("2020-03-01");
-    productPriceEntity.setDiscountStartDate("2020-03-01");
-    productPriceEntity.setDiscounted(true);
-    productPriceEntity.setDiscountedPrice(new BigDecimal("2.3"));
-    productPriceEntity.setId(1L);
-    productPriceEntity.setPrice(new BigDecimal("2.3"));
     productPriceEntity.setCode("");
 
     // Act and Assert
@@ -44,8 +78,7 @@ public class ProductPriceEntityDiffblueTest {
    * Test {@link ProductPriceEntity#getCode()}.
    *
    * <ul>
-   *   <li>Given {@link ProductPriceEntity} (default constructor) Code is {@code foo}.
-   *   <li>Then return {@code foo}.
+   *   <li>Given {@link ProductPriceEntity} (default constructor) DefaultPrice is {@code true}.
    * </ul>
    *
    * <p>Method under test: {@link ProductPriceEntity#getCode()}
@@ -54,37 +87,7 @@ public class ProductPriceEntityDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String ProductPriceEntity.getCode()"})
-  public void testGetCode_givenProductPriceEntityCodeIsFoo_thenReturnFoo() {
-    // Arrange
-    ProductPriceEntity productPriceEntity = new ProductPriceEntity();
-    productPriceEntity.setDefaultPrice(true);
-    productPriceEntity.setDiscountEndDate("2020-03-01");
-    productPriceEntity.setDiscountStartDate("2020-03-01");
-    productPriceEntity.setDiscounted(true);
-    productPriceEntity.setDiscountedPrice(new BigDecimal("2.3"));
-    productPriceEntity.setId(1L);
-    productPriceEntity.setPrice(new BigDecimal("2.3"));
-    productPriceEntity.setCode("foo");
-
-    // Act and Assert
-    assertEquals("foo", productPriceEntity.getCode());
-  }
-
-  /**
-   * Test {@link ProductPriceEntity#getCode()}.
-   *
-   * <ul>
-   *   <li>Given {@link ProductPriceEntity} (default constructor) Code is space.
-   *   <li>Then return {@link ProductPrice#DEFAULT_PRICE_CODE}.
-   * </ul>
-   *
-   * <p>Method under test: {@link ProductPriceEntity#getCode()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"String ProductPriceEntity.getCode()"})
-  public void testGetCode_givenProductPriceEntityCodeIsSpace_thenReturnDefault_price_code() {
+  public void testGetCode_givenProductPriceEntityDefaultPriceIsTrue() {
     // Arrange
     ProductPriceEntity productPriceEntity = new ProductPriceEntity();
     productPriceEntity.setDefaultPrice(true);
@@ -98,25 +101,6 @@ public class ProductPriceEntityDiffblueTest {
 
     // Act and Assert
     assertEquals(ProductPrice.DEFAULT_PRICE_CODE, productPriceEntity.getCode());
-  }
-
-  /**
-   * Test {@link ProductPriceEntity#getCode()}.
-   *
-   * <ul>
-   *   <li>Given {@link ProductPriceEntity} (default constructor).
-   *   <li>Then return {@link ProductPrice#DEFAULT_PRICE_CODE}.
-   * </ul>
-   *
-   * <p>Method under test: {@link ProductPriceEntity#getCode()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"String ProductPriceEntity.getCode()"})
-  public void testGetCode_givenProductPriceEntity_thenReturnDefault_price_code() {
-    // Arrange, Act and Assert
-    assertEquals(ProductPrice.DEFAULT_PRICE_CODE, new ProductPriceEntity().getCode());
   }
 
   /**

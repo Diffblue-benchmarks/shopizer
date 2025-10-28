@@ -1,10 +1,11 @@
 package com.salesmanager.shop.store.api.v0.store;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.business.services.merchant.MerchantStoreService;
 import com.salesmanager.core.business.services.reference.language.LanguageService;
 import com.salesmanager.shop.model.shop.ContactForm;
@@ -25,7 +26,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -66,6 +66,7 @@ public class StoreContactRESTControllerDiffblueTest {
   public void testStore() throws Exception {
     // Arrange
     when(merchantStoreService.getByCode(Mockito.<String>any())).thenThrow(new RuntimeException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/services/public/{store}", "Store");
 
@@ -74,7 +75,7 @@ public class StoreContactRESTControllerDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 
   /**
@@ -99,17 +100,18 @@ public class StoreContactRESTControllerDiffblueTest {
     contactForm.setEmail("jane.doe@example.org");
     contactForm.setName("Name");
     contactForm.setSubject("Hello from the Dreaming Spires");
-    String content = new ObjectMapper().writeValueAsString(contactForm);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/services/public/{store}/contact", "Store")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder().findAndAddModules().build().writeValueAsString(contactForm));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(storeContactRESTController)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 }

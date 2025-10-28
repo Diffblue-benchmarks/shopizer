@@ -39,7 +39,6 @@ public class SocialCustomerServicesImplDiffblueTest {
   public void testLoadUserByUsername() throws UsernameNotFoundException {
     // Arrange
     CustomerDetails customerDetails = new CustomerDetails("janedoe", "iloveyou", new ArrayList<>());
-
     when(userDetailsService.loadUserByUsername(Mockito.<String>any())).thenReturn(customerDetails);
 
     // Act

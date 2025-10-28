@@ -65,6 +65,7 @@ public class ProductVariantGroupServiceImplDiffblueTest {
     when(repository.findOne(Mockito.<Long>any(), Mockito.<String>any())).thenReturn(ofResult);
     ProductVariantGroupServiceImpl productVariantGroupServiceImpl =
         new ProductVariantGroupServiceImpl(repository);
+
     MerchantStore store = mock(MerchantStore.class);
     when(store.getCode()).thenReturn("Code");
 
@@ -102,6 +103,7 @@ public class ProductVariantGroupServiceImplDiffblueTest {
         .thenReturn(ofResult);
     ProductVariantGroupServiceImpl productVariantGroupServiceImpl =
         new ProductVariantGroupServiceImpl(repository);
+
     MerchantStore store = mock(MerchantStore.class);
     when(store.getCode()).thenReturn("Code");
 

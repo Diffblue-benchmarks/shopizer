@@ -5,11 +5,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.atLeast;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import ch.qos.logback.core.util.COWArrayList;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
@@ -23,7 +18,7 @@ public class CustomShippingQuotesConfigurationDiffblueTest {
    * Test {@link CustomShippingQuotesConfiguration#toJSONString()}.
    *
    * <ul>
-   *   <li>Given {@link CustomShippingQuotesConfiguration} (default constructor).
+   *   <li>Then return a string.
    * </ul>
    *
    * <p>Method under test: {@link CustomShippingQuotesConfiguration#toJSONString()}
@@ -32,58 +27,17 @@ public class CustomShippingQuotesConfigurationDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String CustomShippingQuotesConfiguration.toJSONString()"})
-  public void testToJSONString_givenCustomShippingQuotesConfiguration() {
-    // Arrange, Act and Assert
-    assertEquals(
-        "{\"moduleCode\":\"null\",\"active\":false}",
-        new CustomShippingQuotesConfiguration().toJSONString());
-  }
-
-  /**
-   * Test {@link CustomShippingQuotesConfiguration#toJSONString()}.
-   *
-   * <ul>
-   *   <li>Given {@link CustomShippingQuotesConfiguration} (default constructor) Regions is {@code
-   *       null}.
-   * </ul>
-   *
-   * <p>Method under test: {@link CustomShippingQuotesConfiguration#toJSONString()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"String CustomShippingQuotesConfiguration.toJSONString()"})
-  public void testToJSONString_givenCustomShippingQuotesConfigurationRegionsIsNull() {
+  public void testToJSONString_thenReturnAString() {
     // Arrange
-    CustomShippingQuotesConfiguration customShippingQuotesConfiguration =
-        new CustomShippingQuotesConfiguration();
-    customShippingQuotesConfiguration.setRegions(null);
+    ArrayList<String> countries = new ArrayList<>();
+    countries.add("foo");
 
-    // Act and Assert
-    assertEquals(
-        "{\"moduleCode\":\"null\",\"active\":false}",
-        customShippingQuotesConfiguration.toJSONString());
-  }
+    ArrayList<CustomShippingQuoteWeightItem> quoteItems = new ArrayList<>();
+    quoteItems.add(new CustomShippingQuoteWeightItem());
 
-  /**
-   * Test {@link CustomShippingQuotesConfiguration#toJSONString()}.
-   *
-   * <ul>
-   *   <li>Then return {@code
-   *       {"moduleCode":"null","active":false,"regions":[{"customRegionName":"null"}]}}.
-   * </ul>
-   *
-   * <p>Method under test: {@link CustomShippingQuotesConfiguration#toJSONString()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"String CustomShippingQuotesConfiguration.toJSONString()"})
-  public void testToJSONString_thenReturnModuleCodeNullActiveFalseRegionsCustomRegionNameNull() {
-    // Arrange
     CustomShippingQuotesRegion customShippingQuotesRegion = new CustomShippingQuotesRegion();
-    customShippingQuotesRegion.setCountries(null);
-    customShippingQuotesRegion.setQuoteItems(null);
+    customShippingQuotesRegion.setCountries(countries);
+    customShippingQuotesRegion.setQuoteItems(quoteItems);
 
     ArrayList<CustomShippingQuotesRegion> regions = new ArrayList<>();
     regions.add(customShippingQuotesRegion);
@@ -94,7 +48,8 @@ public class CustomShippingQuotesConfigurationDiffblueTest {
 
     // Act and Assert
     assertEquals(
-        "{\"moduleCode\":\"null\",\"active\":false,\"regions\":[{\"customRegionName\":\"null\"}]}",
+        "{\"moduleCode\":\"null\",\"active\":false,\"regions\":[{\"customRegionName\":\"null\",\"countries\":[\"foo\"],\"quoteItems"
+            + "\":[{\"price\":null,\"maximumWeight\":0}]}]}",
         customShippingQuotesConfiguration.toJSONString());
   }
 
@@ -102,8 +57,7 @@ public class CustomShippingQuotesConfigurationDiffblueTest {
    * Test {@link CustomShippingQuotesConfiguration#toJSONString()}.
    *
    * <ul>
-   *   <li>Then return {@code
-   *       {"moduleCode":"null","active":false,"regions":[{"customRegionName":"null"},]}}.
+   *   <li>Then return a string.
    * </ul>
    *
    * <p>Method under test: {@link CustomShippingQuotesConfiguration#toJSONString()}
@@ -112,27 +66,51 @@ public class CustomShippingQuotesConfigurationDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String CustomShippingQuotesConfiguration.toJSONString()"})
-  public void testToJSONString_thenReturnModuleCodeNullActiveFalseRegionsCustomRegionNameNull2() {
+  public void testToJSONString_thenReturnAString2() {
     // Arrange
-    ArrayList<CustomShippingQuotesRegion> customShippingQuotesRegionList = new ArrayList<>();
-    customShippingQuotesRegionList.add(new CustomShippingQuotesRegion());
-    COWArrayList<CustomShippingQuotesRegion> regions = mock(COWArrayList.class);
-    when(regions.iterator()).thenReturn(customShippingQuotesRegionList.iterator());
-    when(regions.size()).thenReturn(3);
+    ArrayList<String> countries = new ArrayList<>();
+    countries.add("foo");
+
+    ArrayList<CustomShippingQuoteWeightItem> quoteItems = new ArrayList<>();
+    quoteItems.add(new CustomShippingQuoteWeightItem());
+
+    CustomShippingQuotesRegion customShippingQuotesRegion = new CustomShippingQuotesRegion();
+    customShippingQuotesRegion.setCountries(countries);
+    customShippingQuotesRegion.setQuoteItems(quoteItems);
+
+    ArrayList<CustomShippingQuotesRegion> regions = new ArrayList<>();
+    regions.add(new CustomShippingQuotesRegion());
+    regions.add(customShippingQuotesRegion);
 
     CustomShippingQuotesConfiguration customShippingQuotesConfiguration =
         new CustomShippingQuotesConfiguration();
     customShippingQuotesConfiguration.setRegions(regions);
 
-    // Act
-    String actualToJSONStringResult = customShippingQuotesConfiguration.toJSONString();
-
-    // Assert
-    verify(regions).iterator();
-    verify(regions, atLeast(1)).size();
+    // Act and Assert
     assertEquals(
-        "{\"moduleCode\":\"null\",\"active\":false,\"regions\":[{\"customRegionName\":\"null\"},]}",
-        actualToJSONStringResult);
+        "{\"moduleCode\":\"null\",\"active\":false,\"regions\":[{\"customRegionName\":\"null\"},{\"customRegionName\":\"null"
+            + "\",\"countries\":[\"foo\"],\"quoteItems\":[{\"price\":null,\"maximumWeight\":0}]}]}",
+        customShippingQuotesConfiguration.toJSONString());
+  }
+
+  /**
+   * Test {@link CustomShippingQuotesConfiguration#toJSONString()}.
+   *
+   * <ul>
+   *   <li>Then return {@code {"moduleCode":"null","active":false}}.
+   * </ul>
+   *
+   * <p>Method under test: {@link CustomShippingQuotesConfiguration#toJSONString()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String CustomShippingQuotesConfiguration.toJSONString()"})
+  public void testToJSONString_thenReturnModuleCodeNullActiveFalse() {
+    // Arrange, Act and Assert
+    assertEquals(
+        "{\"moduleCode\":\"null\",\"active\":false}",
+        new CustomShippingQuotesConfiguration().toJSONString());
   }
 
   /**

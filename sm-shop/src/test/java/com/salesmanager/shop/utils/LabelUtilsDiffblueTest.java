@@ -17,8 +17,8 @@ import org.junit.runner.RunWith;
 import org.mockito.Mockito;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.NoSuchMessageException;
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.ContextConfiguration;
@@ -47,8 +47,7 @@ public class LabelUtilsDiffblueTest {
   public void testGetMessageWithKeyArgsLocale_thenReturnNotAllWhoWanderAreLost()
       throws BeansException, NoSuchMessageException {
     // Arrange
-    AnnotationConfigApplicationContext applicationContext =
-        mock(AnnotationConfigApplicationContext.class);
+    ApplicationContext applicationContext = mock(ApplicationContext.class);
     when(applicationContext.getMessage(
             Mockito.<String>any(), Mockito.<Object[]>any(), Mockito.<Locale>any()))
         .thenReturn("Not all who wander are lost");
@@ -101,8 +100,7 @@ public class LabelUtilsDiffblueTest {
   public void testGetMessageWithKeyLocaleDefaultValue_thenReturnNotAllWhoWanderAreLost()
       throws BeansException, NoSuchMessageException {
     // Arrange
-    AnnotationConfigApplicationContext applicationContext =
-        mock(AnnotationConfigApplicationContext.class);
+    ApplicationContext applicationContext = mock(ApplicationContext.class);
     when(applicationContext.getMessage(
             Mockito.<String>any(), Mockito.<Object[]>any(), Mockito.<Locale>any()))
         .thenReturn("Not all who wander are lost");
@@ -134,8 +132,7 @@ public class LabelUtilsDiffblueTest {
   public void testGetMessageWithKeyLocale_thenReturnNotAllWhoWanderAreLost()
       throws BeansException, NoSuchMessageException {
     // Arrange
-    AnnotationConfigApplicationContext applicationContext =
-        mock(AnnotationConfigApplicationContext.class);
+    ApplicationContext applicationContext = mock(ApplicationContext.class);
     when(applicationContext.getMessage(
             Mockito.<String>any(), Mockito.<Object[]>any(), Mockito.<Locale>any()))
         .thenReturn("Not all who wander are lost");

@@ -465,8 +465,9 @@ public class ReadableProductVariationMapperDiffblueTest {
     productOptionValue.setDescriptions(new HashSet<>());
     productOptionValue.setDescriptionsList(new ArrayList<>());
     productOptionValue.setId(1L);
-    productOptionValue.setImage(
-        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8"))));
+    MockMultipartFile image =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    productOptionValue.setImage(image);
     productOptionValue.setMerchantStore(merchantStore3);
     productOptionValue.setProductOptionDisplayOnly(true);
     productOptionValue.setProductOptionValueImage("42");
@@ -1212,8 +1213,9 @@ public class ReadableProductVariationMapperDiffblueTest {
     productOptionValue.setDescriptions(new HashSet<>());
     productOptionValue.setDescriptionsList(new ArrayList<>());
     productOptionValue.setId(1L);
-    productOptionValue.setImage(
-        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8"))));
+    MockMultipartFile image =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    productOptionValue.setImage(image);
     productOptionValue.setMerchantStore(merchantStore3);
     productOptionValue.setProductOptionDisplayOnly(true);
     productOptionValue.setProductOptionValueImage("42");
@@ -1554,8 +1556,11 @@ public class ReadableProductVariationMapperDiffblueTest {
     language.setId(1);
     language.setSortOrder(1);
 
-    // Act and Assert
-    assertSame(
-        destination, readableProductVariationMapper.merge(source, destination, store, language));
+    // Act
+    ReadableProductVariation actualMergeResult =
+        readableProductVariationMapper.merge(source, destination, store, language);
+
+    // Assert
+    assertSame(destination, actualMergeResult);
   }
 }

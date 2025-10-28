@@ -174,8 +174,7 @@ public class LanguageDiffblueTest {
 
     // Act and Assert
     assertEquals(language, language2);
-    int expectedHashCodeResult = language.hashCode();
-    assertEquals(expectedHashCodeResult, language2.hashCode());
+    assertEquals(language.hashCode(), language2.hashCode());
   }
 
   /**

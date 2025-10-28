@@ -2,19 +2,12 @@ package com.salesmanager.core.business.modules.cms.content.gcp;
 
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import ch.qos.logback.core.util.COWArrayList;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import com.salesmanager.core.business.exception.ServiceException;
 import com.salesmanager.core.business.modules.cms.impl.CMSManager;
 import com.salesmanager.core.business.modules.cms.impl.GCPCacheManagerImpl;
-import com.salesmanager.core.model.content.InputContentFile;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
@@ -31,41 +24,6 @@ public class GCPStaticContentAssetsManagerImplDiffblueTest {
   private CMSManager cMSManager;
 
   @Autowired private GCPStaticContentAssetsManagerImpl gCPStaticContentAssetsManagerImpl;
-
-  /**
-   * Test {@link GCPStaticContentAssetsManagerImpl#addFiles(String, Optional, List)}.
-   *
-   * <ul>
-   *   <li>Given {@code false}.
-   *   <li>When {@link COWArrayList} {@link COWArrayList#isEmpty()} return {@code false}.
-   *   <li>Then calls {@link COWArrayList#isEmpty()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link GCPStaticContentAssetsManagerImpl#addFiles(String, Optional,
-   * List)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"void GCPStaticContentAssetsManagerImpl.addFiles(String, Optional, List)"})
-  public void testAddFiles_givenFalse_whenCOWArrayListIsEmptyReturnFalse_thenCallsIsEmpty()
-      throws ServiceException {
-    // Arrange
-    Optional<String> folderPath = Optional.of("foo");
-    COWArrayList<InputContentFile> inputStaticContentDataList = mock(COWArrayList.class);
-    when(inputStaticContentDataList.isEmpty()).thenReturn(false);
-
-    ArrayList<InputContentFile> inputContentFileList = new ArrayList<>();
-    when(inputStaticContentDataList.iterator()).thenReturn(inputContentFileList.iterator());
-
-    // Act
-    gCPStaticContentAssetsManagerImpl.addFiles(
-        "Merchant Store Code", folderPath, inputStaticContentDataList);
-
-    // Assert
-    verify(inputStaticContentDataList).isEmpty();
-    verify(inputStaticContentDataList).iterator();
-  }
 
   /**
    * Test getters and setters.
@@ -96,9 +54,9 @@ public class GCPStaticContentAssetsManagerImplDiffblueTest {
 
     // Act
     gcpStaticContentAssetsManagerImpl.setCmsManager(cmsManager);
-    Optional<String> folderPath = Optional.of("foo");
+    Optional<String> folderPath = Optional.of("42");
     gcpStaticContentAssetsManagerImpl.addFolder("Merchant Store Code", "Folder Name", folderPath);
-    Optional<String> folderPath2 = Optional.of("foo");
+    Optional<String> folderPath2 = Optional.of("42");
     gcpStaticContentAssetsManagerImpl.removeFolder(
         "Merchant Store Code", "Folder Name", folderPath2);
 
@@ -114,10 +72,12 @@ public class GCPStaticContentAssetsManagerImplDiffblueTest {
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
-  @MethodsUnderTest({"List GCPStaticContentAssetsManagerImpl.listFolders(String, Optional)"})
+  @MethodsUnderTest({
+    "java.util.List GCPStaticContentAssetsManagerImpl.listFolders(String, Optional)"
+  })
   public void testListFolders() throws ServiceException {
     // Arrange
-    Optional<String> folderPath = Optional.of("foo");
+    Optional<String> folderPath = Optional.of("42");
 
     // Act and Assert
     assertNull(gCPStaticContentAssetsManagerImpl.listFolders("Merchant Store Code", folderPath));

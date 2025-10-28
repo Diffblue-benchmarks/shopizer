@@ -4,10 +4,12 @@ import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.shop.model.catalog.product.PersistableProductPrice;
@@ -38,7 +40,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -132,20 +133,24 @@ public class ProductVariantApiDiffblueTest {
     persistableProductVariant.setVariationValue(42L);
     persistableProductVariant.setVariationValueCode("42");
     persistableProductVariant.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductVariant);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v2/private/product/{productId}/variant", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductVariant));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productVariantApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isCreated())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"id\":1}"));
+        .andExpect(status().isCreated())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"id\":1}"));
   }
 
   /**
@@ -216,22 +221,24 @@ public class ProductVariantApiDiffblueTest {
     persistableProductVariant.setVariationValue(42L);
     persistableProductVariant.setVariationValueCode("42");
     persistableProductVariant.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductVariant);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v2/private/product/{productId}/variant", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductVariant));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productVariantApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -291,22 +298,24 @@ public class ProductVariantApiDiffblueTest {
     persistableProductVariant.setVariationValue(42L);
     persistableProductVariant.setVariationValueCode("42");
     persistableProductVariant.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductVariant);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v2/private/product/{productId}/variant", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductVariant));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productVariantApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -376,22 +385,24 @@ public class ProductVariantApiDiffblueTest {
     persistableProductVariant.setVariationValue(42L);
     persistableProductVariant.setVariationValueCode("42");
     persistableProductVariant.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductVariant);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v2/private/product/{productId}/variant", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductVariant));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productVariantApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -461,22 +472,24 @@ public class ProductVariantApiDiffblueTest {
     persistableProductVariant.setVariationValue(42L);
     persistableProductVariant.setVariationValueCode("42");
     persistableProductVariant.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductVariant);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v2/private/product/{productId}/variant", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductVariant));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productVariantApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -549,18 +562,22 @@ public class ProductVariantApiDiffblueTest {
     persistableProductVariant.setVariationValue(42L);
     persistableProductVariant.setVariationValueCode("42");
     persistableProductVariant.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductVariant);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v2/private/product/{id}/variant/{variantId}", 1L, 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductVariant));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productVariantApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -633,22 +650,24 @@ public class ProductVariantApiDiffblueTest {
     persistableProductVariant.setVariationValue(42L);
     persistableProductVariant.setVariationValueCode("42");
     persistableProductVariant.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductVariant);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v2/private/product/{id}/variant/{variantId}", 1L, 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductVariant));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productVariantApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -708,22 +727,24 @@ public class ProductVariantApiDiffblueTest {
     persistableProductVariant.setVariationValue(42L);
     persistableProductVariant.setVariationValueCode("42");
     persistableProductVariant.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductVariant);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v2/private/product/{id}/variant/{variantId}", 1L, 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductVariant));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productVariantApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -795,22 +816,24 @@ public class ProductVariantApiDiffblueTest {
     persistableProductVariant.setVariationValue(42L);
     persistableProductVariant.setVariationValueCode("42");
     persistableProductVariant.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductVariant);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v2/private/product/{id}/variant/{variantId}", 1L, 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductVariant));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productVariantApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -882,22 +905,24 @@ public class ProductVariantApiDiffblueTest {
     persistableProductVariant.setVariationValue(42L);
     persistableProductVariant.setVariationValueCode("42");
     persistableProductVariant.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductVariant);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v2/private/product/{id}/variant/{variantId}", 1L, 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductVariant));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productVariantApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -930,6 +955,7 @@ public class ProductVariantApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v2/private/product/{id}/variant/{sku}/unique", 1L, "Sku");
 
@@ -938,9 +964,9 @@ public class ProductVariantApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"exists\":true}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"exists\":true}"));
   }
 
   /**
@@ -973,6 +999,7 @@ public class ProductVariantApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v2/private/product/{id}/variant/{sku}/unique", 1L, "Sku");
 
@@ -981,11 +1008,9 @@ public class ProductVariantApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1007,6 +1032,7 @@ public class ProductVariantApiDiffblueTest {
   public void testExists_givenProductVariantFacade_thenStatusIsUnauthorized() throws Exception {
     // Arrange
     when(userFacade.authenticatedUser()).thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v2/private/product/{id}/variant/{sku}/unique", 1L, "Sku");
 
@@ -1015,11 +1041,9 @@ public class ProductVariantApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1051,6 +1075,7 @@ public class ProductVariantApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn(null);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v2/private/product/{id}/variant/{sku}/unique", 1L, "Sku");
 
@@ -1059,11 +1084,9 @@ public class ProductVariantApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1095,6 +1118,7 @@ public class ProductVariantApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v2/private/product/{id}/variant/{sku}/unique", 1L, "Sku");
 
@@ -1103,11 +1127,9 @@ public class ProductVariantApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1210,6 +1232,7 @@ public class ProductVariantApiDiffblueTest {
             Mockito.<MerchantStore>any(),
             Mockito.<Language>any()))
         .thenReturn(readableProductVariant);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v2/private/product/{id}/variant/{variantId}", 1L, 1L);
 
@@ -1218,10 +1241,10 @@ public class ProductVariantApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"productShipeable\":true,\"available\":true,\"visible\":true,\"sortOrder\":1,\"dateAvailable\":\"2020"
                         + "-03-01\",\"creationDate\":\"2020-03-01\",\"store\":\"Store\",\"productId\":1,\"sku\":\"Sku\",\"defaultSelection\":true"
@@ -1260,6 +1283,7 @@ public class ProductVariantApiDiffblueTest {
             Mockito.<MerchantStore>any(),
             Mockito.<Language>any()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v2/private/product/{id}/variant/{variantId}", 1L, 1L);
 
@@ -1268,11 +1292,9 @@ public class ProductVariantApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1308,6 +1330,7 @@ public class ProductVariantApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenReturn(readableEntityList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v2/private/product/{id}/variants", 1L);
 
@@ -1316,10 +1339,10 @@ public class ProductVariantApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"items\":[]}"));
   }
@@ -1349,6 +1372,7 @@ public class ProductVariantApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v2/private/product/{id}/variants", 1L);
 
@@ -1357,11 +1381,9 @@ public class ProductVariantApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1385,6 +1407,7 @@ public class ProductVariantApiDiffblueTest {
     doNothing()
         .when(productVariantFacade)
         .delete(Mockito.<Long>any(), Mockito.<Long>any(), Mockito.<MerchantStore>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v2/private/product/{id}/variant/{variantId}", 1L, 1L);
 
@@ -1393,7 +1416,7 @@ public class ProductVariantApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -1414,6 +1437,7 @@ public class ProductVariantApiDiffblueTest {
     doThrow(new UnauthorizedException())
         .when(productVariantFacade)
         .delete(Mockito.<Long>any(), Mockito.<Long>any(), Mockito.<MerchantStore>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v2/private/product/{id}/variant/{variantId}", 1L, 1L);
 
@@ -1422,10 +1446,8 @@ public class ProductVariantApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 }

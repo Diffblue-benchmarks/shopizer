@@ -1,6 +1,7 @@
 package com.salesmanager.core.business.modules.cms.impl;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
@@ -14,6 +15,7 @@ public class DownloadCacheManagerImplDiffblueTest {
    * <p>Methods under test:
    *
    * <ul>
+   *   <li>{@link DownloadCacheManagerImpl#DownloadCacheManagerImpl(String, String)}
    *   <li>{@link DownloadCacheManagerImpl#getLocation()}
    *   <li>{@link DownloadCacheManagerImpl#getRootName()}
    * </ul>
@@ -22,19 +24,19 @@ public class DownloadCacheManagerImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
+    "void DownloadCacheManagerImpl.<init>(String, String)",
     "String DownloadCacheManagerImpl.getLocation()",
     "String DownloadCacheManagerImpl.getRootName()"
   })
   public void testGettersAndSetters() {
-    // Arrange
-    DownloadCacheManagerImpl downloadCacheManagerImpl =
+    // Arrange and Act
+    DownloadCacheManagerImpl actualDownloadCacheManagerImpl =
         new DownloadCacheManagerImpl("Location", "Root");
-
-    // Act
-    String actualLocation = downloadCacheManagerImpl.getLocation();
+    String actualLocation = actualDownloadCacheManagerImpl.getLocation();
 
     // Assert
     assertEquals("Location", actualLocation);
-    assertEquals("Root", downloadCacheManagerImpl.getRootName());
+    assertEquals("Root", actualDownloadCacheManagerImpl.getRootName());
+    assertNull(actualDownloadCacheManagerImpl.getTreeCache());
   }
 }

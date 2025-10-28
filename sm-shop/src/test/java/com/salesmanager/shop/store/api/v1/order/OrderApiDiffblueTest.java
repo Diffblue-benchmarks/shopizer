@@ -3,10 +3,12 @@ package com.salesmanager.shop.store.api.v1.order;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.business.services.customer.CustomerService;
 import com.salesmanager.core.business.services.order.OrderService;
 import com.salesmanager.core.business.services.shoppingcart.ShoppingCartService;
@@ -64,7 +66,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -123,6 +124,7 @@ public class OrderApiDiffblueTest {
         .when(authorizationUtils)
         .authorizeUser(
             Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders");
 
@@ -131,11 +133,9 @@ public class OrderApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -162,6 +162,7 @@ public class OrderApiDiffblueTest {
     when(orderFacade.getReadableOrderList(
             Mockito.<OrderCriteria>any(), Mockito.<MerchantStore>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders");
 
@@ -170,11 +171,9 @@ public class OrderApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -208,6 +207,7 @@ public class OrderApiDiffblueTest {
     when(orderFacade.getReadableOrderList(
             Mockito.<OrderCriteria>any(), Mockito.<MerchantStore>any()))
         .thenReturn(readableOrderList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders")
             .param("inBusinessSince", "In Business Since");
@@ -217,7 +217,7 @@ public class OrderApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400));
+        .andExpect(status().is(400));
   }
 
   /**
@@ -256,6 +256,7 @@ public class OrderApiDiffblueTest {
     when(orderFacade.getReadableOrderList(
             Mockito.<OrderCriteria>any(), Mockito.<MerchantStore>any()))
         .thenReturn(readableOrderList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders");
 
@@ -264,10 +265,10 @@ public class OrderApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"orders\":[]}"));
   }
@@ -290,6 +291,85 @@ public class OrderApiDiffblueTest {
     // Arrange
     when(customerService.getById(Mockito.<Long>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/orders/customers/{id}", "Id");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(orderApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(
+            content()
+                .string(
+                    "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
+  }
+
+  /**
+   * Test {@link OrderApi#list(Long, Integer, Integer, MerchantStore, Language,
+   * HttpServletResponse)} with {@code id}, {@code start}, {@code count}, {@code merchantStore},
+   * {@code language}, {@code response}.
+   *
+   * <ul>
+   *   <li>Then status four hundred.
+   * </ul>
+   *
+   * <p>Method under test: {@link OrderApi#list(Long, Integer, Integer, MerchantStore, Language,
+   * HttpServletResponse)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "ReadableOrderList OrderApi.list(Long, Integer, Integer, MerchantStore, Language, HttpServletResponse)"
+  })
+  public void testListWithIdStartCountMerchantStoreLanguageResponse_thenStatusFourHundred()
+      throws Exception {
+    // Arrange
+    when(customerService.getById(Mockito.<Long>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/orders/customers/{id}", 1L)
+            .param("inBusinessSince", "In Business Since");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(orderApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().is(400));
+  }
+
+  /**
+   * Test {@link OrderApi#list(Long, Integer, Integer, MerchantStore, Language,
+   * HttpServletResponse)} with {@code id}, {@code start}, {@code count}, {@code merchantStore},
+   * {@code language}, {@code response}.
+   *
+   * <ul>
+   *   <li>Then status {@link StatusResultMatchers#isNotFound()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link OrderApi#list(Long, Integer, Integer, MerchantStore, Language,
+   * HttpServletResponse)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "ReadableOrderList OrderApi.list(Long, Integer, Integer, MerchantStore, Language, HttpServletResponse)"
+  })
+  public void testListWithIdStartCountMerchantStoreLanguageResponse_thenStatusIsNotFound()
+      throws Exception {
+    // Arrange
+    when(customerService.getById(Mockito.<Long>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders/customers/{id}", 1L);
 
@@ -298,11 +378,9 @@ public class OrderApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -323,6 +401,7 @@ public class OrderApiDiffblueTest {
     // Arrange
     when(customerService.getByNick(Mockito.<String>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/auth/orders");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -332,11 +411,9 @@ public class OrderApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -356,6 +433,7 @@ public class OrderApiDiffblueTest {
         .when(authorizationUtils)
         .authorizeUser(
             Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders/{id}", 1L);
 
@@ -364,11 +442,9 @@ public class OrderApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -387,22 +463,69 @@ public class OrderApiDiffblueTest {
         .when(authorizationUtils)
         .authorizeUser(
             Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
+    when(orderFacade.getReadableOrderList(
+            Mockito.<OrderCriteria>any(), Mockito.<MerchantStore>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
     when(orderFacade.getReadableOrder(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/orders/{id}", 1L);
+        MockMvcRequestBuilders.get("/api/v1/private/orders/{id}", "");
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+  }
+
+  /**
+   * Test {@link OrderApi#get(Long, MerchantStore, Language)}.
+   *
+   * <ul>
+   *   <li>Given array of {@link Object} with one.
+   *   <li>When {@code Id}.
+   *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link OrderApi#get(Long, MerchantStore, Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"ReadableOrder OrderApi.get(Long, MerchantStore, Language)"})
+  public void testGet_givenArrayOfObjectWithOne_whenId_thenStatusIsInternalServerError()
+      throws Exception {
+    // Arrange
+    when(authorizationUtils.authenticatedUser()).thenReturn("Authenticated User");
+    doNothing()
+        .when(authorizationUtils)
+        .authorizeUser(
+            Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
+    when(orderFacade.getReadableOrder(
+            Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/orders/{id}", "Id");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(orderApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+            content()
+                .string(
+                    "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
   }
 
   /**
@@ -410,6 +533,7 @@ public class OrderApiDiffblueTest {
    *
    * <ul>
    *   <li>Given {@link CreditCard} (default constructor) CardType is {@code AMEX}.
+   *   <li>When one.
    *   <li>Then status {@link StatusResultMatchers#isOk()}.
    * </ul>
    *
@@ -419,7 +543,7 @@ public class OrderApiDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"ReadableOrder OrderApi.get(Long, MerchantStore, Language)"})
-  public void testGet_givenCreditCardCardTypeIsAmex_thenStatusIsOk() throws Exception {
+  public void testGet_givenCreditCardCardTypeIsAmex_whenOne_thenStatusIsOk() throws Exception {
     // Arrange
     when(authorizationUtils.authenticatedUser()).thenReturn("Authenticated User");
     doNothing()
@@ -660,6 +784,7 @@ public class OrderApiDiffblueTest {
     when(orderFacade.getReadableOrder(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(readableOrder);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/orders/{id}", 1L);
 
@@ -668,10 +793,10 @@ public class OrderApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"totals\":[],\"attributes\":[],\"paymentType\":\"CREDITCARD\",\"paymentModule\":\"Payment Module\","
                         + "\"shippingModule\":\"Shipping Module\",\"previousOrderStatus\":[],\"orderStatus\":\"ORDERED\",\"creditCard\":{"
@@ -726,50 +851,135 @@ public class OrderApiDiffblueTest {
   }
 
   /**
-   * Test {@link OrderApi#getOrder(Long, MerchantStore, Language, HttpServletRequest,
-   * HttpServletResponse)}.
+   * Test {@link OrderApi#get(Long, MerchantStore, Language)}.
    *
    * <ul>
-   *   <li>Given {@link CustomerService}.
-   *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
+   *   <li>Then content string {@code
+   *       {"totalPages":3,"number":10,"recordsTotal":1,"recordsFiltered":1,"orders":[]}}.
    * </ul>
    *
-   * <p>Method under test: {@link OrderApi#getOrder(Long, MerchantStore, Language,
-   * HttpServletRequest, HttpServletResponse)}
+   * <p>Method under test: {@link OrderApi#get(Long, MerchantStore, Language)}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
-  @MethodsUnderTest({
-    "ReadableOrder OrderApi.getOrder(Long, MerchantStore, Language, HttpServletRequest, HttpServletResponse)"
-  })
-  public void testGetOrder_givenCustomerService_thenStatusIsInternalServerError() throws Exception {
+  @MethodsUnderTest({"ReadableOrder OrderApi.get(Long, MerchantStore, Language)"})
+  public void testGet_thenContentStringTotalPages3Number10RecordsTotal1RecordsFiltered1Orders()
+      throws Exception {
     // Arrange
+    when(authorizationUtils.authenticatedUser()).thenReturn("Authenticated User");
+    doNothing()
+        .when(authorizationUtils)
+        .authorizeUser(
+            Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
+
+    ReadableOrderList readableOrderList = new ReadableOrderList();
+    readableOrderList.setNumber(10);
+    readableOrderList.setOrders(new ArrayList<>());
+    readableOrderList.setRecordsFiltered(1);
+    readableOrderList.setRecordsTotal(1L);
+    readableOrderList.setTotalPages(3);
+    when(orderFacade.getReadableOrderList(
+            Mockito.<OrderCriteria>any(), Mockito.<MerchantStore>any()))
+        .thenReturn(readableOrderList);
+    when(orderFacade.getReadableOrder(
+            Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/auth/orders/{id}", "Uri Vars", "Uri Vars");
+        MockMvcRequestBuilders.get("/api/v1/private/orders/{id}", "");
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
-                    "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
-                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
-                        + " For input string: \\\"UriVars\\\"\"}"));
+                    "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"orders\":[]}"));
+  }
+
+  /**
+   * Test {@link OrderApi#get(Long, MerchantStore, Language)}.
+   *
+   * <ul>
+   *   <li>When {@code In Business Since}.
+   *   <li>Then status four hundred.
+   * </ul>
+   *
+   * <p>Method under test: {@link OrderApi#get(Long, MerchantStore, Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"ReadableOrder OrderApi.get(Long, MerchantStore, Language)"})
+  public void testGet_whenInBusinessSince_thenStatusFourHundred() throws Exception {
+    // Arrange
+    when(authorizationUtils.authenticatedUser()).thenReturn("Authenticated User");
+    doNothing()
+        .when(authorizationUtils)
+        .authorizeUser(
+            Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
+    when(orderFacade.getReadableOrder(
+            Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/orders/{id}", 1L)
+            .param("inBusinessSince", "In Business Since");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(orderApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().is(400));
+  }
+
+  /**
+   * Test {@link OrderApi#get(Long, MerchantStore, Language)}.
+   *
+   * <ul>
+   *   <li>When one.
+   *   <li>Then status {@link StatusResultMatchers#isNotFound()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link OrderApi#get(Long, MerchantStore, Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"ReadableOrder OrderApi.get(Long, MerchantStore, Language)"})
+  public void testGet_whenOne_thenStatusIsNotFound() throws Exception {
+    // Arrange
+    when(authorizationUtils.authenticatedUser()).thenReturn("Authenticated User");
+    doNothing()
+        .when(authorizationUtils)
+        .authorizeUser(
+            Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
+    when(orderFacade.getReadableOrder(
+            Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/orders/{id}", 1L);
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(orderApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
    * Test {@link OrderApi#getOrder(Long, MerchantStore, Language, HttpServletRequest,
    * HttpServletResponse)}.
-   *
-   * <ul>
-   *   <li>Then status {@link StatusResultMatchers#isNotFound()}.
-   * </ul>
    *
    * <p>Method under test: {@link OrderApi#getOrder(Long, MerchantStore, Language,
    * HttpServletRequest, HttpServletResponse)}
@@ -780,10 +990,11 @@ public class OrderApiDiffblueTest {
   @MethodsUnderTest({
     "ReadableOrder OrderApi.getOrder(Long, MerchantStore, Language, HttpServletRequest, HttpServletResponse)"
   })
-  public void testGetOrder_thenStatusIsNotFound() throws Exception {
+  public void testGetOrder() throws Exception {
     // Arrange
     when(customerService.getByNick(Mockito.<String>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/auth/orders/{id}", 1L);
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -793,11 +1004,9 @@ public class OrderApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -889,21 +1098,25 @@ public class OrderApiDiffblueTest {
     persistableAnonymousOrder.setPayment(payment);
     persistableAnonymousOrder.setShippingQuote(1L);
     persistableAnonymousOrder.setShoppingCartId(1L);
-    String content = new ObjectMapper().writeValueAsString(persistableAnonymousOrder);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/cart/{code}/checkout", "Code")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableAnonymousOrder));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Error during checkout [APP-BACKEND]\"}"));
   }
@@ -942,21 +1155,23 @@ public class OrderApiDiffblueTest {
     persistableOrder.setPayment(payment);
     persistableOrder.setShippingQuote(1L);
     persistableOrder.setShoppingCartId(1L);
-    String content = new ObjectMapper().writeValueAsString(persistableOrder);
-    MockHttpServletRequestBuilder postResult =
-        MockMvcRequestBuilders.post("/api/v1/auth/cart/{code}/checkout", "Code");
+
     MockHttpServletRequestBuilder requestBuilder =
-        postResult
+        MockMvcRequestBuilders.post("/api/v1/auth/cart/{code}/checkout", "Code")
             .param("locale", String.valueOf(Locale.getDefault()))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableOrder));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 
   /**
@@ -978,9 +1193,11 @@ public class OrderApiDiffblueTest {
     // Arrange
     when(customerService.getByNick(Mockito.<String>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder postResult =
         MockMvcRequestBuilders.post("/api/v1/auth/cart/{code}/checkout", "Code");
     postResult.principal(new UserPrincipal("principal"));
+
     MockHttpServletRequestBuilder paramResult =
         postResult.param("locale", String.valueOf(Locale.getDefault()));
 
@@ -1001,16 +1218,22 @@ public class OrderApiDiffblueTest {
     persistableOrder.setPayment(payment);
     persistableOrder.setShippingQuote(1L);
     persistableOrder.setShoppingCartId(1L);
-    String content = new ObjectMapper().writeValueAsString(persistableOrder);
+
     MockHttpServletRequestBuilder requestBuilder =
-        paramResult.contentType(MediaType.APPLICATION_JSON).content(content);
+        paramResult
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableOrder));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 
   /**
@@ -1086,22 +1309,24 @@ public class OrderApiDiffblueTest {
     persistableCustomer.setRepeatPassword("iloveyou");
     persistableCustomer.setStoreCode("Store Code");
     persistableCustomer.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableCustomer);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/orders/{id}/customer", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCustomer));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -1180,22 +1405,24 @@ public class OrderApiDiffblueTest {
     persistableCustomer.setRepeatPassword("iloveyou");
     persistableCustomer.setStoreCode("Store Code");
     persistableCustomer.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableCustomer);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/orders/{id}/customer", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCustomer));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -1278,21 +1505,29 @@ public class OrderApiDiffblueTest {
     persistableCustomer.setRepeatPassword("iloveyou");
     persistableCustomer.setStoreCode("Store Code");
     persistableCustomer.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableCustomer);
+
+    MockHttpServletRequestBuilder patchResult =
+        MockMvcRequestBuilders.patch(
+            "/api/v1/private/orders/{id}/customer", "Uri Vars", "Uri Vars");
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.patch("/api/v1/private/orders/{id}/customer", "Uri Vars", "Uri Vars")
+        patchResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCustomer));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
                         + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
@@ -1379,18 +1614,22 @@ public class OrderApiDiffblueTest {
     persistableCustomer.setRepeatPassword("iloveyou");
     persistableCustomer.setStoreCode("Store Code");
     persistableCustomer.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableCustomer);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/orders/{id}/customer", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCustomer));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -1410,22 +1649,23 @@ public class OrderApiDiffblueTest {
         .when(authorizationUtils)
         .authorizeUser(
             Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
+
     MockHttpServletRequestBuilder contentTypeResult =
         MockMvcRequestBuilders.put("/api/v1/private/orders/{id}/status", 1L)
             .contentType(MediaType.APPLICATION_JSON);
+
     MockHttpServletRequestBuilder requestBuilder =
-        contentTypeResult.content(new ObjectMapper().writeValueAsString("foo"));
+        contentTypeResult.content(
+            JsonMapper.builder().findAndAddModules().build().writeValueAsString("foo"));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -1446,21 +1686,22 @@ public class OrderApiDiffblueTest {
             Mockito.<String>any(), Mockito.<List<String>>any(), Mockito.<MerchantStore>any());
     when(orderService.getOrder(Mockito.<Long>any(), Mockito.<MerchantStore>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder contentTypeResult =
         MockMvcRequestBuilders.put("/api/v1/private/orders/{id}/status", 1L)
             .contentType(MediaType.APPLICATION_JSON);
+
     MockHttpServletRequestBuilder requestBuilder =
-        contentTypeResult.content(new ObjectMapper().writeValueAsString("foo"));
+        contentTypeResult.content(
+            JsonMapper.builder().findAndAddModules().build().writeValueAsString("foo"));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(orderApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 }

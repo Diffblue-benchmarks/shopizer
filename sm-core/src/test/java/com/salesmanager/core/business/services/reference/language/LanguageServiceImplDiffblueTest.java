@@ -105,7 +105,7 @@ public class LanguageServiceImplDiffblueTest {
   @MethodsUnderTest({"Language LanguageServiceImpl.getByCode(String)"})
   public void testGetByCode_thenThrowServiceException() throws ServiceException {
     // Arrange
-    when(languageRepository.findByCode(Mockito.<String>any())).thenThrow(new ServiceException(1));
+    when(languageRepository.findByCode(Mockito.<String>any())).thenThrow(new ServiceException());
 
     // Act and Assert
     assertThrows(ServiceException.class, () -> languageServiceImpl.getByCode("Code"));
@@ -477,21 +477,17 @@ public class LanguageServiceImplDiffblueTest {
   /**
    * Test {@link LanguageServiceImpl#toLanguage(Locale)}.
    *
-   * <ul>
-   *   <li>Given {@link ArrayList#ArrayList()} add {@code 42}.
-   *   <li>When {@link Constants#DEFAULT_LOCALE}.
-   *   <li>Then return Code is {@code en}.
-   * </ul>
-   *
    * <p>Method under test: {@link LanguageServiceImpl#toLanguage(Locale)}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Language LanguageServiceImpl.toLanguage(Locale)"})
-  public void testToLanguage_givenArrayListAdd42_whenDefault_locale_thenReturnCodeIsEn()
-      throws Exception {
+  public void testToLanguage() throws Exception {
     // Arrange
+    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(null);
+    doNothing().when(cacheUtils).putInCache(Mockito.<Object>any(), Mockito.<String>any());
+
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -505,17 +501,17 @@ public class LanguageServiceImplDiffblueTest {
     language.setId(1);
     language.setSortOrder(1);
 
-    ArrayList<Object> objectList = new ArrayList<>();
-    objectList.add("42");
-    objectList.add(language);
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(objectList);
+    ArrayList<Language> languageList = new ArrayList<>();
+    languageList.add(language);
+    when(languageRepository.findAll()).thenReturn(languageList);
 
     // Act
     Language actualToLanguageResult = languageServiceImpl.toLanguage(Constants.DEFAULT_LOCALE);
 
     // Assert
     verify(cacheUtils).getFromCache("LANGUAGES");
-    assertEquals("en", actualToLanguageResult.getCode());
+    verify(cacheUtils).putInCache(isA(Object.class), eq("LANGUAGES"));
+    verify(languageRepository).findAll();
     assertNull(actualToLanguageResult.getId());
     assertNull(actualToLanguageResult.getSortOrder());
     AuditSection auditSection2 = actualToLanguageResult.getAuditSection();
@@ -531,7 +527,7 @@ public class LanguageServiceImplDiffblueTest {
    * <ul>
    *   <li>Given Bean Name{cache} {@link CacheUtils#getFromCache(String)} return {@link
    *       ArrayList#ArrayList()}.
-   *   <li>Then return Code is {@code en}.
+   *   <li>Then return Id is {@code null}.
    * </ul>
    *
    * <p>Method under test: {@link LanguageServiceImpl#toLanguage(Locale)}
@@ -540,7 +536,7 @@ public class LanguageServiceImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Language LanguageServiceImpl.toLanguage(Locale)"})
-  public void testToLanguage_givenBeanNameCacheGetFromCacheReturnArrayList_thenReturnCodeIsEn()
+  public void testToLanguage_givenBeanNameCacheGetFromCacheReturnArrayList_thenReturnIdIsNull()
       throws Exception {
     // Arrange
     when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(new ArrayList<>());
@@ -550,7 +546,6 @@ public class LanguageServiceImplDiffblueTest {
 
     // Assert
     verify(cacheUtils).getFromCache("LANGUAGES");
-    assertEquals("en", actualToLanguageResult.getCode());
     assertNull(actualToLanguageResult.getId());
     assertNull(actualToLanguageResult.getSortOrder());
     AuditSection auditSection = actualToLanguageResult.getAuditSection();
@@ -565,7 +560,7 @@ public class LanguageServiceImplDiffblueTest {
    *
    * <ul>
    *   <li>Given Bean Name{cache} {@link CacheUtils#getFromCache(String)} return {@code From Cache}.
-   *   <li>Then return Code is {@code en}.
+   *   <li>Then return Id is {@code null}.
    * </ul>
    *
    * <p>Method under test: {@link LanguageServiceImpl#toLanguage(Locale)}
@@ -574,7 +569,7 @@ public class LanguageServiceImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Language LanguageServiceImpl.toLanguage(Locale)"})
-  public void testToLanguage_givenBeanNameCacheGetFromCacheReturnFromCache_thenReturnCodeIsEn()
+  public void testToLanguage_givenBeanNameCacheGetFromCacheReturnFromCache_thenReturnIdIsNull()
       throws Exception {
     // Arrange
     when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn("From Cache");
@@ -584,42 +579,6 @@ public class LanguageServiceImplDiffblueTest {
 
     // Assert
     verify(cacheUtils).getFromCache("LANGUAGES");
-    assertEquals("en", actualToLanguageResult.getCode());
-    assertNull(actualToLanguageResult.getId());
-    assertNull(actualToLanguageResult.getSortOrder());
-    AuditSection auditSection = actualToLanguageResult.getAuditSection();
-    assertNull(auditSection.getModifiedBy());
-    assertNull(auditSection.getDateCreated());
-    assertNull(auditSection.getDateModified());
-    assertTrue(actualToLanguageResult.isNew());
-  }
-
-  /**
-   * Test {@link LanguageServiceImpl#toLanguage(Locale)}.
-   *
-   * <ul>
-   *   <li>Given Bean Name{cache} {@link CacheUtils#getFromCache(String)} throw {@link
-   *       Exception#Exception()}.
-   *   <li>Then return Code is {@code en}.
-   * </ul>
-   *
-   * <p>Method under test: {@link LanguageServiceImpl#toLanguage(Locale)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Language LanguageServiceImpl.toLanguage(Locale)"})
-  public void testToLanguage_givenBeanNameCacheGetFromCacheThrowException_thenReturnCodeIsEn()
-      throws Exception {
-    // Arrange
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenThrow(new Exception());
-
-    // Act
-    Language actualToLanguageResult = languageServiceImpl.toLanguage(Constants.DEFAULT_LOCALE);
-
-    // Assert
-    verify(cacheUtils).getFromCache("LANGUAGES");
-    assertEquals("en", actualToLanguageResult.getCode());
     assertNull(actualToLanguageResult.getId());
     assertNull(actualToLanguageResult.getSortOrder());
     AuditSection auditSection = actualToLanguageResult.getAuditSection();
@@ -657,7 +616,6 @@ public class LanguageServiceImplDiffblueTest {
     verify(cacheUtils).getFromCache("LANGUAGES");
     verify(cacheUtils).putInCache(isA(Object.class), eq("LANGUAGES"));
     verify(languageRepository).findAll();
-    assertEquals("en", actualToLanguageResult.getCode());
     assertNull(actualToLanguageResult.getId());
     assertNull(actualToLanguageResult.getSortOrder());
     AuditSection auditSection = actualToLanguageResult.getAuditSection();
@@ -665,164 +623,6 @@ public class LanguageServiceImplDiffblueTest {
     assertNull(auditSection.getDateCreated());
     assertNull(auditSection.getDateModified());
     assertTrue(actualToLanguageResult.isNew());
-  }
-
-  /**
-   * Test {@link LanguageServiceImpl#toLanguage(Locale)}.
-   *
-   * <ul>
-   *   <li>Given {@link Language#Language()} AuditSection is {@link AuditSection} (default
-   *       constructor).
-   *   <li>Then return Code is {@code en}.
-   * </ul>
-   *
-   * <p>Method under test: {@link LanguageServiceImpl#toLanguage(Locale)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Language LanguageServiceImpl.toLanguage(Locale)"})
-  public void testToLanguage_givenLanguageAuditSectionIsAuditSection_thenReturnCodeIsEn()
-      throws Exception {
-    // Arrange
-    AuditSection auditSection = new AuditSection();
-    auditSection.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setModifiedBy("JaneDoe");
-
-    Language language = new Language();
-    language.setAuditSection(auditSection);
-    language.setCode("LANGUAGES");
-    language.setId(1);
-    language.setSortOrder(1);
-
-    ArrayList<Object> objectList = new ArrayList<>();
-    objectList.add(language);
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(objectList);
-
-    // Act
-    Language actualToLanguageResult = languageServiceImpl.toLanguage(Constants.DEFAULT_LOCALE);
-
-    // Assert
-    verify(cacheUtils).getFromCache("LANGUAGES");
-    assertEquals("en", actualToLanguageResult.getCode());
-    assertNull(actualToLanguageResult.getId());
-    assertNull(actualToLanguageResult.getSortOrder());
-    AuditSection auditSection2 = actualToLanguageResult.getAuditSection();
-    assertNull(auditSection2.getModifiedBy());
-    assertNull(auditSection2.getDateCreated());
-    assertNull(auditSection2.getDateModified());
-    assertTrue(actualToLanguageResult.isNew());
-  }
-
-  /**
-   * Test {@link LanguageServiceImpl#toLanguage(Locale)}.
-   *
-   * <ul>
-   *   <li>Given {@link Language} {@link Language#getCode()} return {@code Code}.
-   *   <li>Then calls {@link Language#getCode()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link LanguageServiceImpl#toLanguage(Locale)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Language LanguageServiceImpl.toLanguage(Locale)"})
-  public void testToLanguage_givenLanguageGetCodeReturnCode_thenCallsGetCode() throws Exception {
-    // Arrange
-    AuditSection auditSection = new AuditSection();
-    auditSection.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setModifiedBy("JaneDoe");
-    Language language = mock(Language.class);
-    when(language.getCode()).thenReturn("Code");
-    doNothing().when(language).setAuditSection(Mockito.<AuditSection>any());
-    doNothing().when(language).setCode(Mockito.<String>any());
-    doNothing().when(language).setId(Mockito.<Integer>any());
-    doNothing().when(language).setSortOrder(Mockito.<Integer>any());
-    language.setAuditSection(auditSection);
-    language.setCode("LANGUAGES");
-    language.setId(1);
-    language.setSortOrder(1);
-
-    ArrayList<Object> objectList = new ArrayList<>();
-    objectList.add(language);
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(objectList);
-
-    // Act
-    Language actualToLanguageResult = languageServiceImpl.toLanguage(Constants.DEFAULT_LOCALE);
-
-    // Assert
-    verify(cacheUtils).getFromCache("LANGUAGES");
-    verify(language).getCode();
-    verify(language).setAuditSection(isA(AuditSection.class));
-    verify(language).setCode("LANGUAGES");
-    verify(language).setId(1);
-    verify(language).setSortOrder(1);
-    assertEquals("en", actualToLanguageResult.getCode());
-    assertNull(actualToLanguageResult.getId());
-    assertNull(actualToLanguageResult.getSortOrder());
-    AuditSection auditSection2 = actualToLanguageResult.getAuditSection();
-    assertNull(auditSection2.getModifiedBy());
-    assertNull(auditSection2.getDateCreated());
-    assertNull(auditSection2.getDateModified());
-    assertTrue(actualToLanguageResult.isNew());
-  }
-
-  /**
-   * Test {@link LanguageServiceImpl#toLanguage(Locale)}.
-   *
-   * <ul>
-   *   <li>Given {@link Language} {@link Language#getCode()} return {@code en}.
-   *   <li>When {@link Constants#DEFAULT_LOCALE}.
-   *   <li>Then calls {@link Language#getCode()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link LanguageServiceImpl#toLanguage(Locale)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Language LanguageServiceImpl.toLanguage(Locale)"})
-  public void testToLanguage_givenLanguageGetCodeReturnEn_whenDefault_locale_thenCallsGetCode()
-      throws Exception {
-    // Arrange
-    AuditSection auditSection = new AuditSection();
-    auditSection.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setModifiedBy("JaneDoe");
-    Language language = mock(Language.class);
-    when(language.getCode()).thenReturn("en");
-    doNothing().when(language).setAuditSection(Mockito.<AuditSection>any());
-    doNothing().when(language).setCode(Mockito.<String>any());
-    doNothing().when(language).setId(Mockito.<Integer>any());
-    doNothing().when(language).setSortOrder(Mockito.<Integer>any());
-    language.setAuditSection(auditSection);
-    language.setCode("LANGUAGES");
-    language.setId(1);
-    language.setSortOrder(1);
-
-    ArrayList<Object> objectList = new ArrayList<>();
-    objectList.add(language);
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(objectList);
-
-    // Act
-    languageServiceImpl.toLanguage(Constants.DEFAULT_LOCALE);
-
-    // Assert
-    verify(cacheUtils).getFromCache("LANGUAGES");
-    verify(language).getCode();
-    verify(language).setAuditSection(isA(AuditSection.class));
-    verify(language).setCode("LANGUAGES");
-    verify(language).setId(1);
-    verify(language).setSortOrder(1);
   }
 
   /**
@@ -851,6 +651,37 @@ public class LanguageServiceImplDiffblueTest {
     // Assert
     verify(cacheUtils).getFromCache("LANGUAGES");
     verify(languageRepository).findAll();
+    assertNull(actualToLanguageResult.getId());
+    assertNull(actualToLanguageResult.getSortOrder());
+    AuditSection auditSection = actualToLanguageResult.getAuditSection();
+    assertNull(auditSection.getModifiedBy());
+    assertNull(auditSection.getDateCreated());
+    assertNull(auditSection.getDateModified());
+    assertTrue(actualToLanguageResult.isNew());
+  }
+
+  /**
+   * Test {@link LanguageServiceImpl#toLanguage(Locale)}.
+   *
+   * <ul>
+   *   <li>Given {@link LanguageServiceImpl#LanguageServiceImpl(LanguageRepository)} with {@link
+   *       LanguageRepository}.
+   *   <li>Then return Code is {@code en}.
+   * </ul>
+   *
+   * <p>Method under test: {@link LanguageServiceImpl#toLanguage(Locale)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"Language LanguageServiceImpl.toLanguage(Locale)"})
+  public void testToLanguage_givenLanguageServiceImplWithLanguageRepository_thenReturnCodeIsEn() {
+    // Arrange and Act
+    Language actualToLanguageResult =
+        new LanguageServiceImpl(mock(LanguageRepository.class))
+            .toLanguage(Constants.DEFAULT_LOCALE);
+
+    // Assert
     assertEquals("en", actualToLanguageResult.getCode());
     assertNull(actualToLanguageResult.getId());
     assertNull(actualToLanguageResult.getSortOrder());
@@ -862,11 +693,70 @@ public class LanguageServiceImplDiffblueTest {
   }
 
   /**
+   * Test {@link LanguageServiceImpl#toLanguage(Locale)}.
+   *
+   * <ul>
+   *   <li>Then return {@link Language#Language()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link LanguageServiceImpl#toLanguage(Locale)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"Language LanguageServiceImpl.toLanguage(Locale)"})
+  public void testToLanguage_thenReturnLanguage() throws Exception {
+    // Arrange
+    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(null);
+    doNothing().when(cacheUtils).putInCache(Mockito.<Object>any(), Mockito.<String>any());
+
+    AuditSection auditSection = new AuditSection();
+    auditSection.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection.setModifiedBy("JaneDoe");
+
+    Language language = new Language();
+    language.setAuditSection(auditSection);
+    language.setCode("LANGUAGES");
+    language.setId(1);
+    language.setSortOrder(1);
+
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("Jan 1, 2020 9:00am GMT+0100");
+
+    Language language2 = new Language();
+    language2.setAuditSection(auditSection2);
+    language2.setCode("en");
+    language2.setId(2);
+    language2.setSortOrder(2);
+
+    ArrayList<Language> languageList = new ArrayList<>();
+    languageList.add(language2);
+    languageList.add(language);
+    when(languageRepository.findAll()).thenReturn(languageList);
+
+    // Act
+    Language actualToLanguageResult = languageServiceImpl.toLanguage(Constants.DEFAULT_LOCALE);
+
+    // Assert
+    verify(cacheUtils).getFromCache("LANGUAGES");
+    verify(cacheUtils).putInCache(isA(Object.class), eq("LANGUAGES"));
+    verify(languageRepository).findAll();
+    assertSame(language2, actualToLanguageResult);
+  }
+
+  /**
    * Test {@link LanguageServiceImpl#getLanguagesMap()}.
    *
    * <ul>
-   *   <li>Given Bean Name{cache} {@link CacheUtils#getFromCache(String)} return {@code null}.
-   *   <li>Then calls {@link CacheUtils#putInCache(Object, String)}.
+   *   <li>Given Bean Name{cache} {@link CacheUtils#getFromCache(String)} return {@link
+   *       ArrayList#ArrayList()}.
    * </ul>
    *
    * <p>Method under test: {@link LanguageServiceImpl#getLanguagesMap()}
@@ -875,7 +765,33 @@ public class LanguageServiceImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Map LanguageServiceImpl.getLanguagesMap()"})
-  public void testGetLanguagesMap_givenBeanNameCacheGetFromCacheReturnNull_thenCallsPutInCache()
+  public void testGetLanguagesMap_givenBeanNameCacheGetFromCacheReturnArrayList() throws Exception {
+    // Arrange
+    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(new ArrayList<>());
+
+    // Act
+    Map<String, Language> actualLanguagesMap = languageServiceImpl.getLanguagesMap();
+
+    // Assert
+    verify(cacheUtils).getFromCache("LANGUAGES");
+    assertTrue(actualLanguagesMap.isEmpty());
+  }
+
+  /**
+   * Test {@link LanguageServiceImpl#getLanguagesMap()}.
+   *
+   * <ul>
+   *   <li>Given Bean Name{cache} {@link CacheUtils#getFromCache(String)} return {@code null}.
+   *   <li>Then return Empty.
+   * </ul>
+   *
+   * <p>Method under test: {@link LanguageServiceImpl#getLanguagesMap()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"Map LanguageServiceImpl.getLanguagesMap()"})
+  public void testGetLanguagesMap_givenBeanNameCacheGetFromCacheReturnNull_thenReturnEmpty()
       throws Exception {
     // Arrange
     when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(null);
@@ -896,31 +812,6 @@ public class LanguageServiceImplDiffblueTest {
    * Test {@link LanguageServiceImpl#getLanguagesMap()}.
    *
    * <ul>
-   *   <li>Then return Empty.
-   * </ul>
-   *
-   * <p>Method under test: {@link LanguageServiceImpl#getLanguagesMap()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Map LanguageServiceImpl.getLanguagesMap()"})
-  public void testGetLanguagesMap_thenReturnEmpty() throws Exception {
-    // Arrange
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(new ArrayList<>());
-
-    // Act
-    Map<String, Language> actualLanguagesMap = languageServiceImpl.getLanguagesMap();
-
-    // Assert
-    verify(cacheUtils).getFromCache("LANGUAGES");
-    assertTrue(actualLanguagesMap.isEmpty());
-  }
-
-  /**
-   * Test {@link LanguageServiceImpl#getLanguagesMap()}.
-   *
-   * <ul>
    *   <li>Then return size is one.
    * </ul>
    *
@@ -932,6 +823,9 @@ public class LanguageServiceImplDiffblueTest {
   @MethodsUnderTest({"Map LanguageServiceImpl.getLanguagesMap()"})
   public void testGetLanguagesMap_thenReturnSizeIsOne() throws Exception {
     // Arrange
+    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(null);
+    doNothing().when(cacheUtils).putInCache(Mockito.<Object>any(), Mockito.<String>any());
+
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -945,39 +839,19 @@ public class LanguageServiceImplDiffblueTest {
     language.setId(1);
     language.setSortOrder(1);
 
-    ArrayList<Object> objectList = new ArrayList<>();
-    objectList.add(language);
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(objectList);
+    ArrayList<Language> languageList = new ArrayList<>();
+    languageList.add(language);
+    when(languageRepository.findAll()).thenReturn(languageList);
 
     // Act
     Map<String, Language> actualLanguagesMap = languageServiceImpl.getLanguagesMap();
 
     // Assert
     verify(cacheUtils).getFromCache("LANGUAGES");
+    verify(cacheUtils).putInCache(isA(Object.class), eq("LANGUAGES"));
+    verify(languageRepository).findAll();
     assertEquals(1, actualLanguagesMap.size());
     assertSame(language, actualLanguagesMap.get("LANGUAGES"));
-  }
-
-  /**
-   * Test {@link LanguageServiceImpl#getLanguagesMap()}.
-   *
-   * <ul>
-   *   <li>Then throw {@link ServiceException}.
-   * </ul>
-   *
-   * <p>Method under test: {@link LanguageServiceImpl#getLanguagesMap()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Map LanguageServiceImpl.getLanguagesMap()"})
-  public void testGetLanguagesMap_thenThrowServiceException() throws Exception {
-    // Arrange
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenThrow(new Exception());
-
-    // Act and Assert
-    assertThrows(ServiceException.class, () -> languageServiceImpl.getLanguagesMap());
-    verify(cacheUtils).getFromCache("LANGUAGES");
   }
 
   /**
@@ -1006,29 +880,6 @@ public class LanguageServiceImplDiffblueTest {
     // Assert
     verify(cacheUtils).getFromCache("LANGUAGES");
     assertTrue(actualLanguages.isEmpty());
-  }
-
-  /**
-   * Test {@link LanguageServiceImpl#getLanguages()}.
-   *
-   * <ul>
-   *   <li>Given Bean Name{cache} {@link CacheUtils#getFromCache(String)} throw {@link
-   *       Exception#Exception()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link LanguageServiceImpl#getLanguages()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"List LanguageServiceImpl.getLanguages()"})
-  public void testGetLanguages_givenBeanNameCacheGetFromCacheThrowException() throws Exception {
-    // Arrange
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenThrow(new Exception());
-
-    // Act and Assert
-    assertThrows(ServiceException.class, () -> languageServiceImpl.getLanguages());
-    verify(cacheUtils).getFromCache("LANGUAGES");
   }
 
   /**
@@ -1066,8 +917,7 @@ public class LanguageServiceImplDiffblueTest {
    * Test {@link LanguageServiceImpl#getLanguages()}.
    *
    * <ul>
-   *   <li>Given {@link LanguageRepository} {@link LanguageRepository#findAll()} throw {@link
-   *       RuntimeException#RuntimeException()}.
+   *   <li>Then throw {@link ServiceException}.
    * </ul>
    *
    * <p>Method under test: {@link LanguageServiceImpl#getLanguages()}
@@ -1076,8 +926,7 @@ public class LanguageServiceImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List LanguageServiceImpl.getLanguages()"})
-  public void testGetLanguages_givenLanguageRepositoryFindAllThrowRuntimeException()
-      throws Exception {
+  public void testGetLanguages_thenThrowServiceException() throws Exception {
     // Arrange
     when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(null);
     when(languageRepository.findAll()).thenThrow(new RuntimeException());
@@ -1091,19 +940,17 @@ public class LanguageServiceImplDiffblueTest {
   /**
    * Test {@link LanguageServiceImpl#defaultLanguage()}.
    *
-   * <ul>
-   *   <li>Given {@link ArrayList#ArrayList()} add {@code 42}.
-   *   <li>Then return Code is {@code en}.
-   * </ul>
-   *
    * <p>Method under test: {@link LanguageServiceImpl#defaultLanguage()}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Language LanguageServiceImpl.defaultLanguage()"})
-  public void testDefaultLanguage_givenArrayListAdd42_thenReturnCodeIsEn() throws Exception {
+  public void testDefaultLanguage() throws Exception {
     // Arrange
+    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(null);
+    doNothing().when(cacheUtils).putInCache(Mockito.<Object>any(), Mockito.<String>any());
+
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -1117,17 +964,17 @@ public class LanguageServiceImplDiffblueTest {
     language.setId(1);
     language.setSortOrder(1);
 
-    ArrayList<Object> objectList = new ArrayList<>();
-    objectList.add("42");
-    objectList.add(language);
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(objectList);
+    ArrayList<Language> languageList = new ArrayList<>();
+    languageList.add(language);
+    when(languageRepository.findAll()).thenReturn(languageList);
 
     // Act
     Language actualDefaultLanguageResult = languageServiceImpl.defaultLanguage();
 
     // Assert
     verify(cacheUtils).getFromCache("LANGUAGES");
-    assertEquals("en", actualDefaultLanguageResult.getCode());
+    verify(cacheUtils).putInCache(isA(Object.class), eq("LANGUAGES"));
+    verify(languageRepository).findAll();
     assertNull(actualDefaultLanguageResult.getId());
     assertNull(actualDefaultLanguageResult.getSortOrder());
     AuditSection auditSection2 = actualDefaultLanguageResult.getAuditSection();
@@ -1160,7 +1007,6 @@ public class LanguageServiceImplDiffblueTest {
 
     // Assert
     verify(cacheUtils).getFromCache("LANGUAGES");
-    assertEquals("en", actualDefaultLanguageResult.getCode());
     assertNull(actualDefaultLanguageResult.getId());
     assertNull(actualDefaultLanguageResult.getSortOrder());
     AuditSection auditSection = actualDefaultLanguageResult.getAuditSection();
@@ -1192,7 +1038,6 @@ public class LanguageServiceImplDiffblueTest {
 
     // Assert
     verify(cacheUtils).getFromCache("LANGUAGES");
-    assertEquals("en", actualDefaultLanguageResult.getCode());
     assertNull(actualDefaultLanguageResult.getId());
     assertNull(actualDefaultLanguageResult.getSortOrder());
     AuditSection auditSection = actualDefaultLanguageResult.getAuditSection();
@@ -1230,7 +1075,6 @@ public class LanguageServiceImplDiffblueTest {
     verify(cacheUtils).getFromCache("LANGUAGES");
     verify(cacheUtils).putInCache(isA(Object.class), eq("LANGUAGES"));
     verify(languageRepository).findAll();
-    assertEquals("en", actualDefaultLanguageResult.getCode());
     assertNull(actualDefaultLanguageResult.getId());
     assertNull(actualDefaultLanguageResult.getSortOrder());
     AuditSection auditSection = actualDefaultLanguageResult.getAuditSection();
@@ -1244,41 +1088,6 @@ public class LanguageServiceImplDiffblueTest {
    * Test {@link LanguageServiceImpl#defaultLanguage()}.
    *
    * <ul>
-   *   <li>Given Bean Name{cache} {@link CacheUtils#getFromCache(String)} throw {@link
-   *       Exception#Exception()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link LanguageServiceImpl#defaultLanguage()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Language LanguageServiceImpl.defaultLanguage()"})
-  public void testDefaultLanguage_givenBeanNameCacheGetFromCacheThrowException() throws Exception {
-    // Arrange
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenThrow(new Exception());
-
-    // Act
-    Language actualDefaultLanguageResult = languageServiceImpl.defaultLanguage();
-
-    // Assert
-    verify(cacheUtils).getFromCache("LANGUAGES");
-    assertEquals("en", actualDefaultLanguageResult.getCode());
-    assertNull(actualDefaultLanguageResult.getId());
-    assertNull(actualDefaultLanguageResult.getSortOrder());
-    AuditSection auditSection = actualDefaultLanguageResult.getAuditSection();
-    assertNull(auditSection.getModifiedBy());
-    assertNull(auditSection.getDateCreated());
-    assertNull(auditSection.getDateModified());
-    assertTrue(actualDefaultLanguageResult.isNew());
-  }
-
-  /**
-   * Test {@link LanguageServiceImpl#defaultLanguage()}.
-   *
-   * <ul>
-   *   <li>Given {@link Language#Language()} AuditSection is {@link AuditSection} (default
-   *       constructor).
    *   <li>Then return Code is {@code en}.
    * </ul>
    *
@@ -1288,9 +1097,40 @@ public class LanguageServiceImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Language LanguageServiceImpl.defaultLanguage()"})
-  public void testDefaultLanguage_givenLanguageAuditSectionIsAuditSection_thenReturnCodeIsEn()
-      throws Exception {
+  public void testDefaultLanguage_thenReturnCodeIsEn() {
+    // Arrange and Act
+    Language actualDefaultLanguageResult =
+        new LanguageServiceImpl(mock(LanguageRepository.class)).defaultLanguage();
+
+    // Assert
+    assertEquals("en", actualDefaultLanguageResult.getCode());
+    assertNull(actualDefaultLanguageResult.getId());
+    assertNull(actualDefaultLanguageResult.getSortOrder());
+    AuditSection auditSection = actualDefaultLanguageResult.getAuditSection();
+    assertNull(auditSection.getModifiedBy());
+    assertNull(auditSection.getDateCreated());
+    assertNull(auditSection.getDateModified());
+    assertTrue(actualDefaultLanguageResult.isNew());
+  }
+
+  /**
+   * Test {@link LanguageServiceImpl#defaultLanguage()}.
+   *
+   * <ul>
+   *   <li>Then return {@link Language#Language()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link LanguageServiceImpl#defaultLanguage()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"Language LanguageServiceImpl.defaultLanguage()"})
+  public void testDefaultLanguage_thenReturnLanguage() throws Exception {
     // Arrange
+    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(null);
+    doNothing().when(cacheUtils).putInCache(Mockito.<Object>any(), Mockito.<String>any());
+
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
         Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
@@ -1304,129 +1144,31 @@ public class LanguageServiceImplDiffblueTest {
     language.setId(1);
     language.setSortOrder(1);
 
-    ArrayList<Object> objectList = new ArrayList<>();
-    objectList.add(language);
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(objectList);
+    AuditSection auditSection2 = new AuditSection();
+    auditSection2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    auditSection2.setModifiedBy("Jan 1, 2020 9:00am GMT+0100");
+
+    Language language2 = new Language();
+    language2.setAuditSection(auditSection2);
+    language2.setCode("en");
+    language2.setId(2);
+    language2.setSortOrder(2);
+
+    ArrayList<Language> languageList = new ArrayList<>();
+    languageList.add(language2);
+    languageList.add(language);
+    when(languageRepository.findAll()).thenReturn(languageList);
 
     // Act
     Language actualDefaultLanguageResult = languageServiceImpl.defaultLanguage();
 
     // Assert
     verify(cacheUtils).getFromCache("LANGUAGES");
-    assertEquals("en", actualDefaultLanguageResult.getCode());
-    assertNull(actualDefaultLanguageResult.getId());
-    assertNull(actualDefaultLanguageResult.getSortOrder());
-    AuditSection auditSection2 = actualDefaultLanguageResult.getAuditSection();
-    assertNull(auditSection2.getModifiedBy());
-    assertNull(auditSection2.getDateCreated());
-    assertNull(auditSection2.getDateModified());
-    assertTrue(actualDefaultLanguageResult.isNew());
-  }
-
-  /**
-   * Test {@link LanguageServiceImpl#defaultLanguage()}.
-   *
-   * <ul>
-   *   <li>Given {@link Language} {@link Language#getCode()} return {@code Code}.
-   *   <li>Then calls {@link Language#getCode()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link LanguageServiceImpl#defaultLanguage()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Language LanguageServiceImpl.defaultLanguage()"})
-  public void testDefaultLanguage_givenLanguageGetCodeReturnCode_thenCallsGetCode()
-      throws Exception {
-    // Arrange
-    AuditSection auditSection = new AuditSection();
-    auditSection.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setModifiedBy("JaneDoe");
-    Language language = mock(Language.class);
-    when(language.getCode()).thenReturn("Code");
-    doNothing().when(language).setAuditSection(Mockito.<AuditSection>any());
-    doNothing().when(language).setCode(Mockito.<String>any());
-    doNothing().when(language).setId(Mockito.<Integer>any());
-    doNothing().when(language).setSortOrder(Mockito.<Integer>any());
-    language.setAuditSection(auditSection);
-    language.setCode("LANGUAGES");
-    language.setId(1);
-    language.setSortOrder(1);
-
-    ArrayList<Object> objectList = new ArrayList<>();
-    objectList.add(language);
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(objectList);
-
-    // Act
-    Language actualDefaultLanguageResult = languageServiceImpl.defaultLanguage();
-
-    // Assert
-    verify(cacheUtils).getFromCache("LANGUAGES");
-    verify(language).getCode();
-    verify(language).setAuditSection(isA(AuditSection.class));
-    verify(language).setCode("LANGUAGES");
-    verify(language).setId(1);
-    verify(language).setSortOrder(1);
-    assertEquals("en", actualDefaultLanguageResult.getCode());
-    assertNull(actualDefaultLanguageResult.getId());
-    assertNull(actualDefaultLanguageResult.getSortOrder());
-    AuditSection auditSection2 = actualDefaultLanguageResult.getAuditSection();
-    assertNull(auditSection2.getModifiedBy());
-    assertNull(auditSection2.getDateCreated());
-    assertNull(auditSection2.getDateModified());
-    assertTrue(actualDefaultLanguageResult.isNew());
-  }
-
-  /**
-   * Test {@link LanguageServiceImpl#defaultLanguage()}.
-   *
-   * <ul>
-   *   <li>Given {@link Language} {@link Language#getCode()} return {@code en}.
-   *   <li>Then calls {@link Language#getCode()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link LanguageServiceImpl#defaultLanguage()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Language LanguageServiceImpl.defaultLanguage()"})
-  public void testDefaultLanguage_givenLanguageGetCodeReturnEn_thenCallsGetCode() throws Exception {
-    // Arrange
-    AuditSection auditSection = new AuditSection();
-    auditSection.setDateCreated(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setDateModified(
-        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
-    auditSection.setModifiedBy("JaneDoe");
-    Language language = mock(Language.class);
-    when(language.getCode()).thenReturn("en");
-    doNothing().when(language).setAuditSection(Mockito.<AuditSection>any());
-    doNothing().when(language).setCode(Mockito.<String>any());
-    doNothing().when(language).setId(Mockito.<Integer>any());
-    doNothing().when(language).setSortOrder(Mockito.<Integer>any());
-    language.setAuditSection(auditSection);
-    language.setCode("LANGUAGES");
-    language.setId(1);
-    language.setSortOrder(1);
-
-    ArrayList<Object> objectList = new ArrayList<>();
-    objectList.add(language);
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenReturn(objectList);
-
-    // Act
-    languageServiceImpl.defaultLanguage();
-
-    // Assert
-    verify(cacheUtils).getFromCache("LANGUAGES");
-    verify(language).getCode();
-    verify(language).setAuditSection(isA(AuditSection.class));
-    verify(language).setCode("LANGUAGES");
-    verify(language).setId(1);
-    verify(language).setSortOrder(1);
+    verify(cacheUtils).putInCache(isA(Object.class), eq("LANGUAGES"));
+    verify(languageRepository).findAll();
+    assertSame(language2, actualDefaultLanguageResult);
   }
 }

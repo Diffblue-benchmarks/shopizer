@@ -1925,8 +1925,12 @@ public class ProductPriceUtilsDiffblueTest {
     store.setWeightunitcode("42");
     store.setZone(zone3);
 
-    // Act and Assert
-    assertEquals("2.30", productPriceUtils.getAdminFormatedAmount(store, new BigDecimal("2.3")));
+    // Act
+    String actualAdminFormatedAmount =
+        productPriceUtils.getAdminFormatedAmount(store, new BigDecimal("2.3"));
+
+    // Assert
+    assertEquals("2.30", actualAdminFormatedAmount);
   }
 
   /**

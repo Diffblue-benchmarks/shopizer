@@ -89,7 +89,6 @@ public class ProductOptionValueDiffblueTest {
     actualProductOptionValue.setId(1L);
     MockMultipartFile image =
         new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
-
     actualProductOptionValue.setImage(image);
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -595,8 +594,9 @@ public class ProductOptionValueDiffblueTest {
     productOptionValue.setCode("Code");
     productOptionValue.setDescriptions(new HashSet<>());
     productOptionValue.setId(1L);
-    productOptionValue.setImage(
-        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8"))));
+    MockMultipartFile image =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    productOptionValue.setImage(image);
     productOptionValue.setMerchantStore(merchantStore);
     productOptionValue.setProductOptionDisplayOnly(true);
     productOptionValue.setProductOptionValueImage("42");

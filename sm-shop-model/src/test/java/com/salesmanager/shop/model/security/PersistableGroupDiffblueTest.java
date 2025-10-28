@@ -12,13 +12,17 @@ public class PersistableGroupDiffblueTest {
   /**
    * Test {@link PersistableGroup#PersistableGroup()}.
    *
+   * <ul>
+   *   <li>Then return Name is {@code null}.
+   * </ul>
+   *
    * <p>Method under test: {@link PersistableGroup#PersistableGroup()}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
-  @MethodsUnderTest({"void PersistableGroup.<init>()"})
-  public void testNewPersistableGroup() {
+  @MethodsUnderTest({"void PersistableGroup.<init>()", "void PersistableGroup.<init>(String)"})
+  public void testNewPersistableGroup_thenReturnNameIsNull() {
     // Arrange and Act
     PersistableGroup actualPersistableGroup = new PersistableGroup();
 
@@ -30,13 +34,18 @@ public class PersistableGroupDiffblueTest {
   /**
    * Test {@link PersistableGroup#PersistableGroup(String)}.
    *
+   * <ul>
+   *   <li>When {@code Name}.
+   *   <li>Then return {@code Name}.
+   * </ul>
+   *
    * <p>Method under test: {@link PersistableGroup#PersistableGroup(String)}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
-  @MethodsUnderTest({"void PersistableGroup.<init>(String)"})
-  public void testNewPersistableGroup2() {
+  @MethodsUnderTest({"void PersistableGroup.<init>()", "void PersistableGroup.<init>(String)"})
+  public void testNewPersistableGroup_whenName_thenReturnName() {
     // Arrange and Act
     PersistableGroup actualPersistableGroup = new PersistableGroup("Name");
 

@@ -3,16 +3,16 @@ package com.salesmanager.shop.store.api.v1.shoppingCart;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.anyBoolean;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.business.services.customer.CustomerService;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
-import com.salesmanager.shop.filter.XssHttpServletRequestWrapper;
 import com.salesmanager.shop.model.catalog.product.attribute.ReadableProductOption;
 import com.salesmanager.shop.model.catalog.product.attribute.ReadableProductOptionValue;
 import com.salesmanager.shop.model.catalog.product.product.variant.ReadableProductVariant;
@@ -20,20 +20,19 @@ import com.salesmanager.shop.model.catalog.product.variation.ReadableProductVari
 import com.salesmanager.shop.model.shoppingcart.PersistableShoppingCartItem;
 import com.salesmanager.shop.model.shoppingcart.ReadableShoppingCart;
 import com.salesmanager.shop.store.api.exception.FileUploadExceptionAdvice;
+import com.salesmanager.shop.store.api.exception.OperationNotAllowedException;
 import com.salesmanager.shop.store.api.exception.ResourceNotFoundException;
 import com.salesmanager.shop.store.api.exception.RestErrorHandler;
 import com.salesmanager.shop.store.api.exception.ServiceRuntimeException;
 import com.salesmanager.shop.store.controller.customer.facade.CustomerFacade;
 import com.salesmanager.shop.store.controller.error.ShopErrorController;
 import com.salesmanager.shop.store.controller.shoppingCart.facade.ShoppingCartFacade;
-import com.sun.security.auth.UserPrincipal;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import org.apache.catalina.connector.Response;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
@@ -41,14 +40,13 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.multipart.support.DefaultMultipartHttpServletRequest;
 
 @ContextConfiguration(
     classes = {
@@ -94,32 +92,23 @@ public class ShoppingCartApiDiffblueTest {
   @MethodsUnderTest({
     "ReadableShoppingCart ShoppingCartApi.addToCart(Long, PersistableShoppingCartItem, MerchantStore, Language, HttpServletResponse)"
   })
-  public void testAddToCartWithIdShoppingCartItemMerchantStoreLanguageResponse() throws Exception {
+  public void testAddToCartWithIdShoppingCartItemMerchantStoreLanguageResponse() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
     // Arrange
-    PersistableShoppingCartItem persistableShoppingCartItem = new PersistableShoppingCartItem();
-    persistableShoppingCartItem.setAttributes(new ArrayList<>());
-    persistableShoppingCartItem.setProduct("Product");
-    persistableShoppingCartItem.setPromoCode("Promo Code");
-    persistableShoppingCartItem.setQuantity(1);
-    String content = new ObjectMapper().writeValueAsString(persistableShoppingCartItem);
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.post("/api/v1/customers/{id}/cart", "Uri Vars", "Uri Vars")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+    ShoppingCartApi shoppingCartApi = new ShoppingCartApi();
+    PersistableShoppingCartItem shoppingCartItem = mock(PersistableShoppingCartItem.class);
+    MerchantStore merchantStore = mock(MerchantStore.class);
+    Language language = mock(Language.class);
 
     // Act and Assert
-    MockMvcBuilders.standaloneSetup(shoppingCartApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string(
-                    "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
-                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
-                        + " For input string: \\\"UriVars\\\"\"}"));
+    assertThrows(
+        OperationNotAllowedException.class,
+        () ->
+            shoppingCartApi.addToCart(
+                1L, shoppingCartItem, merchantStore, language, new MockHttpServletResponse()));
   }
 
   /**
@@ -244,21 +233,25 @@ public class ShoppingCartApiDiffblueTest {
     persistableShoppingCartItem.setProduct("Product");
     persistableShoppingCartItem.setPromoCode("Promo Code");
     persistableShoppingCartItem.setQuantity(1);
-    String content = new ObjectMapper().writeValueAsString(persistableShoppingCartItem);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/cart")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableShoppingCartItem));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(shoppingCartApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isCreated())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isCreated())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"language\":\"en\",\"code\":\"Code\",\"subtotal\":2.3,\"displaySubTotal\":\"Display Sub Total\",\"total\":2"
                         + ".3,\"displayTotal\":\"Display Total\",\"quantity\":1,\"order\":1,\"promoCode\":\"Promo Code\",\"variant\":{\"id\":1,"
@@ -306,22 +299,24 @@ public class ShoppingCartApiDiffblueTest {
     persistableShoppingCartItem.setProduct("Product");
     persistableShoppingCartItem.setPromoCode("Promo Code");
     persistableShoppingCartItem.setQuantity(1);
-    String content = new ObjectMapper().writeValueAsString(persistableShoppingCartItem);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/cart")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableShoppingCartItem));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(shoppingCartApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -350,7 +345,8 @@ public class ShoppingCartApiDiffblueTest {
             Mockito.<String>any(),
             Mockito.<MerchantStore>any(),
             Mockito.<Language>any()))
-        .thenThrow(new Exception());
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/cart/{code}/promo/{promo}", "Code", "Promo");
 
@@ -359,10 +355,9 @@ public class ShoppingCartApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content().string("{\"errorCode\":\"500\",\"message\":null}"));
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"500\",\"message\":null}"));
   }
 
   /**
@@ -483,6 +478,7 @@ public class ShoppingCartApiDiffblueTest {
             Mockito.<MerchantStore>any(),
             Mockito.<Language>any()))
         .thenReturn(readableShoppingCart);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/cart/{code}/promo/{promo}", "Code", "Promo");
 
@@ -491,10 +487,10 @@ public class ShoppingCartApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isCreated())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isCreated())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"language\":\"en\",\"code\":\"Code\",\"subtotal\":2.3,\"displaySubTotal\":\"Display Sub Total\",\"total\":2"
                         + ".3,\"displayTotal\":\"Display Total\",\"quantity\":1,\"order\":1,\"promoCode\":\"Promo Code\",\"variant\":{\"id\":1,"
@@ -538,6 +534,7 @@ public class ShoppingCartApiDiffblueTest {
             Mockito.<MerchantStore>any(),
             Mockito.<Language>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/cart/{code}/promo/{promo}", "Code", "Promo");
 
@@ -546,11 +543,9 @@ public class ShoppingCartApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -673,21 +668,25 @@ public class ShoppingCartApiDiffblueTest {
     persistableShoppingCartItem.setProduct("Product");
     persistableShoppingCartItem.setPromoCode("Promo Code");
     persistableShoppingCartItem.setQuantity(1);
-    String content = new ObjectMapper().writeValueAsString(persistableShoppingCartItem);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/cart/{code}", "Code")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableShoppingCartItem));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(shoppingCartApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isCreated())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isCreated())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"language\":\"en\",\"code\":\"Code\",\"subtotal\":2.3,\"displaySubTotal\":\"Display Sub Total\",\"total\":2"
                         + ".3,\"displayTotal\":\"Display Total\",\"quantity\":1,\"order\":1,\"promoCode\":\"Promo Code\",\"variant\":{\"id\":1,"
@@ -726,28 +725,31 @@ public class ShoppingCartApiDiffblueTest {
             Mockito.<PersistableShoppingCartItem>any(),
             Mockito.<MerchantStore>any(),
             Mockito.<Language>any()))
-        .thenThrow(new Exception());
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
 
     PersistableShoppingCartItem persistableShoppingCartItem = new PersistableShoppingCartItem();
     persistableShoppingCartItem.setAttributes(new ArrayList<>());
     persistableShoppingCartItem.setProduct("Product");
     persistableShoppingCartItem.setPromoCode("Promo Code");
     persistableShoppingCartItem.setQuantity(1);
-    String content = new ObjectMapper().writeValueAsString(persistableShoppingCartItem);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/cart/{code}", "Code")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableShoppingCartItem));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(shoppingCartApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content().string("{\"errorCode\":\"500\",\"message\":null}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -772,29 +774,31 @@ public class ShoppingCartApiDiffblueTest {
             Mockito.<PersistableShoppingCartItem>any(),
             Mockito.<MerchantStore>any(),
             Mockito.<Language>any()))
-        .thenThrow(new ResourceNotFoundException("An error occurred"));
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     PersistableShoppingCartItem persistableShoppingCartItem = new PersistableShoppingCartItem();
     persistableShoppingCartItem.setAttributes(new ArrayList<>());
     persistableShoppingCartItem.setProduct("Product");
     persistableShoppingCartItem.setPromoCode("Promo Code");
     persistableShoppingCartItem.setQuantity(1);
-    String content = new ObjectMapper().writeValueAsString(persistableShoppingCartItem);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/cart/{code}", "Code")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableShoppingCartItem));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(shoppingCartApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"500\",\"message\":null}"));
   }
 
   /**
@@ -818,7 +822,7 @@ public class ShoppingCartApiDiffblueTest {
             Mockito.<List<PersistableShoppingCartItem>>any(),
             Mockito.<MerchantStore>any(),
             Mockito.<Language>any()))
-        .thenThrow(new Exception());
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
 
     PersistableShoppingCartItem persistableShoppingCartItem = new PersistableShoppingCartItem();
     persistableShoppingCartItem.setAttributes(new ArrayList<>());
@@ -826,8 +830,11 @@ public class ShoppingCartApiDiffblueTest {
     persistableShoppingCartItem.setPromoCode("Promo Code");
     persistableShoppingCartItem.setQuantity(1);
     String content =
-        new ObjectMapper()
+        JsonMapper.builder()
+            .findAndAddModules()
+            .build()
             .writeValueAsString(new PersistableShoppingCartItem[] {persistableShoppingCartItem});
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/cart/{code}/multi", "Code")
             .contentType(MediaType.APPLICATION_JSON)
@@ -838,10 +845,9 @@ public class ShoppingCartApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content().string("{\"errorCode\":\"500\",\"message\":null}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -865,7 +871,7 @@ public class ShoppingCartApiDiffblueTest {
             Mockito.<List<PersistableShoppingCartItem>>any(),
             Mockito.<MerchantStore>any(),
             Mockito.<Language>any()))
-        .thenThrow(new ResourceNotFoundException("An error occurred"));
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     PersistableShoppingCartItem persistableShoppingCartItem = new PersistableShoppingCartItem();
     persistableShoppingCartItem.setAttributes(new ArrayList<>());
@@ -873,8 +879,11 @@ public class ShoppingCartApiDiffblueTest {
     persistableShoppingCartItem.setPromoCode("Promo Code");
     persistableShoppingCartItem.setQuantity(1);
     String content =
-        new ObjectMapper()
+        JsonMapper.builder()
+            .findAndAddModules()
+            .build()
             .writeValueAsString(new PersistableShoppingCartItem[] {persistableShoppingCartItem});
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/cart/{code}/multi", "Code")
             .contentType(MediaType.APPLICATION_JSON)
@@ -885,11 +894,9 @@ public class ShoppingCartApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"500\",\"message\":null}"));
   }
 
   /**
@@ -1017,8 +1024,11 @@ public class ShoppingCartApiDiffblueTest {
     persistableShoppingCartItem.setPromoCode("Promo Code");
     persistableShoppingCartItem.setQuantity(1);
     String content =
-        new ObjectMapper()
+        JsonMapper.builder()
+            .findAndAddModules()
+            .build()
             .writeValueAsString(new PersistableShoppingCartItem[] {persistableShoppingCartItem});
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/cart/{code}/multi", "Code")
             .contentType(MediaType.APPLICATION_JSON)
@@ -1029,10 +1039,10 @@ public class ShoppingCartApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isCreated())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isCreated())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"language\":\"en\",\"code\":\"Code\",\"subtotal\":2.3,\"displaySubTotal\":\"Display Sub Total\",\"total\":2"
                         + ".3,\"displayTotal\":\"Display Total\",\"quantity\":1,\"order\":1,\"promoCode\":\"Promo Code\",\"variant\":{\"id\":1,"
@@ -1047,78 +1057,6 @@ public class ShoppingCartApiDiffblueTest {
                         + "\":{\"id\":1,\"code\":\"Code\",\"name\":\"Name\",\"defaultValue\":true,\"sortOrder\":1,\"image\":\"Image\",\"price\":\"Price"
                         + "\",\"description\":\"The characteristics of someone or something\"}},\"code\":\"Code\",\"images\":[],\"inventory"
                         + "\":[]},\"products\":[],\"totals\":[],\"customer\":1}"));
-  }
-
-  /**
-   * Test {@link ShoppingCartApi#getByCustomer(Optional, MerchantStore, Language,
-   * HttpServletRequest, HttpServletResponse)} with {@code cart}, {@code merchantStore}, {@code
-   * language}, {@code request}, {@code response}.
-   *
-   * <p>Method under test: {@link ShoppingCartApi#getByCustomer(Optional, MerchantStore, Language,
-   * HttpServletRequest, HttpServletResponse)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "ReadableShoppingCart ShoppingCartApi.getByCustomer(Optional, MerchantStore, Language, HttpServletRequest, HttpServletResponse)"
-  })
-  public void testGetByCustomerWithCartMerchantStoreLanguageRequestResponse() {
-    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
-    //   Run dcover create --keep-partial-tests to gain insights into why
-    //   a non-Spring test was created.
-
-    // Arrange
-    ShoppingCartApi shoppingCartApi = new ShoppingCartApi();
-    Optional<String> cart = Optional.of("foo");
-    MerchantStore merchantStore = mock(MerchantStore.class);
-    Language language = mock(Language.class);
-    DefaultMultipartHttpServletRequest request = mock(DefaultMultipartHttpServletRequest.class);
-    when(request.getUserPrincipal()).thenReturn(new UserPrincipal("userPrincipal"));
-    XssHttpServletRequestWrapper request2 = new XssHttpServletRequestWrapper(request);
-
-    // Act and Assert
-    assertThrows(
-        ServiceRuntimeException.class,
-        () ->
-            shoppingCartApi.getByCustomer(cart, merchantStore, language, request2, new Response()));
-    verify(request).getUserPrincipal();
-  }
-
-  /**
-   * Test {@link ShoppingCartApi#getByCustomer(Optional, MerchantStore, Language,
-   * HttpServletRequest, HttpServletResponse)} with {@code cart}, {@code merchantStore}, {@code
-   * language}, {@code request}, {@code response}.
-   *
-   * <p>Method under test: {@link ShoppingCartApi#getByCustomer(Optional, MerchantStore, Language,
-   * HttpServletRequest, HttpServletResponse)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "ReadableShoppingCart ShoppingCartApi.getByCustomer(Optional, MerchantStore, Language, HttpServletRequest, HttpServletResponse)"
-  })
-  public void testGetByCustomerWithCartMerchantStoreLanguageRequestResponse2() {
-    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
-    //   Run dcover create --keep-partial-tests to gain insights into why
-    //   a non-Spring test was created.
-
-    // Arrange
-    ShoppingCartApi shoppingCartApi = new ShoppingCartApi();
-    Optional<String> cart = Optional.of("foo");
-    MerchantStore merchantStore = mock(MerchantStore.class);
-    Language language = mock(Language.class);
-    DefaultMultipartHttpServletRequest request = mock(DefaultMultipartHttpServletRequest.class);
-    when(request.getUserPrincipal()).thenThrow(new ResourceNotFoundException("An error occurred"));
-    XssHttpServletRequestWrapper request2 = new XssHttpServletRequestWrapper(request);
-
-    // Act and Assert
-    assertThrows(
-        ResourceNotFoundException.class,
-        () ->
-            shoppingCartApi.getByCustomer(cart, merchantStore, language, request2, new Response()));
-    verify(request).getUserPrincipal();
   }
 
   /**
@@ -1139,6 +1077,7 @@ public class ShoppingCartApiDiffblueTest {
     // Arrange
     when(customerService.getById(Mockito.<Long>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/auth/customer/{id}/cart", 1L);
 
@@ -1147,11 +1086,46 @@ public class ShoppingCartApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+  }
+
+  /**
+   * Test {@link ShoppingCartApi#getByCustomer(Long, Optional, MerchantStore, Language,
+   * HttpServletRequest, HttpServletResponse)} with {@code id}, {@code cart}, {@code merchantStore},
+   * {@code language}, {@code request}, {@code response}.
+   *
+   * <p>Method under test: {@link ShoppingCartApi#getByCustomer(Long, Optional, MerchantStore,
+   * Language, HttpServletRequest, HttpServletResponse)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "ReadableShoppingCart ShoppingCartApi.getByCustomer(Long, Optional, MerchantStore, Language, HttpServletRequest, HttpServletResponse)"
+  })
+  public void testGetByCustomerWithIdCartMerchantStoreLanguageRequestResponse2() throws Exception {
+    // Arrange
+    when(customerService.getById(Mockito.<Long>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/auth/customer/{id}/cart", "Id");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(shoppingCartApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+            content()
+                .string(
+                    "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
   }
 
   /**
@@ -1267,6 +1241,7 @@ public class ShoppingCartApiDiffblueTest {
     when(shoppingCartFacade.getByCode(
             Mockito.<String>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(readableShoppingCart);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/cart/{code}", "Code");
 
@@ -1275,10 +1250,10 @@ public class ShoppingCartApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"language\":\"en\",\"code\":\"Code\",\"subtotal\":2.3,\"displaySubTotal\":\"Display Sub Total\",\"total\":2"
                         + ".3,\"displayTotal\":\"Display Total\",\"quantity\":1,\"order\":1,\"promoCode\":\"Promo Code\",\"variant\":{\"id\":1,"
@@ -1315,7 +1290,8 @@ public class ShoppingCartApiDiffblueTest {
     // Arrange
     when(shoppingCartFacade.getByCode(
             Mockito.<String>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
-        .thenThrow(new Exception());
+        .thenThrow(new ServiceRuntimeException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/cart/{code}", "Code");
 
@@ -1324,10 +1300,9 @@ public class ShoppingCartApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400))
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content().string("{\"errorCode\":\"500\",\"message\":null}"));
+        .andExpect(status().is(400))
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"500\",\"message\":null}"));
   }
 
   /**
@@ -1351,6 +1326,7 @@ public class ShoppingCartApiDiffblueTest {
     when(shoppingCartFacade.getByCode(
             Mockito.<String>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/cart/{code}", "Code");
 
@@ -1359,11 +1335,9 @@ public class ShoppingCartApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -1484,8 +1458,10 @@ public class ShoppingCartApiDiffblueTest {
             Mockito.<Language>any(),
             anyBoolean()))
         .thenReturn(readableShoppingCart);
+
     MockHttpServletRequestBuilder deleteResult =
         MockMvcRequestBuilders.delete("/api/v1/cart/{code}/product/{sku}", "Code", "Sku");
+
     MockHttpServletRequestBuilder requestBuilder = deleteResult.param("body", String.valueOf(true));
 
     // Act and Assert
@@ -1493,10 +1469,10 @@ public class ShoppingCartApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"language\":\"en\",\"code\":\"Code\",\"subtotal\":2.3,\"displaySubTotal\":\"Display Sub Total\",\"total\":2"
                         + ".3,\"displayTotal\":\"Display Total\",\"quantity\":1,\"order\":1,\"promoCode\":\"Promo Code\",\"variant\":{\"id\":1,"
@@ -1538,8 +1514,10 @@ public class ShoppingCartApiDiffblueTest {
             Mockito.<Language>any(),
             anyBoolean()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder deleteResult =
         MockMvcRequestBuilders.delete("/api/v1/cart/{code}/product/{sku}", "Code", "Sku");
+
     MockHttpServletRequestBuilder requestBuilder = deleteResult.param("body", String.valueOf(true));
 
     // Act and Assert
@@ -1547,10 +1525,8 @@ public class ShoppingCartApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 }

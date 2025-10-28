@@ -3,10 +3,12 @@ package com.salesmanager.shop.store.api.v1.product;
 import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.shop.model.catalog.product.type.PersistableProductType;
@@ -29,7 +31,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -73,20 +74,21 @@ public class ProductTypeApiDiffblueTest {
     when(productTypeFacade.getByMerchant(
             Mockito.<MerchantStore>any(), Mockito.<Language>any(), anyInt(), anyInt()))
         .thenReturn(readableProductTypeList);
-    MockHttpServletRequestBuilder getResult =
-        MockMvcRequestBuilders.get("/api/v1/private/product/types");
-    MockHttpServletRequestBuilder paramResult = getResult.param("count", String.valueOf(1));
-    MockHttpServletRequestBuilder requestBuilder = paramResult.param("page", String.valueOf(1));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/product/types")
+            .param("count", String.valueOf(1))
+            .param("page", String.valueOf(1));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productTypeApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"list\":[]}"));
   }
@@ -111,6 +113,7 @@ public class ProductTypeApiDiffblueTest {
     when(productTypeFacade.get(
             Mockito.<MerchantStore>any(), Mockito.<Long>any(), Mockito.<Language>any()))
         .thenReturn(readableProductType);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/product/type/{id}", 1L);
 
@@ -119,10 +122,10 @@ public class ProductTypeApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"code\":\"Code\",\"visible\":true,\"allowAddToCart\":true,\"description\":{\"id\":0,\"language\":null,\"name"
                         + "\":null,\"description\":null,\"friendlyUrl\":null,\"keyWords\":null,\"highlights\":null,\"metaDescription\":null"
@@ -145,6 +148,7 @@ public class ProductTypeApiDiffblueTest {
     when(productTypeFacade.exists(
             Mockito.<String>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/product/type/unique").param("code", "foo");
 
@@ -153,9 +157,9 @@ public class ProductTypeApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"exists\":true}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"exists\":true}"));
   }
 
   /**
@@ -184,20 +188,24 @@ public class ProductTypeApiDiffblueTest {
     persistableProductType.setDescriptions(new ArrayList<>());
     persistableProductType.setId(1L);
     persistableProductType.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductType);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/product/type")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductType));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productTypeApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"id\":1}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"id\":1}"));
   }
 
   /**
@@ -228,18 +236,22 @@ public class ProductTypeApiDiffblueTest {
     persistableProductType.setDescriptions(new ArrayList<>());
     persistableProductType.setId(1L);
     persistableProductType.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableProductType);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/product/type/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductType));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productTypeApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -256,6 +268,7 @@ public class ProductTypeApiDiffblueTest {
     doNothing()
         .when(productTypeFacade)
         .delete(Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/product/type/{id}", 1L);
 
@@ -264,6 +277,6 @@ public class ProductTypeApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 }

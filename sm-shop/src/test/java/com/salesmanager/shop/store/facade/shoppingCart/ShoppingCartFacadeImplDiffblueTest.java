@@ -7,11 +7,14 @@ import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import com.salesmanager.core.business.services.customer.CustomerService;
+import com.salesmanager.core.business.services.shoppingcart.ShoppingCartService;
 import com.salesmanager.core.model.common.audit.AuditSection;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.shop.store.api.exception.ResourceNotFoundException;
 import com.salesmanager.shop.store.api.exception.ServiceRuntimeException;
+import com.salesmanager.shop.store.controller.customer.facade.CustomerFacade;
+import com.salesmanager.shop.store.controller.shoppingCart.facade.ShoppingCartFacade;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Date;
@@ -19,16 +22,24 @@ import java.util.Optional;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
-@RunWith(MockitoJUnitRunner.class)
+@ContextConfiguration(classes = {ShoppingCartFacadeImpl.class})
+@RunWith(SpringJUnit4ClassRunner.class)
 public class ShoppingCartFacadeImplDiffblueTest {
-  @Mock private CustomerService customerService;
+  @MockBean private CustomerFacade customerFacade;
 
-  @InjectMocks private ShoppingCartFacadeImpl shoppingCartFacadeImpl;
+  @MockBean private CustomerService customerService;
+
+  @MockBean private ShoppingCartFacade shoppingCartFacade;
+
+  @Autowired private ShoppingCartFacadeImpl shoppingCartFacadeImpl;
+
+  @MockBean private ShoppingCartService shoppingCartService;
 
   /**
    * Test {@link ShoppingCartFacadeImpl#get(Optional, Long, MerchantStore, Language)}.

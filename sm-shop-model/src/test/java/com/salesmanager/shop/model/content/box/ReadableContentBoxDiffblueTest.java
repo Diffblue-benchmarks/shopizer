@@ -13,32 +13,12 @@ import org.junit.experimental.categories.Category;
 
 public class ReadableContentBoxDiffblueTest {
   /**
-   * Test new {@link ReadableContentBox} (default constructor).
-   *
-   * <p>Method under test: default or parameterless constructor of {@link ReadableContentBox}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"void ReadableContentBox.<init>()"})
-  public void testNewReadableContentBox() {
-    // Arrange and Act
-    ReadableContentBox actualReadableContentBox = new ReadableContentBox();
-
-    // Assert
-    assertEquals("BOX", actualReadableContentBox.getContentType());
-    assertNull(actualReadableContentBox.getDescription());
-    assertNull(actualReadableContentBox.getCode());
-    assertEquals(0L, actualReadableContentBox.getId().longValue());
-    assertFalse(actualReadableContentBox.isVisible());
-  }
-
-  /**
    * Test getters and setters.
    *
    * <p>Methods under test:
    *
    * <ul>
+   *   <li>default or parameterless constructor of {@link ReadableContentBox}
    *   <li>{@link ReadableContentBox#setDescription(ContentDescription)}
    *   <li>{@link ReadableContentBox#getDescription()}
    * </ul>
@@ -47,18 +27,22 @@ public class ReadableContentBoxDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({
+    "void ReadableContentBox.<init>()",
     "ContentDescription ReadableContentBox.getDescription()",
     "void ReadableContentBox.setDescription(ContentDescription)"
   })
   public void testGettersAndSetters() {
-    // Arrange
-    ReadableContentBox readableContentBox = new ReadableContentBox();
+    // Arrange and Act
+    ReadableContentBox actualReadableContentBox = new ReadableContentBox();
     ContentDescription description = new ContentDescription();
-
-    // Act
-    readableContentBox.setDescription(description);
+    actualReadableContentBox.setDescription(description);
+    ContentDescription actualDescription = actualReadableContentBox.getDescription();
 
     // Assert
-    assertSame(description, readableContentBox.getDescription());
+    assertEquals("BOX", actualReadableContentBox.getContentType());
+    assertNull(actualReadableContentBox.getCode());
+    assertEquals(0L, actualReadableContentBox.getId().longValue());
+    assertFalse(actualReadableContentBox.isVisible());
+    assertSame(description, actualDescription);
   }
 }

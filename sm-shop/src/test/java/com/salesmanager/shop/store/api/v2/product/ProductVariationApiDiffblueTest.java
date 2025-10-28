@@ -3,10 +3,12 @@ package com.salesmanager.shop.store.api.v2.product;
 import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.business.services.catalog.pricing.PricingService;
 import com.salesmanager.core.business.services.catalog.product.ProductService;
 import com.salesmanager.core.model.catalog.product.Product;
@@ -57,7 +59,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -1364,18 +1365,22 @@ public class ProductVariationApiDiffblueTest {
     ReadableSelectedProductVariant readableSelectedProductVariant =
         new ReadableSelectedProductVariant();
     readableSelectedProductVariant.setOptions(new ArrayList<>());
-    String content = new ObjectMapper().writeValueAsString(readableSelectedProductVariant);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v2/product/{id}/variation", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(readableSelectedProductVariant));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productVariationApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -1396,6 +1401,7 @@ public class ProductVariationApiDiffblueTest {
     when(categoryFacade.categoryProductVariants(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v2/category/{id}/variations", 1L);
 
@@ -1404,9 +1410,9 @@ public class ProductVariationApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -1437,20 +1443,24 @@ public class ProductVariationApiDiffblueTest {
     persistableProductVariation.setOption(1L);
     persistableProductVariation.setOptionValue(42L);
     persistableProductVariation.setSortOrder(1);
-    String content = new ObjectMapper().writeValueAsString(persistableProductVariation);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v2/private/product/variation")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductVariation));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productVariationApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isCreated())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"id\":1}"));
+        .andExpect(status().isCreated())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"id\":1}"));
   }
 
   /**
@@ -1468,6 +1478,7 @@ public class ProductVariationApiDiffblueTest {
     // Arrange
     when(productVariationFacade.exists(Mockito.<String>any(), Mockito.<MerchantStore>any()))
         .thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v2/private/product/variation/unique").param("code", "foo");
 
@@ -1476,9 +1487,9 @@ public class ProductVariationApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"exists\":true}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"exists\":true}"));
   }
 
   /**
@@ -1525,6 +1536,7 @@ public class ProductVariationApiDiffblueTest {
     when(productVariationFacade.get(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(readableProductVariation);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v2/private/product/variation/{variationId}", 1L);
 
@@ -1533,10 +1545,10 @@ public class ProductVariationApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"code\":\"Code\",\"date\":\"2020-03-01\",\"sortOrder\":1,\"defaultValue\":true,\"option\":{\"id\":1,\"code\":"
                         + "\"Code\",\"type\":\"Type\",\"readOnly\":true,\"name\":\"Name\",\"lang\":\"Lang\",\"variant\":true,\"optionValues\":[]},"
@@ -1575,18 +1587,22 @@ public class ProductVariationApiDiffblueTest {
     persistableProductVariation.setOption(1L);
     persistableProductVariation.setOptionValue(42L);
     persistableProductVariation.setSortOrder(1);
-    String content = new ObjectMapper().writeValueAsString(persistableProductVariation);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v2/private/product/variation/{variationId}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableProductVariation));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(productVariationApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -1603,6 +1619,7 @@ public class ProductVariationApiDiffblueTest {
     doNothing()
         .when(productVariationFacade)
         .delete(Mockito.<Long>any(), Mockito.<MerchantStore>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v2/private/product/variation/{variationId}", 1L);
 
@@ -1611,7 +1628,7 @@ public class ProductVariationApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -1637,6 +1654,7 @@ public class ProductVariationApiDiffblueTest {
     when(productVariationFacade.list(
             Mockito.<MerchantStore>any(), Mockito.<Language>any(), anyInt(), anyInt()))
         .thenReturn(readableEntityList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v2/private/product/variations");
 
@@ -1645,10 +1663,10 @@ public class ProductVariationApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"items\":[]}"));
   }

@@ -49,7 +49,7 @@ public class PersistableProductOptionMapperDiffblueTest {
    *
    * <ul>
    *   <li>Given {@code null}.
-   *   <li>Then return Id is {@code null}.
+   *   <li>When {@link ProductOptionDescription} (default constructor) Id is {@code null}.
    * </ul>
    *
    * <p>Method under test: {@link
@@ -61,7 +61,7 @@ public class PersistableProductOptionMapperDiffblueTest {
   @MethodsUnderTest({
     "ProductOptionDescription PersistableProductOptionMapper.description(ProductOptionDescription)"
   })
-  public void testDescription_givenNull_thenReturnIdIsNull() throws Exception {
+  public void testDescription_givenNull_whenProductOptionDescriptionIdIsNull() throws Exception {
     // Arrange
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
@@ -161,7 +161,7 @@ public class PersistableProductOptionMapperDiffblueTest {
    *
    * <ul>
    *   <li>Given zero.
-   *   <li>When {@link ProductOptionDescription} (default constructor) Id is zero.
+   *   <li>Then return Id is {@code null}.
    * </ul>
    *
    * <p>Method under test: {@link
@@ -173,7 +173,7 @@ public class PersistableProductOptionMapperDiffblueTest {
   @MethodsUnderTest({
     "ProductOptionDescription PersistableProductOptionMapper.description(ProductOptionDescription)"
   })
-  public void testDescription_givenZero_whenProductOptionDescriptionIdIsZero() throws Exception {
+  public void testDescription_givenZero_thenReturnIdIsNull() throws Exception {
     // Arrange
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
@@ -234,7 +234,7 @@ public class PersistableProductOptionMapperDiffblueTest {
         .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     ProductOptionDescription description = new ProductOptionDescription();
-    description.setId(null);
+    description.setId(0L);
     description.setLanguage("The characteristics of someone or something");
 
     // Act and Assert

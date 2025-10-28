@@ -42,8 +42,7 @@ public class UserConnectionPKDiffblueTest {
 
     // Act and Assert
     assertEquals(userConnectionPK, userConnectionPK2);
-    int expectedHashCodeResult = userConnectionPK.hashCode();
-    assertEquals(expectedHashCodeResult, userConnectionPK2.hashCode());
+    assertEquals(userConnectionPK.hashCode(), userConnectionPK2.hashCode());
   }
 
   /**

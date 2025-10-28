@@ -4,10 +4,12 @@ import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.shop.model.catalog.catalog.PersistableCatalog;
@@ -42,7 +44,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -99,6 +100,7 @@ public class CatalogApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenReturn(readableEntityList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/catalogs");
 
@@ -107,10 +109,10 @@ public class CatalogApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"items\":[]}"));
   }
@@ -140,6 +142,7 @@ public class CatalogApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/catalogs");
 
@@ -148,11 +151,45 @@ public class CatalogApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+  }
+
+  /**
+   * Test {@link CatalogApi#exists(String, MerchantStore, Language)}.
+   *
+   * <ul>
+   *   <li>Given array of {@link String} with {@code ?}.
+   *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link CatalogApi#exists(String, MerchantStore, Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "org.springframework.http.ResponseEntity CatalogApi.exists(String, MerchantStore, Language)"
+  })
+  public void testExists_givenArrayOfStringWithQuestionMark_thenStatusIsInternalServerError()
+      throws Exception {
+    // Arrange
+    when(catalogFacade.uniqueCatalog(Mockito.<String>any(), Mockito.<MerchantStore>any()))
+        .thenReturn(true);
+
+    MockHttpServletRequestBuilder getResult =
+        MockMvcRequestBuilders.get("/api/v1/private/catalog/unique");
+    getResult.accept("?");
+
+    MockHttpServletRequestBuilder requestBuilder = getResult.param("code", "foo");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(catalogApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isInternalServerError());
   }
 
   /**
@@ -177,6 +214,7 @@ public class CatalogApiDiffblueTest {
     // Arrange
     when(catalogFacade.uniqueCatalog(Mockito.<String>any(), Mockito.<MerchantStore>any()))
         .thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/catalog/unique").param("code", "foo");
 
@@ -185,41 +223,9 @@ public class CatalogApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"exists\":true}"));
-  }
-
-  /**
-   * Test {@link CatalogApi#exists(String, MerchantStore, Language)}.
-   *
-   * <ul>
-   *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link CatalogApi#exists(String, MerchantStore, Language)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "org.springframework.http.ResponseEntity CatalogApi.exists(String, MerchantStore, Language)"
-  })
-  public void testExists_thenStatusIsInternalServerError() throws Exception {
-    // Arrange
-    when(catalogFacade.uniqueCatalog(Mockito.<String>any(), Mockito.<MerchantStore>any()))
-        .thenReturn(true);
-    MockHttpServletRequestBuilder getResult =
-        MockMvcRequestBuilders.get("/api/v1/private/catalog/unique");
-    getResult.accept("https://example.org/example");
-    MockHttpServletRequestBuilder requestBuilder = getResult.param("code", "foo");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(catalogApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError());
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"exists\":true}"));
   }
 
   /**
@@ -241,6 +247,7 @@ public class CatalogApiDiffblueTest {
     // Arrange
     when(catalogFacade.uniqueCatalog(Mockito.<String>any(), Mockito.<MerchantStore>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/catalog/unique").param("code", "foo");
 
@@ -249,11 +256,9 @@ public class CatalogApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -409,21 +414,25 @@ public class CatalogApiDiffblueTest {
     persistableCatalog.setDefaultCatalog(true);
     persistableCatalog.setId(1L);
     persistableCatalog.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCatalog);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/catalog")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCatalog));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(catalogApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"visible\":true,\"defaultCatalog\":true,\"code\":\"Code\",\"creationDate\":\"2020-03-01\",\"store\":{\"id\""
                         + ":1,\"code\":\"Code\",\"name\":\"Name\",\"defaultLanguage\":\"en\",\"currency\":\"GBP\",\"inBusinessSince\":\"In Business"
@@ -484,22 +493,24 @@ public class CatalogApiDiffblueTest {
     persistableCatalog.setDefaultCatalog(true);
     persistableCatalog.setId(1L);
     persistableCatalog.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCatalog);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/catalog")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCatalog));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(catalogApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -536,18 +547,22 @@ public class CatalogApiDiffblueTest {
     persistableCatalog.setDefaultCatalog(true);
     persistableCatalog.setId(1L);
     persistableCatalog.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCatalog);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/catalog/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCatalog));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(catalogApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -581,21 +596,28 @@ public class CatalogApiDiffblueTest {
     persistableCatalog.setDefaultCatalog(true);
     persistableCatalog.setId(1L);
     persistableCatalog.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCatalog);
+
+    MockHttpServletRequestBuilder patchResult =
+        MockMvcRequestBuilders.patch("/api/v1/private/catalog/{id}", "Uri Vars", "Uri Vars");
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.patch("/api/v1/private/catalog/{id}", "Uri Vars", "Uri Vars")
+        patchResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCatalog));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(catalogApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
                         + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
@@ -633,22 +655,24 @@ public class CatalogApiDiffblueTest {
     persistableCatalog.setDefaultCatalog(true);
     persistableCatalog.setId(1L);
     persistableCatalog.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCatalog);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/catalog/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCatalog));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(catalogApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -793,6 +817,7 @@ public class CatalogApiDiffblueTest {
     when(catalogFacade.getCatalog(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(readableCatalog);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/catalog/{id}", 1L);
 
@@ -801,10 +826,10 @@ public class CatalogApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"visible\":true,\"defaultCatalog\":true,\"code\":\"Code\",\"creationDate\":\"2020-03-01\",\"store\":{\"id\""
                         + ":1,\"code\":\"Code\",\"name\":\"Name\",\"defaultLanguage\":\"en\",\"currency\":\"GBP\",\"inBusinessSince\":\"In Business"
@@ -854,6 +879,7 @@ public class CatalogApiDiffblueTest {
     when(catalogFacade.getCatalog(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/catalog/{id}", 1L);
 
@@ -862,11 +888,48 @@ public class CatalogApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+  }
+
+  /**
+   * Test {@link CatalogApi#deleteCatalog(Long, MerchantStore, Language)}.
+   *
+   * <ul>
+   *   <li>Given array of {@link Object} with one.
+   *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link CatalogApi#deleteCatalog(Long, MerchantStore, Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"void CatalogApi.deleteCatalog(Long, MerchantStore, Language)"})
+  public void testDeleteCatalog_givenArrayOfObjectWithOne_thenStatusIsInternalServerError()
+      throws Exception {
+    // Arrange
+    doNothing()
+        .when(catalogFacade)
+        .deleteCatalog(Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any());
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.delete("/api/v1/private/catalog/{id}", "Id");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(catalogApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+            content()
+                .string(
+                    "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
   }
 
   /**
@@ -890,6 +953,7 @@ public class CatalogApiDiffblueTest {
     doNothing()
         .when(catalogFacade)
         .deleteCatalog(Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/catalog/{id}", 1L);
 
@@ -898,44 +962,7 @@ public class CatalogApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
-  }
-
-  /**
-   * Test {@link CatalogApi#deleteCatalog(Long, MerchantStore, Language)}.
-   *
-   * <ul>
-   *   <li>Given one.
-   *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link CatalogApi#deleteCatalog(Long, MerchantStore, Language)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"void CatalogApi.deleteCatalog(Long, MerchantStore, Language)"})
-  public void testDeleteCatalog_givenOne_thenStatusIsInternalServerError() throws Exception {
-    // Arrange
-    doNothing()
-        .when(catalogFacade)
-        .deleteCatalog(Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any());
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.delete("/api/v1/private/catalog/{id}", "Uri Vars", "Uri Vars");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(catalogApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string(
-                    "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
-                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
-                        + " For input string: \\\"UriVars\\\"\"}"));
+        .andExpect(status().isOk());
   }
 
   /**
@@ -956,6 +983,7 @@ public class CatalogApiDiffblueTest {
     doThrow(new ResourceNotFoundException("An error occurred"))
         .when(catalogFacade)
         .deleteCatalog(Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/catalog/{id}", 1L);
 
@@ -964,11 +992,9 @@ public class CatalogApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -997,22 +1023,24 @@ public class CatalogApiDiffblueTest {
     persistableCatalogCategoryEntry.setId(1L);
     persistableCatalogCategoryEntry.setProductCode("Product Code");
     persistableCatalogCategoryEntry.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCatalogCategoryEntry);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/catalog/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCatalogCategoryEntry));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(catalogApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -1169,22 +1197,24 @@ public class CatalogApiDiffblueTest {
     persistableCatalogCategoryEntry.setId(1L);
     persistableCatalogCategoryEntry.setProductCode("Product Code");
     persistableCatalogCategoryEntry.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCatalogCategoryEntry);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/catalog/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCatalogCategoryEntry));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(catalogApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -1373,21 +1403,25 @@ public class CatalogApiDiffblueTest {
     persistableCatalogCategoryEntry.setId(1L);
     persistableCatalogCategoryEntry.setProductCode("Product Code");
     persistableCatalogCategoryEntry.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCatalogCategoryEntry);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/catalog/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCatalogCategoryEntry));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(catalogApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"catalog\":\"Catalog\",\"visible\":true,\"creationDate\":\"2020-03-01\",\"category\":{\"id\":1,\"code\":\"Code"
                         + "\",\"sortOrder\":1,\"visible\":true,\"featured\":true,\"lineage\":\"Lineage\",\"depth\":2,\"parent\":{\"id\":1,\"code\""
@@ -1420,23 +1454,23 @@ public class CatalogApiDiffblueTest {
             Mockito.<Long>any(),
             Mockito.<MerchantStore>any(),
             Mockito.<Language>any());
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.delete(
-            "/api/v1/private/catalog/{id}/entry/{entryId}", "Uri Vars", "Uri Vars", "Uri Vars");
+        MockMvcRequestBuilders.delete("/api/v1/private/catalog/{id}/entry/{entryId}", "Id", 1L);
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(catalogApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
-                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
-                        + " For input string: \\\"UriVars\\\"\"}"));
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
   }
 
   /**
@@ -1462,6 +1496,7 @@ public class CatalogApiDiffblueTest {
             Mockito.<Long>any(),
             Mockito.<MerchantStore>any(),
             Mockito.<Language>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/catalog/{id}/entry/{entryId}", 1L, 1L);
 
@@ -1470,11 +1505,9 @@ public class CatalogApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -1500,6 +1533,7 @@ public class CatalogApiDiffblueTest {
             Mockito.<Long>any(),
             Mockito.<MerchantStore>any(),
             Mockito.<Language>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/catalog/{id}/entry/{entryId}", 1L, 1L);
 
@@ -1508,7 +1542,7 @@ public class CatalogApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -1516,7 +1550,7 @@ public class CatalogApiDiffblueTest {
    * HttpServletRequest)}.
    *
    * <ul>
-   *   <li>Given one.
+   *   <li>Given array of {@link Object} with one.
    *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
    * </ul>
    *
@@ -1529,7 +1563,8 @@ public class CatalogApiDiffblueTest {
   @MethodsUnderTest({
     "ReadableEntityList CatalogApi.getCatalogEntry(Long, MerchantStore, Language, Integer, Integer, HttpServletRequest)"
   })
-  public void testGetCatalogEntry_givenOne_thenStatusIsInternalServerError() throws Exception {
+  public void testGetCatalogEntry_givenArrayOfObjectWithOne_thenStatusIsInternalServerError()
+      throws Exception {
     // Arrange
     ReadableEntityList<ReadableCatalogCategoryEntry> readableEntityList =
         new ReadableEntityList<>();
@@ -1546,22 +1581,23 @@ public class CatalogApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenReturn(readableEntityList);
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/catalog/{id}/entry", "Uri Vars", "Uri Vars");
+        MockMvcRequestBuilders.get("/api/v1/private/catalog/{id}/entry", "Id");
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(catalogApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
-                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
-                        + " For input string: \\\"UriVars\\\"\"}"));
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
   }
 
   /**
@@ -1601,6 +1637,7 @@ public class CatalogApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenReturn(readableEntityList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/catalog/{id}/entry", 1L);
 
@@ -1609,10 +1646,10 @@ public class CatalogApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"items\":[]}"));
   }
@@ -1644,6 +1681,7 @@ public class CatalogApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/catalog/{id}/entry", 1L);
 
@@ -1652,10 +1690,8 @@ public class CatalogApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 }

@@ -3,6 +3,8 @@ package com.salesmanager.shop.store.api.v1.product;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
@@ -52,7 +54,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
+import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -129,6 +131,81 @@ public class ProductImageApiDiffblueTest {
     when(productImageService.getProductImage(
             Mockito.<Long>any(), Mockito.<Long>any(), Mockito.<MerchantStore>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.delete("/api/v1/private/product/{id}/image/{imageId}", "Id", 1L);
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(productImageApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(
+            content()
+                .string(
+                    "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
+  }
+
+  /**
+   * Test {@link ProductImageApi#deleteImage(Long, Long, NameEntity, MerchantStore, Language)} with
+   * {@code id}, {@code imageId}, {@code imageName}, {@code merchantStore}, {@code language}.
+   *
+   * <p>Method under test: {@link ProductImageApi#deleteImage(Long, Long, NameEntity, MerchantStore,
+   * Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "void ProductImageApi.deleteImage(Long, Long, NameEntity, MerchantStore, Language)"
+  })
+  public void testDeleteImageWithIdImageIdImageNameMerchantStoreLanguage2() throws Exception {
+    // Arrange
+    when(productImageService.getById(Mockito.<Long>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
+    when(productImageService.getProductImage(
+            Mockito.<Long>any(), Mockito.<Long>any(), Mockito.<MerchantStore>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.delete("/api/v1/private/product/{id}/image/{imageId}", "", 1L);
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(productImageApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().is(503));
+  }
+
+  /**
+   * Test {@link ProductImageApi#deleteImage(Long, Long, NameEntity, MerchantStore, Language)} with
+   * {@code id}, {@code imageId}, {@code imageName}, {@code merchantStore}, {@code language}.
+   *
+   * <ul>
+   *   <li>Then status {@link StatusResultMatchers#isNotFound()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link ProductImageApi#deleteImage(Long, Long, NameEntity, MerchantStore,
+   * Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "void ProductImageApi.deleteImage(Long, Long, NameEntity, MerchantStore, Language)"
+  })
+  public void testDeleteImageWithIdImageIdImageNameMerchantStoreLanguage_thenStatusIsNotFound()
+      throws Exception {
+    // Arrange
+    when(productImageService.getProductImage(
+            Mockito.<Long>any(), Mockito.<Long>any(), Mockito.<MerchantStore>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/product/{id}/image/{imageId}", 1L, 1L);
 
@@ -137,16 +214,18 @@ public class ProductImageApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
    * Test {@link ProductImageApi#deleteImage(Long, HttpServletRequest, HttpServletResponse)} with
    * {@code id}, {@code request}, {@code response}.
+   *
+   * <ul>
+   *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
+   * </ul>
    *
    * <p>Method under test: {@link ProductImageApi#deleteImage(Long, HttpServletRequest,
    * HttpServletResponse)}
@@ -157,10 +236,54 @@ public class ProductImageApiDiffblueTest {
   @MethodsUnderTest({
     "void ProductImageApi.deleteImage(Long, HttpServletRequest, HttpServletResponse)"
   })
-  public void testDeleteImageWithIdRequestResponse() throws Exception {
+  public void testDeleteImageWithIdRequestResponse_thenStatusIsInternalServerError()
+      throws Exception {
     // Arrange
     when(productImageService.getById(Mockito.<Long>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.delete("/api/v1/private/product/image/{id}", "Id");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(productImageApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(
+            content()
+                .string(
+                    "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
+  }
+
+  /**
+   * Test {@link ProductImageApi#deleteImage(Long, HttpServletRequest, HttpServletResponse)} with
+   * {@code id}, {@code request}, {@code response}.
+   *
+   * <ul>
+   *   <li>When one.
+   *   <li>Then status five hundred three.
+   * </ul>
+   *
+   * <p>Method under test: {@link ProductImageApi#deleteImage(Long, HttpServletRequest,
+   * HttpServletResponse)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "void ProductImageApi.deleteImage(Long, HttpServletRequest, HttpServletResponse)"
+  })
+  public void testDeleteImageWithIdRequestResponse_whenOne_thenStatusFiveHundredThree()
+      throws Exception {
+    // Arrange
+    when(productImageService.getById(Mockito.<Long>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/product/image/{id}", 1L);
 
@@ -169,7 +292,7 @@ public class ProductImageApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(503));
+        .andExpect(status().is(503));
   }
 
   /**
@@ -1440,6 +1563,7 @@ public class ProductImageApiDiffblueTest {
     product.setType(type);
     product.setVariants(new HashSet<>());
     when(productService.getById(Mockito.<Long>any())).thenReturn(product);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/product/{productId}/images", 1L);
 
@@ -1448,12 +1572,50 @@ public class ProductImageApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"404\",\"message\":\"Product images not found for product id [1] and merchant [null]\"}"));
+  }
+
+  /**
+   * Test {@link ProductImageApi#images(Long, MerchantStore, Language)}.
+   *
+   * <ul>
+   *   <li>Given array of {@link Object} with one.
+   *   <li>Then status {@link StatusResultMatchers#isInternalServerError()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link ProductImageApi#images(Long, MerchantStore, Language)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"java.util.List ProductImageApi.images(Long, MerchantStore, Language)"})
+  public void testImages_givenArrayOfObjectWithOne_thenStatusIsInternalServerError()
+      throws Exception {
+    // Arrange
+    when(productService.getById(Mockito.<Long>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/product/{productId}/images", "Product Id");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(productImageApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(
+            content()
+                .string(
+                    "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"ProductId\\\","
+                        + " For input string: \\\"ProductId\\\"\"}"));
   }
 
   /**
@@ -1473,6 +1635,7 @@ public class ProductImageApiDiffblueTest {
     // Arrange
     when(productService.getById(Mockito.<Long>any()))
         .thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/product/{productId}/images", 1L);
 
@@ -1481,11 +1644,9 @@ public class ProductImageApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -1500,16 +1661,26 @@ public class ProductImageApiDiffblueTest {
   @MethodsUnderTest({
     "void ProductImageApi.imageDetails(Long, Long, Integer, MerchantStore, Language)"
   })
-  public void testImageDetails() throws IOException {
-    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
-    //   Run dcover create --keep-partial-tests to gain insights into why
-    //   a non-Spring test was created.
+  public void testImageDetails() throws Exception {
+    // Arrange
+    when(productService.getById(Mockito.<Long>any()))
+        .thenThrow(new ResourceNotFoundException("An error occurred"));
 
-    // Arrange, Act and Assert
-    assertThrows(
-        ServiceRuntimeException.class,
-        () ->
-            new ProductImageApi()
-                .imageDetails(1L, 1L, 1, mock(MerchantStore.class), mock(Language.class)));
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.patch("/api/v1/private/product/{id}/image/{imageId}", "Id", 1L);
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(productImageApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(
+            content()
+                .string(
+                    "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
+                        + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"Id\\\", For"
+                        + " input string: \\\"Id\\\"\"}"));
   }
 }

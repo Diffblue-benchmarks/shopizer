@@ -35,8 +35,12 @@ public class EncryptionImplDiffblueTest {
     EncryptionImpl encryptionImpl = new EncryptionImpl();
     encryptionImpl.setSecretKey("fedcba9876543210");
 
-    // Act and Assert
-    assertEquals("42", encryptionImpl.decrypt(encryptionImpl.encrypt("42")));
+    // Act
+    String actualValue = encryptionImpl.encrypt("42");
+    String actualDecryptResult = encryptionImpl.decrypt(actualValue);
+
+    // Assert
+    assertEquals("42", actualDecryptResult);
   }
 
   /**

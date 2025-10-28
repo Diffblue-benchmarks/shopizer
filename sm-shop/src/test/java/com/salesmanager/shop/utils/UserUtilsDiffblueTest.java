@@ -88,6 +88,7 @@ public class UserUtilsDiffblueTest {
 
     ArrayList<Group> groupList = new ArrayList<>();
     groupList.add(group);
+
     User user = mock(User.class);
     when(user.getGroups()).thenReturn(groupList);
 

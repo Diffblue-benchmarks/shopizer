@@ -542,7 +542,10 @@ public class PersistableOptinMapperDiffblueTest {
     language.setId(1);
     language.setSortOrder(1);
 
-    // Act and Assert
-    assertSame(destination, persistableOptinMapper.merge(source, destination, store, language));
+    // Act
+    Optin actualMergeResult = persistableOptinMapper.merge(source, destination, store, language);
+
+    // Assert
+    assertSame(destination, actualMergeResult);
   }
 }

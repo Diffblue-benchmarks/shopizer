@@ -12,6 +12,10 @@ public class AuthenticationResponseDiffblueTest {
   /**
    * Test getters and setters.
    *
+   * <ul>
+   *   <li>Then return Token is {@code null}.
+   * </ul>
+   *
    * <p>Methods under test:
    *
    * <ul>
@@ -24,9 +28,10 @@ public class AuthenticationResponseDiffblueTest {
   @ManagedByDiffblue
   @MethodsUnderTest({
     "void AuthenticationResponse.<init>()",
+    "void AuthenticationResponse.<init>(Long, String)",
     "String AuthenticationResponse.getToken()"
   })
-  public void testGettersAndSetters() {
+  public void testGettersAndSetters_thenReturnTokenIsNull() {
     // Arrange and Act
     AuthenticationResponse actualAuthenticationResponse = new AuthenticationResponse();
 
@@ -36,15 +41,29 @@ public class AuthenticationResponseDiffblueTest {
   }
 
   /**
-   * Test {@link AuthenticationResponse#AuthenticationResponse(Long, String)}.
+   * Test getters and setters.
    *
-   * <p>Method under test: {@link AuthenticationResponse#AuthenticationResponse(Long, String)}
+   * <ul>
+   *   <li>When one.
+   *   <li>Then return Token is {@code ABC123}.
+   * </ul>
+   *
+   * <p>Methods under test:
+   *
+   * <ul>
+   *   <li>{@link AuthenticationResponse#AuthenticationResponse(Long, String)}
+   *   <li>{@link AuthenticationResponse#getToken()}
+   * </ul>
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
-  @MethodsUnderTest({"void AuthenticationResponse.<init>(Long, String)"})
-  public void testNewAuthenticationResponse() {
+  @MethodsUnderTest({
+    "void AuthenticationResponse.<init>()",
+    "void AuthenticationResponse.<init>(Long, String)",
+    "String AuthenticationResponse.getToken()"
+  })
+  public void testGettersAndSetters_whenOne_thenReturnTokenIsAbc123() {
     // Arrange and Act
     AuthenticationResponse actualAuthenticationResponse = new AuthenticationResponse(1L, "ABC123");
 

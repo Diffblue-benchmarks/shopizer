@@ -2,10 +2,12 @@ package com.salesmanager.shop.store.api.v1.shipping;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.shop.model.shipping.ExpeditionConfiguration;
@@ -27,7 +29,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -77,6 +78,7 @@ public class ShippingExpeditionApiDiffblueTest {
     when(shippingFacade.getExpeditionConfiguration(
             Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(expeditionConfiguration);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/shipping/expedition");
 
@@ -85,10 +87,10 @@ public class ShippingExpeditionApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"iternationalShipping\":true,\"taxOnShipping\":true,\"shipToCountry\":[]}"));
   }
@@ -106,6 +108,7 @@ public class ShippingExpeditionApiDiffblueTest {
     // Arrange
     when(shippingFacade.shipToCountry(Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/shipping/country");
 
@@ -114,9 +117,9 @@ public class ShippingExpeditionApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -148,17 +151,21 @@ public class ShippingExpeditionApiDiffblueTest {
     expeditionConfiguration.setIternationalShipping(true);
     expeditionConfiguration.setShipToCountry(new ArrayList<>());
     expeditionConfiguration.setTaxOnShipping(true);
-    String content = new ObjectMapper().writeValueAsString(expeditionConfiguration);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/shipping/expedition")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(expeditionConfiguration));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(shippingExpeditionApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 }

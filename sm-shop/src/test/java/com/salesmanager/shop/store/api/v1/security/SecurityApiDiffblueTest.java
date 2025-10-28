@@ -1,6 +1,8 @@
 package com.salesmanager.shop.store.api.v1.security;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
@@ -29,7 +31,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -58,8 +59,8 @@ public class SecurityApiDiffblueTest {
    * Test {@link SecurityApi#listPermissions(String)}.
    *
    * <ul>
-   *   <li>Given {@link PermissionService} {@link PermissionService#list()} return {@link
-   *       ArrayList#ArrayList()}.
+   *   <li>Given {@link ArrayList#ArrayList()} add {@link Permission#Permission()}.
+   *   <li>Then content string {@code [{"id":1,"name":"?"}]}.
    * </ul>
    *
    * <p>Method under test: {@link SecurityApi#listPermissions(String)}
@@ -68,7 +69,8 @@ public class SecurityApiDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"java.util.List SecurityApi.listPermissions(String)"})
-  public void testListPermissions_givenPermissionServiceListReturnArrayList() throws Exception {
+  public void testListPermissions_givenArrayListAddPermission_thenContentStringId1Name()
+      throws Exception {
     // Arrange
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -84,7 +86,24 @@ public class SecurityApiDiffblueTest {
     group.setId(1);
     group.setPermissions(new HashSet<>());
     when(groupService.findByName(Mockito.<String>any())).thenReturn(group);
-    when(permissionService.list()).thenReturn(new ArrayList<>());
+
+    AuditSection audit2 = new AuditSection();
+    audit2.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit2.setModifiedBy("JaneDoe");
+
+    Permission permission = new Permission();
+    permission.setAuditSection(audit2);
+    permission.setGroups(new ArrayList<>());
+    permission.setId(1);
+    permission.setPermissionName("?");
+
+    ArrayList<Permission> permissionList = new ArrayList<>();
+    permissionList.add(permission);
+    when(permissionService.list()).thenReturn(permissionList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/sec/private/{group}/permissions", "");
 
@@ -93,15 +112,17 @@ public class SecurityApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[{\"id\":1,\"name\":\"?\"}]"));
   }
 
   /**
    * Test {@link SecurityApi#listPermissions(String)}.
    *
    * <ul>
+   *   <li>Given {@link HashSet#HashSet()} add {@link Permission#Permission()}.
+   *   <li>When {@code Group}.
    *   <li>Then content string {@code [{"id":1,"name":"?"}]}.
    * </ul>
    *
@@ -111,7 +132,8 @@ public class SecurityApiDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"java.util.List SecurityApi.listPermissions(String)"})
-  public void testListPermissions_thenContentStringId1Name() throws Exception {
+  public void testListPermissions_givenHashSetAddPermission_whenGroup_thenContentStringId1Name()
+      throws Exception {
     // Arrange
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -143,6 +165,7 @@ public class SecurityApiDiffblueTest {
     group.setId(1);
     group.setPermissions(permissions);
     when(groupService.findByName(Mockito.<String>any())).thenReturn(group);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/sec/private/{group}/permissions", "Group");
 
@@ -151,9 +174,9 @@ public class SecurityApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[{\"id\":1,\"name\":\"?\"}]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[{\"id\":1,\"name\":\"?\"}]"));
   }
 
   /**
@@ -186,6 +209,7 @@ public class SecurityApiDiffblueTest {
     group.setId(1);
     group.setPermissions(new HashSet<>());
     when(groupService.findByName(Mockito.<String>any())).thenReturn(group);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/sec/private/{group}/permissions", "Group");
 
@@ -194,9 +218,54 @@ public class SecurityApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
+  }
+
+  /**
+   * Test {@link SecurityApi#listPermissions(String)}.
+   *
+   * <ul>
+   *   <li>Then content string {@code []}.
+   * </ul>
+   *
+   * <p>Method under test: {@link SecurityApi#listPermissions(String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"java.util.List SecurityApi.listPermissions(String)"})
+  public void testListPermissions_thenContentStringLeftSquareBracketRightSquareBracket2()
+      throws Exception {
+    // Arrange
+    AuditSection audit = new AuditSection();
+    audit.setDateCreated(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setDateModified(
+        Date.from(LocalDate.of(1970, 1, 1).atStartOfDay().atZone(ZoneOffset.UTC).toInstant()));
+    audit.setModifiedBy("JaneDoe");
+
+    Group group = new Group();
+    group.setAuditSection(audit);
+    group.setGroupName("Group Name");
+    group.setGroupType(GroupType.ADMIN);
+    group.setId(1);
+    group.setPermissions(new HashSet<>());
+    when(groupService.findByName(Mockito.<String>any())).thenReturn(group);
+    when(permissionService.list()).thenReturn(new ArrayList<>());
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/sec/private/{group}/permissions", "");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(securityApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -229,6 +298,7 @@ public class SecurityApiDiffblueTest {
     group.setPermissions(new HashSet<>());
     when(groupService.findByName(Mockito.<String>any())).thenReturn(group);
     when(permissionService.list()).thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/sec/private/{group}/permissions", "");
 
@@ -237,11 +307,9 @@ public class SecurityApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -275,6 +343,7 @@ public class SecurityApiDiffblueTest {
     ArrayList<Permission> permissionList = new ArrayList<>();
     permissionList.add(permission);
     when(permissionService.list()).thenReturn(permissionList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/sec/private/permissions");
 
@@ -283,9 +352,9 @@ public class SecurityApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[{\"id\":1,\"name\":\"?\"}]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[{\"id\":1,\"name\":\"?\"}]"));
   }
 
   /**
@@ -305,6 +374,7 @@ public class SecurityApiDiffblueTest {
       throws Exception {
     // Arrange
     when(permissionService.list()).thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/sec/private/permissions");
 
@@ -313,9 +383,9 @@ public class SecurityApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -334,6 +404,7 @@ public class SecurityApiDiffblueTest {
   public void testPermissions_thenStatusIsNotFound() throws Exception {
     // Arrange
     when(permissionService.list()).thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/sec/private/permissions");
 
@@ -342,11 +413,9 @@ public class SecurityApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 
   /**
@@ -365,6 +434,7 @@ public class SecurityApiDiffblueTest {
   public void testGroups_thenContentStringLeftSquareBracketRightSquareBracket() throws Exception {
     // Arrange
     when(groupService.list()).thenReturn(new ArrayList<>());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/sec/private/groups");
 
@@ -373,9 +443,9 @@ public class SecurityApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("[]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[]"));
   }
 
   /**
@@ -410,6 +480,7 @@ public class SecurityApiDiffblueTest {
     ArrayList<Group> groupList = new ArrayList<>();
     groupList.add(group);
     when(groupService.list()).thenReturn(groupList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/sec/private/groups");
 
@@ -418,11 +489,9 @@ public class SecurityApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("[{\"name\":\"?\",\"type\":\"ADMIN\",\"id\":1}]"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("[{\"name\":\"?\",\"type\":\"ADMIN\",\"id\":1}]"));
   }
 
   /**
@@ -441,6 +510,7 @@ public class SecurityApiDiffblueTest {
   public void testGroups_thenStatusIsNotFound() throws Exception {
     // Arrange
     when(groupService.list()).thenThrow(new ResourceNotFoundException("An error occurred"));
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/sec/private/groups");
 
@@ -449,10 +519,8 @@ public class SecurityApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":\"404\",\"message\":\"An error occurred\"}"));
   }
 }

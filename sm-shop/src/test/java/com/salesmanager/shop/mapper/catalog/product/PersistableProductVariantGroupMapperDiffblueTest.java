@@ -49,19 +49,21 @@ import java.util.List;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
-@RunWith(MockitoJUnitRunner.class)
+@ContextConfiguration(classes = {PersistableProductVariantGroupMapper.class})
+@RunWith(SpringJUnit4ClassRunner.class)
 public class PersistableProductVariantGroupMapperDiffblueTest {
-  @InjectMocks private PersistableProductVariantGroupMapper persistableProductVariantGroupMapper;
+  @Autowired private PersistableProductVariantGroupMapper persistableProductVariantGroupMapper;
 
-  @Mock private ProductVariantImageService productVariantImageService;
+  @MockBean private ProductVariantImageService productVariantImageService;
 
-  @Mock private ProductVariantService productVariantService;
+  @MockBean private ProductVariantService productVariantService;
 
   /**
    * Test {@link PersistableProductVariantGroupMapper#convert(PersistableProductVariantGroup,
@@ -814,8 +816,9 @@ public class PersistableProductVariantGroupMapperDiffblueTest {
     productOptionValue.setDescriptions(new HashSet<>());
     productOptionValue.setDescriptionsList(new ArrayList<>());
     productOptionValue.setId(1L);
-    productOptionValue.setImage(
-        new MockMultipartFile("PersistableproductVariantGroup cannot be null", (InputStream) null));
+    MockMultipartFile image =
+        new MockMultipartFile("PersistableproductVariantGroup cannot be null", (InputStream) null);
+    productOptionValue.setImage(image);
     productOptionValue.setMerchantStore(merchantStore9);
     productOptionValue.setProductOptionDisplayOnly(true);
     productOptionValue.setProductOptionValueImage("42");
@@ -1015,8 +1018,9 @@ public class PersistableProductVariantGroupMapperDiffblueTest {
     productOptionValue2.setDescriptions(new HashSet<>());
     productOptionValue2.setDescriptionsList(new ArrayList<>());
     productOptionValue2.setId(1L);
-    productOptionValue2.setImage(
-        new MockMultipartFile("PersistableproductVariantGroup cannot be null", (InputStream) null));
+    MockMultipartFile image2 =
+        new MockMultipartFile("PersistableproductVariantGroup cannot be null", (InputStream) null);
+    productOptionValue2.setImage(image2);
     productOptionValue2.setMerchantStore(merchantStore12);
     productOptionValue2.setProductOptionDisplayOnly(true);
     productOptionValue2.setProductOptionValueImage("42");

@@ -11,6 +11,9 @@ import static org.mockito.Mockito.when;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
+import com.google.api.client.http.HttpHeaders;
+import com.google.api.client.http.HttpResponseException;
+import com.google.api.client.http.HttpResponseException.Builder;
 import com.salesmanager.core.business.utils.CacheUtils;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
@@ -28,31 +31,6 @@ public class WebApplicationCacheUtilsDiffblueTest {
   private CacheUtils cacheUtils;
 
   @Autowired private WebApplicationCacheUtils webApplicationCacheUtils;
-
-  /**
-   * Test {@link WebApplicationCacheUtils#getFromCache(String)}.
-   *
-   * <ul>
-   *   <li>Given Bean Name{cache} {@link CacheUtils#getFromCache(String)} throw {@link
-   *       Exception#Exception()}.
-   *   <li>Then throw {@link Exception}.
-   * </ul>
-   *
-   * <p>Method under test: {@link WebApplicationCacheUtils#getFromCache(String)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Object WebApplicationCacheUtils.getFromCache(String)"})
-  public void testGetFromCache_givenBeanNameCacheGetFromCacheThrowException_thenThrowException()
-      throws Exception {
-    // Arrange
-    when(cacheUtils.getFromCache(Mockito.<String>any())).thenThrow(new Exception());
-
-    // Act and Assert
-    assertThrows(Exception.class, () -> webApplicationCacheUtils.getFromCache("Key"));
-    verify(cacheUtils).getFromCache("Key");
-  }
 
   /**
    * Test {@link WebApplicationCacheUtils#getFromCache(String)}.
@@ -77,6 +55,38 @@ public class WebApplicationCacheUtilsDiffblueTest {
     // Assert
     verify(cacheUtils).getFromCache("Key");
     assertEquals("From Cache", actualFromCache);
+  }
+
+  /**
+   * Test {@link WebApplicationCacheUtils#getFromCache(String)}.
+   *
+   * <ul>
+   *   <li>Then throw {@link HttpResponseException}.
+   * </ul>
+   *
+   * <p>Method under test: {@link WebApplicationCacheUtils#getFromCache(String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"Object WebApplicationCacheUtils.getFromCache(String)"})
+  public void testGetFromCache_thenThrowHttpResponseException() throws Exception {
+    // Arrange
+    Builder builder = new Builder(1, "https://example.org/example", new HttpHeaders());
+
+    Builder setContentResult = builder.setContent("https://example.org/example");
+    when(cacheUtils.getFromCache(Mockito.<String>any()))
+        .thenThrow(
+            setContentResult
+                .setHeaders(new HttpHeaders())
+                .setMessage("https://example.org/example")
+                .setStatusCode(1)
+                .setStatusMessage("https://example.org/example")
+                .build());
+
+    // Act and Assert
+    assertThrows(HttpResponseException.class, () -> webApplicationCacheUtils.getFromCache("Key"));
+    verify(cacheUtils).getFromCache("Key");
   }
 
   /**
@@ -107,9 +117,7 @@ public class WebApplicationCacheUtilsDiffblueTest {
    * Test {@link WebApplicationCacheUtils#putInCache(String, Object)}.
    *
    * <ul>
-   *   <li>Given Bean Name{cache} {@link CacheUtils#putInCache(Object, String)} throw {@link
-   *       Exception#Exception()}.
-   *   <li>Then throw {@link Exception}.
+   *   <li>Then throw {@link HttpResponseException}.
    * </ul>
    *
    * <p>Method under test: {@link WebApplicationCacheUtils#putInCache(String, Object)}
@@ -118,15 +126,25 @@ public class WebApplicationCacheUtilsDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void WebApplicationCacheUtils.putInCache(String, Object)"})
-  public void testPutInCache_givenBeanNameCachePutInCacheThrowException_thenThrowException()
-      throws Exception {
+  public void testPutInCache_thenThrowHttpResponseException() throws Exception {
     // Arrange
-    doThrow(new Exception())
+    Builder builder = new Builder(1, "https://example.org/example", new HttpHeaders());
+
+    Builder setContentResult = builder.setContent("https://example.org/example");
+    HttpResponseException httpResponseException =
+        setContentResult
+            .setHeaders(new HttpHeaders())
+            .setMessage("https://example.org/example")
+            .setStatusCode(1)
+            .setStatusMessage("https://example.org/example")
+            .build();
+    doThrow(httpResponseException)
         .when(cacheUtils)
         .putInCache(Mockito.<Object>any(), Mockito.<String>any());
 
     // Act and Assert
-    assertThrows(Exception.class, () -> webApplicationCacheUtils.putInCache("Key", "Object"));
+    assertThrows(
+        HttpResponseException.class, () -> webApplicationCacheUtils.putInCache("Key", "Object"));
     verify(cacheUtils).putInCache(isA(Object.class), eq("Key"));
   }
 }

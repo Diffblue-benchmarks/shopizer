@@ -2,10 +2,12 @@ package com.salesmanager.shop.store.api.v1.tax;
 
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.shop.model.entity.Entity;
@@ -31,7 +33,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -80,20 +81,24 @@ public class TaxRatesApiDiffblueTest {
     persistableTaxRate.setStore("Store");
     persistableTaxRate.setTaxClass("Tax Class");
     persistableTaxRate.setZone("Zone");
-    String content = new ObjectMapper().writeValueAsString(persistableTaxRate);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/tax/rate")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableTaxRate));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(taxRatesApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"id\":0}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"id\":0}"));
   }
 
   /**
@@ -112,6 +117,7 @@ public class TaxRatesApiDiffblueTest {
     when(taxFacade.existsTaxRate(
             Mockito.<String>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/tax/rate/unique").param("code", "foo");
 
@@ -120,9 +126,9 @@ public class TaxRatesApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"exists\":true}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"exists\":true}"));
   }
 
   /**
@@ -155,18 +161,22 @@ public class TaxRatesApiDiffblueTest {
     persistableTaxRate.setStore("Store");
     persistableTaxRate.setTaxClass("Tax Class");
     persistableTaxRate.setZone("Zone");
-    String content = new ObjectMapper().writeValueAsString(persistableTaxRate);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/tax/rate/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableTaxRate));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(taxRatesApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -188,20 +198,21 @@ public class TaxRatesApiDiffblueTest {
     readableEntityList.setTotalPages(3);
     when(taxFacade.taxRates(Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(readableEntityList);
-    MockHttpServletRequestBuilder getResult =
-        MockMvcRequestBuilders.get("/api/v1/private/tax/rates");
-    MockHttpServletRequestBuilder paramResult = getResult.param("count", String.valueOf(1));
-    MockHttpServletRequestBuilder requestBuilder = paramResult.param("page", String.valueOf(1));
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/tax/rates")
+            .param("count", String.valueOf(1))
+            .param("page", String.valueOf(1));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(taxRatesApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"items\":[]}"));
   }
@@ -230,6 +241,7 @@ public class TaxRatesApiDiffblueTest {
     when(taxFacade.taxRate(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
         .thenReturn(readableTaxRate);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/tax/rate/{id}", 1L);
 
@@ -238,10 +250,10 @@ public class TaxRatesApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"priority\":1,\"code\":\"Code\",\"rate\":\"Rate\",\"store\":\"Store\",\"zone\":\"Zone\",\"country\":\"GB\",\"description"
                         + "\":{\"id\":0,\"language\":null,\"name\":null,\"description\":null,\"friendlyUrl\":null,\"keyWords\":null,\"highlights"
@@ -263,6 +275,7 @@ public class TaxRatesApiDiffblueTest {
     doNothing()
         .when(taxFacade)
         .deleteTaxRate(Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/tax/rate/{id}", 1L);
 
@@ -271,6 +284,6 @@ public class TaxRatesApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 }

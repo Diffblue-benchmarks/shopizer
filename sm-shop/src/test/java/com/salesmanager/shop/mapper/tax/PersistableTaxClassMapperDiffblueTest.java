@@ -1550,7 +1550,7 @@ public class PersistableTaxClassMapperDiffblueTest {
   public void testMergeWithPersistableTaxClassTaxClassMerchantStoreLanguage2() {
     // Arrange
     PersistableTaxClass source = new PersistableTaxClass();
-    source.setId(null);
+    source.setId(1L);
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(
@@ -2057,6 +2057,10 @@ public class PersistableTaxClassMapperDiffblueTest {
    * Language)} with {@code PersistableTaxClass}, {@code TaxClass}, {@code MerchantStore}, {@code
    * Language}.
    *
+   * <ul>
+   *   <li>Given {@code null}.
+   * </ul>
+   *
    * <p>Method under test: {@link PersistableTaxClassMapper#merge(PersistableTaxClass, TaxClass,
    * MerchantStore, Language)}
    */
@@ -2066,10 +2070,10 @@ public class PersistableTaxClassMapperDiffblueTest {
   @MethodsUnderTest({
     "TaxClass PersistableTaxClassMapper.merge(PersistableTaxClass, TaxClass, MerchantStore, Language)"
   })
-  public void testMergeWithPersistableTaxClassTaxClassMerchantStoreLanguage3() {
+  public void testMergeWithPersistableTaxClassTaxClassMerchantStoreLanguage_givenNull() {
     // Arrange
     PersistableTaxClass source = new PersistableTaxClass();
-    source.setId(1L);
+    source.setId(null);
 
     AuditSection audit = new AuditSection();
     audit.setDateCreated(

@@ -450,6 +450,7 @@ public class MerchantStoreServiceImplDiffblueTest {
     merchantStore.setUseCache(true);
     merchantStore.setWeightunitcode("42");
     merchantStore.setZone(zone4);
+
     MerchantRepository merchantRepository = mock(MerchantRepository.class);
     when(merchantRepository.saveAndFlush(Mockito.<MerchantStore>any())).thenReturn(merchantStore);
 
@@ -982,7 +983,7 @@ public class MerchantStoreServiceImplDiffblueTest {
   public void testGetByCriteria_thenThrowServiceException() throws ServiceException {
     // Arrange
     when(merchantRepository.listByCriteria(Mockito.<MerchantStoreCriteria>any()))
-        .thenThrow(new ServiceException(1));
+        .thenThrow(new ServiceException());
 
     MerchantStoreCriteria criteria = new MerchantStoreCriteria();
     criteria.setCode("Code");
@@ -1102,7 +1103,7 @@ public class MerchantStoreServiceImplDiffblueTest {
    * Test {@link MerchantStoreServiceImpl#listAll(Optional, int, int)}.
    *
    * <ul>
-   *   <li>When of {@code foo}.
+   *   <li>When of {@code 42}.
    *   <li>Then return {@link PageImpl}.
    * </ul>
    *
@@ -1112,18 +1113,18 @@ public class MerchantStoreServiceImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Page MerchantStoreServiceImpl.listAll(Optional, int, int)"})
-  public void testListAll_whenOfFoo_thenReturnPageImpl() throws ServiceException {
+  public void testListAll_whenOf42_thenReturnPageImpl() throws ServiceException {
     // Arrange
     PageImpl<MerchantStore> pageImpl = new PageImpl<>(new ArrayList<>());
     when(pageableMerchantRepository.listAll(Mockito.<String>any(), Mockito.<Pageable>any()))
         .thenReturn(pageImpl);
-    Optional<String> storeName = Optional.of("foo");
+    Optional<String> storeName = Optional.of("42");
 
     // Act
     Page<MerchantStore> actualListAllResult = merchantStoreServiceImpl.listAll(storeName, 1, 3);
 
     // Assert
-    verify(pageableMerchantRepository).listAll(eq("foo"), isA(Pageable.class));
+    verify(pageableMerchantRepository).listAll(eq("42"), isA(Pageable.class));
     assertTrue(actualListAllResult instanceof PageImpl);
     assertTrue(actualListAllResult.toList().isEmpty());
     assertSame(pageImpl, actualListAllResult);
@@ -1220,7 +1221,7 @@ public class MerchantStoreServiceImplDiffblueTest {
    * Test {@link MerchantStoreServiceImpl#listAllRetailers(Optional, int, int)}.
    *
    * <ul>
-   *   <li>When of {@code foo}.
+   *   <li>When of {@code 42}.
    *   <li>Then return {@link PageImpl}.
    * </ul>
    *
@@ -1230,20 +1231,20 @@ public class MerchantStoreServiceImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"Page MerchantStoreServiceImpl.listAllRetailers(Optional, int, int)"})
-  public void testListAllRetailers_whenOfFoo_thenReturnPageImpl() throws ServiceException {
+  public void testListAllRetailers_whenOf42_thenReturnPageImpl() throws ServiceException {
     // Arrange
     PageImpl<MerchantStore> pageImpl = new PageImpl<>(new ArrayList<>());
     when(pageableMerchantRepository.listAllRetailers(
             Mockito.<String>any(), Mockito.<Pageable>any()))
         .thenReturn(pageImpl);
-    Optional<String> storeName = Optional.of("foo");
+    Optional<String> storeName = Optional.of("42");
 
     // Act
     Page<MerchantStore> actualListAllRetailersResult =
         merchantStoreServiceImpl.listAllRetailers(storeName, 1, 3);
 
     // Assert
-    verify(pageableMerchantRepository).listAllRetailers(eq("foo"), isA(Pageable.class));
+    verify(pageableMerchantRepository).listAllRetailers(eq("42"), isA(Pageable.class));
     assertTrue(actualListAllRetailersResult instanceof PageImpl);
     assertTrue(actualListAllRetailersResult.toList().isEmpty());
     assertSame(pageImpl, actualListAllRetailersResult);

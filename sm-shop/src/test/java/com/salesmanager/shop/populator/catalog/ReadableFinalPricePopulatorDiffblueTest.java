@@ -40,6 +40,7 @@ public class ReadableFinalPricePopulatorDiffblueTest {
     // Arrange
     ReadableFinalPricePopulator readableFinalPricePopulator = new ReadableFinalPricePopulator();
     readableFinalPricePopulator.setPricingService(new PricingServiceImpl());
+
     FinalPrice source = mock(FinalPrice.class);
     when(source.getOriginalPrice()).thenThrow(new RuntimeException());
 

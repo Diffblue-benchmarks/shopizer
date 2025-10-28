@@ -4,10 +4,12 @@ import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.core.model.user.UserCriteria;
@@ -37,7 +39,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -66,7 +67,7 @@ public class UserApiDiffblueTest {
    * <ul>
    *   <li>Given {@link ReadableUser} (default constructor) Active is {@code true}.
    *   <li>When one.
-   *   <li>Then status {@link StatusResultMatchers#isOk()}.
+   *   <li>Then content string a string.
    * </ul>
    *
    * <p>Method under test: {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}
@@ -75,7 +76,8 @@ public class UserApiDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"ReadableUser UserApi.get(MerchantStore, Language, Long, HttpServletRequest)"})
-  public void testGet_givenReadableUserActiveIsTrue_whenOne_thenStatusIsOk() throws Exception {
+  public void testGet_givenReadableUserActiveIsTrue_whenOne_thenContentStringAString()
+      throws Exception {
     // Arrange
     ReadableUser readableUser = new ReadableUser();
     readableUser.setActive(true);
@@ -97,6 +99,7 @@ public class UserApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/users/{id}", 1L);
 
@@ -105,92 +108,14 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"firstName\":\"Jane\",\"lastName\":\"Doe\",\"emailAddress\":\"42 Main St\",\"defaultLanguage\":\"en\",\"userName"
                         + "\":\"janedoe\",\"active\":true,\"lastAccess\":\"Last Access\",\"loginTime\":\"Login Time\",\"merchant\":\"Merchant\","
                         + "\"permissions\":[],\"groups\":[]}"));
-  }
-
-  /**
-   * Test {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}.
-   *
-   * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#authenticatedUser()} return {@code
-   *       Authenticated User}.
-   *   <li>When one.
-   * </ul>
-   *
-   * <p>Method under test: {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"ReadableUser UserApi.get(MerchantStore, Language, Long, HttpServletRequest)"})
-  public void testGet_givenUserFacadeAuthenticatedUserReturnAuthenticatedUser_whenOne()
-      throws Exception {
-    // Arrange
-    when(userFacade.findById(
-            Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/users/{id}", 1L);
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(userApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}.
-   *
-   * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#authenticatedUser()} return {@code null}.
-   *   <li>When one.
-   * </ul>
-   *
-   * <p>Method under test: {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"ReadableUser UserApi.get(MerchantStore, Language, Long, HttpServletRequest)"})
-  public void testGet_givenUserFacadeAuthenticatedUserReturnNull_whenOne() throws Exception {
-    // Arrange
-    when(userFacade.findById(
-            Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authenticatedUser()).thenReturn(null);
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/users/{id}", 1L);
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(userApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -212,6 +137,7 @@ public class UserApiDiffblueTest {
       throws Exception {
     // Arrange
     when(userFacade.authenticatedUser()).thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/users/{id}", 1L);
 
@@ -220,11 +146,9 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -245,17 +169,31 @@ public class UserApiDiffblueTest {
   public void testGet_givenUserFacadeAuthorizedStoreThrowUnauthorizedException_whenEmptyString()
       throws Exception {
     // Arrange
+    ReadableUser readableUser = new ReadableUser();
+    readableUser.setActive(true);
+    readableUser.setDefaultLanguage("en");
+    readableUser.setEmailAddress("42 Main St");
+    readableUser.setFirstName("Jane");
+    readableUser.setGroups(new ArrayList<>());
+    readableUser.setId(1L);
+    readableUser.setLastAccess("Last Access");
+    readableUser.setLastName("Doe");
+    readableUser.setLoginTime("Login Time");
+    readableUser.setMerchant("Merchant");
+    readableUser.setPermissions(new ArrayList<>());
+    readableUser.setUserName("janedoe");
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
         .thenThrow(new UnauthorizedException());
     when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
         .thenThrow(new UnauthorizedException());
     when(userFacade.findById(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
+        .thenReturn(readableUser);
+    doNothing()
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/users/{id}", "");
 
@@ -264,19 +202,55 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
    * Test {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}.
    *
    * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#authorizedStore(String, String)} throw {@link
-   *       UnauthorizedException#UnauthorizedException()}.
+   *   <li>Given {@link UserFacade} {@link UserFacade#findById(Long, MerchantStore, Language)} throw
+   *       {@link UnauthorizedException#UnauthorizedException()}.
+   *   <li>When one.
+   * </ul>
+   *
+   * <p>Method under test: {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"ReadableUser UserApi.get(MerchantStore, Language, Long, HttpServletRequest)"})
+  public void testGet_givenUserFacadeFindByIdThrowUnauthorizedException_whenOne() throws Exception {
+    // Arrange
+    when(userFacade.findById(
+            Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
+        .thenThrow(new UnauthorizedException());
+    doThrow(new UnauthorizedException())
+        .when(userFacade)
+        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
+    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/users/{id}", 1L);
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(userApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+  }
+
+  /**
+   * Test {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}.
+   *
+   * <ul>
+   *   <li>Given {@link UserFacade} {@link UserFacade#listByCriteria(UserCriteria, int, int,
+   *       Language)} throw {@link UnauthorizedException#UnauthorizedException()}.
    *   <li>When empty string.
    * </ul>
    *
@@ -286,104 +260,36 @@ public class UserApiDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"ReadableUser UserApi.get(MerchantStore, Language, Long, HttpServletRequest)"})
-  public void testGet_givenUserFacadeAuthorizedStoreThrowUnauthorizedException_whenEmptyString2()
+  public void testGet_givenUserFacadeListByCriteriaThrowUnauthorizedException_whenEmptyString()
       throws Exception {
     // Arrange
-    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
+    ReadableUser readableUser = new ReadableUser();
+    readableUser.setActive(true);
+    readableUser.setDefaultLanguage("en");
+    readableUser.setEmailAddress("42 Main St");
+    readableUser.setFirstName("Jane");
+    readableUser.setGroups(new ArrayList<>());
+    readableUser.setId(1L);
+    readableUser.setLastAccess("Last Access");
+    readableUser.setLastName("Doe");
+    readableUser.setLoginTime("Login Time");
+    readableUser.setMerchant("Merchant");
+    readableUser.setPermissions(new ArrayList<>());
+    readableUser.setUserName("janedoe");
+    when(userFacade.listByCriteria(
+            Mockito.<UserCriteria>any(), anyInt(), anyInt(), Mockito.<Language>any()))
         .thenThrow(new UnauthorizedException());
-    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
-        .thenThrow(new UnauthorizedException());
-    when(userFacade.findById(
-            Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authenticatedUser()).thenReturn(null);
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/users/{id}", "");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(userApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}.
-   *
-   * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#userInRoles(String, List)} return {@code
-   *       false}.
-   *   <li>When empty string.
-   * </ul>
-   *
-   * <p>Method under test: {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"ReadableUser UserApi.get(MerchantStore, Language, Long, HttpServletRequest)"})
-  public void testGet_givenUserFacadeUserInRolesReturnFalse_whenEmptyString() throws Exception {
-    // Arrange
-    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
-    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
-        .thenReturn(false);
-    when(userFacade.findById(
-            Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/users/{id}", "");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(userApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}.
-   *
-   * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#userInRoles(String, List)} return {@code
-   *       true}.
-   *   <li>When empty string.
-   * </ul>
-   *
-   * <p>Method under test: {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"ReadableUser UserApi.get(MerchantStore, Language, Long, HttpServletRequest)"})
-  public void testGet_givenUserFacadeUserInRolesReturnTrue_whenEmptyString() throws Exception {
-    // Arrange
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
     when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
         .thenReturn(true);
     when(userFacade.findById(
             Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
+        .thenReturn(readableUser);
+    doNothing()
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/users/{id}", "");
 
@@ -392,11 +298,76 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+  }
+
+  /**
+   * Test {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}.
+   *
+   * <ul>
+   *   <li>Then content string {@code
+   *       {"totalPages":3,"number":10,"recordsTotal":1,"recordsFiltered":1,"data":[]}}.
+   * </ul>
+   *
+   * <p>Method under test: {@link UserApi#get(MerchantStore, Language, Long, HttpServletRequest)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"ReadableUser UserApi.get(MerchantStore, Language, Long, HttpServletRequest)"})
+  public void testGet_thenContentStringTotalPages3Number10RecordsTotal1RecordsFiltered1Data()
+      throws Exception {
+    // Arrange
+    ReadableUser readableUser = new ReadableUser();
+    readableUser.setActive(true);
+    readableUser.setDefaultLanguage("en");
+    readableUser.setEmailAddress("42 Main St");
+    readableUser.setFirstName("Jane");
+    readableUser.setGroups(new ArrayList<>());
+    readableUser.setId(1L);
+    readableUser.setLastAccess("Last Access");
+    readableUser.setLastName("Doe");
+    readableUser.setLoginTime("Login Time");
+    readableUser.setMerchant("Merchant");
+    readableUser.setPermissions(new ArrayList<>());
+    readableUser.setUserName("janedoe");
+
+    ReadableUserList readableUserList = new ReadableUserList();
+    readableUserList.setData(new ArrayList<>());
+    readableUserList.setNumber(10);
+    readableUserList.setRecordsFiltered(1);
+    readableUserList.setRecordsTotal(1L);
+    readableUserList.setTotalPages(3);
+    when(userFacade.listByCriteria(
+            Mockito.<UserCriteria>any(), anyInt(), anyInt(), Mockito.<Language>any()))
+        .thenReturn(readableUserList);
+    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
+        .thenReturn(true);
+    when(userFacade.findById(
+            Mockito.<Long>any(), Mockito.<MerchantStore>any(), Mockito.<Language>any()))
+        .thenReturn(readableUser);
+    doNothing()
+        .when(userFacade)
+        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
+    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/users/{id}", "");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(userApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+            content()
+                .string(
+                    "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"data\":[]}"));
   }
 
   /**
@@ -453,21 +424,25 @@ public class UserApiDiffblueTest {
     persistableUser.setRepeatPassword("iloveyou");
     persistableUser.setStore("Store");
     persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/user/")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"firstName\":\"Jane\",\"lastName\":\"Doe\",\"emailAddress\":\"42 Main St\",\"defaultLanguage\":\"en\",\"userName"
                         + "\":\"janedoe\",\"active\":true,\"lastAccess\":\"Last Access\",\"loginTime\":\"Login Time\",\"merchant\":\"Merchant\","
@@ -529,22 +504,24 @@ public class UserApiDiffblueTest {
     persistableUser.setRepeatPassword("iloveyou");
     persistableUser.setStore("Store");
     persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/user/")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -581,22 +558,24 @@ public class UserApiDiffblueTest {
     persistableUser.setRepeatPassword("iloveyou");
     persistableUser.setStore("Store");
     persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/user/")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -640,22 +619,24 @@ public class UserApiDiffblueTest {
     persistableUser.setRepeatPassword("iloveyou");
     persistableUser.setStore("Store");
     persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/user/")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -699,22 +680,24 @@ public class UserApiDiffblueTest {
     persistableUser.setRepeatPassword("iloveyou");
     persistableUser.setStore("Store");
     persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/user/")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -772,21 +755,25 @@ public class UserApiDiffblueTest {
     persistableUser.setRepeatPassword("iloveyou");
     persistableUser.setStore("Store");
     persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/user/")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"firstName\":\"Jane\",\"lastName\":\"Doe\",\"emailAddress\":\"42 Main St\",\"defaultLanguage\":\"en\",\"userName"
                         + "\":\"janedoe\",\"active\":true,\"lastAccess\":\"Last Access\",\"loginTime\":\"Login Time\",\"merchant\":\"Merchant\","
@@ -846,21 +833,25 @@ public class UserApiDiffblueTest {
     persistableUser.setRepeatPassword("iloveyou");
     persistableUser.setStore("Store");
     persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/user/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"firstName\":\"Jane\",\"lastName\":\"Doe\",\"emailAddress\":\"42 Main St\",\"defaultLanguage\":\"en\",\"userName"
                         + "\":\"janedoe\",\"active\":true,\"lastAccess\":\"Last Access\",\"loginTime\":\"Login Time\",\"merchant\":\"Merchant\","
@@ -882,14 +873,27 @@ public class UserApiDiffblueTest {
   @MethodsUnderTest({"ReadableUser UserApi.update(PersistableUser, Long, MerchantStore, Language)"})
   public void testUpdate_thenStatusIsInternalServerError() throws Exception {
     // Arrange
+    ReadableUser readableUser = new ReadableUser();
+    readableUser.setActive(true);
+    readableUser.setDefaultLanguage("en");
+    readableUser.setEmailAddress("42 Main St");
+    readableUser.setFirstName("Jane");
+    readableUser.setGroups(new ArrayList<>());
+    readableUser.setId(1L);
+    readableUser.setLastAccess("Last Access");
+    readableUser.setLastName("Doe");
+    readableUser.setLoginTime("Login Time");
+    readableUser.setMerchant("Merchant");
+    readableUser.setPermissions(new ArrayList<>());
+    readableUser.setUserName("janedoe");
     when(userFacade.update(
             Mockito.<Long>any(),
             Mockito.<String>any(),
             Mockito.<MerchantStore>any(),
             Mockito.<PersistableUser>any()))
-        .thenThrow(new UnauthorizedException());
-    when(userFacade.authenticatedUser()).thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
+        .thenReturn(readableUser);
+    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+    doNothing()
         .when(userFacade)
         .authorizedGroups(Mockito.<String>any(), Mockito.<PersistableUser>any());
 
@@ -905,21 +909,28 @@ public class UserApiDiffblueTest {
     persistableUser.setRepeatPassword("iloveyou");
     persistableUser.setStore("Store");
     persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
+
+    MockHttpServletRequestBuilder putResult =
+        MockMvcRequestBuilders.put("/api/v1/private/user/{id}", "Uri Vars", "Uri Vars");
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.put("/api/v1/private/user/{id}", "Uri Vars", "Uri Vars")
+        putResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
                         + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
@@ -964,22 +975,24 @@ public class UserApiDiffblueTest {
     persistableUser.setRepeatPassword("iloveyou");
     persistableUser.setStore("Store");
     persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/user/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1006,21 +1019,25 @@ public class UserApiDiffblueTest {
     UserPassword userPassword = new UserPassword();
     userPassword.setChangePassword("iloveyou");
     userPassword.setPassword("iloveyou");
-    String content = new ObjectMapper().writeValueAsString(userPassword);
+
+    MockHttpServletRequestBuilder patchResult =
+        MockMvcRequestBuilders.patch("/api/v1/private/user/{id}/password", "Uri Vars", "Uri Vars");
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.patch("/api/v1/private/user/{id}/password", "Uri Vars", "Uri Vars")
+        patchResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder().findAndAddModules().build().writeValueAsString(userPassword));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
                         + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
@@ -1052,22 +1069,21 @@ public class UserApiDiffblueTest {
     UserPassword userPassword = new UserPassword();
     userPassword.setChangePassword("iloveyou");
     userPassword.setPassword("iloveyou");
-    String content = new ObjectMapper().writeValueAsString(userPassword);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/user/{id}/password", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder().findAndAddModules().build().writeValueAsString(userPassword));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1092,22 +1108,21 @@ public class UserApiDiffblueTest {
     UserPassword userPassword = new UserPassword();
     userPassword.setChangePassword("iloveyou");
     userPassword.setPassword("iloveyou");
-    String content = new ObjectMapper().writeValueAsString(userPassword);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/user/{id}/password", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder().findAndAddModules().build().writeValueAsString(userPassword));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1137,18 +1152,19 @@ public class UserApiDiffblueTest {
     UserPassword userPassword = new UserPassword();
     userPassword.setChangePassword("iloveyou");
     userPassword.setPassword("iloveyou");
-    String content = new ObjectMapper().writeValueAsString(userPassword);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/user/{id}/password", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder().findAndAddModules().build().writeValueAsString(userPassword));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -1176,22 +1192,21 @@ public class UserApiDiffblueTest {
     UserPassword userPassword = new UserPassword();
     userPassword.setChangePassword("iloveyou");
     userPassword.setPassword("iloveyou");
-    String content = new ObjectMapper().writeValueAsString(userPassword);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/user/{id}/password", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder().findAndAddModules().build().writeValueAsString(userPassword));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1229,6 +1244,7 @@ public class UserApiDiffblueTest {
     when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
         .thenReturn(true);
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/users");
 
@@ -1237,10 +1253,10 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"data\":[]}"));
   }
@@ -1249,7 +1265,10 @@ public class UserApiDiffblueTest {
    * Test {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}.
    *
    * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#authenticatedUser()} return {@code null}.
+   *   <li>Given {@link ReadableUserList} (default constructor) Data is {@link
+   *       ArrayList#ArrayList()}.
+   *   <li>When {@code foo}.
+   *   <li>Then status {@link StatusResultMatchers#isOk()}.
    * </ul>
    *
    * <p>Method under test: {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}
@@ -1260,18 +1279,78 @@ public class UserApiDiffblueTest {
   @MethodsUnderTest({
     "ReadableUserList UserApi.list(MerchantStore, Language, Integer, Integer, String)"
   })
-  public void testList_givenUserFacadeAuthenticatedUserReturnNull() throws Exception {
+  public void testList_givenReadableUserListDataIsArrayList_whenFoo_thenStatusIsOk()
+      throws Exception {
     // Arrange
+    ReadableUserList readableUserList = new ReadableUserList();
+    readableUserList.setData(new ArrayList<>());
+    readableUserList.setNumber(10);
+    readableUserList.setRecordsFiltered(1);
+    readableUserList.setRecordsTotal(1L);
+    readableUserList.setTotalPages(3);
     when(userFacade.listByCriteria(
             Mockito.<UserCriteria>any(), anyInt(), anyInt(), Mockito.<Language>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
+        .thenReturn(readableUserList);
+    doNothing()
+        .when(userFacade)
+        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
+    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
+        .thenReturn(true);
+    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/users").param("emailAddress", "foo");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(userApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(
+            content()
+                .string(
+                    "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"data\":[]}"));
+  }
+
+  /**
+   * Test {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}.
+   *
+   * <ul>
+   *   <li>Given {@link UserFacade} {@link UserFacade#authenticatedUser()} return {@code null}.
+   *   <li>Then status {@link StatusResultMatchers#isUnauthorized()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "ReadableUserList UserApi.list(MerchantStore, Language, Integer, Integer, String)"
+  })
+  public void testList_givenUserFacadeAuthenticatedUserReturnNull_thenStatusIsUnauthorized()
+      throws Exception {
+    // Arrange
+    ReadableUserList readableUserList = new ReadableUserList();
+    readableUserList.setData(new ArrayList<>());
+    readableUserList.setNumber(10);
+    readableUserList.setRecordsFiltered(1);
+    readableUserList.setRecordsTotal(1L);
+    readableUserList.setTotalPages(3);
+    when(userFacade.listByCriteria(
+            Mockito.<UserCriteria>any(), anyInt(), anyInt(), Mockito.<Language>any()))
+        .thenReturn(readableUserList);
+    doNothing()
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
     when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
         .thenReturn(true);
     when(userFacade.authenticatedUser()).thenReturn(null);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/users");
 
@@ -1280,11 +1359,9 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1307,6 +1384,7 @@ public class UserApiDiffblueTest {
       throws Exception {
     // Arrange
     when(userFacade.authenticatedUser()).thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/users");
 
@@ -1315,54 +1393,9 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}.
-   *
-   * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#authorizedStore(String, String)} return {@code
-   *       false}.
-   *   <li>Then status {@link StatusResultMatchers#isUnauthorized()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "ReadableUserList UserApi.list(MerchantStore, Language, Integer, Integer, String)"
-  })
-  public void testList_givenUserFacadeAuthorizedStoreReturnFalse_thenStatusIsUnauthorized()
-      throws Exception {
-    // Arrange
-    when(userFacade.listByCriteria(
-            Mockito.<UserCriteria>any(), anyInt(), anyInt(), Mockito.<Language>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
-        .thenReturn(false);
-    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
-        .thenReturn(false);
-    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/users");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(userApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1388,6 +1421,7 @@ public class UserApiDiffblueTest {
     when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
         .thenThrow(new UnauthorizedException());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/users");
 
@@ -1396,11 +1430,51 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+  }
+
+  /**
+   * Test {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}.
+   *
+   * <ul>
+   *   <li>Given {@link UserFacade} {@link UserFacade#listByCriteria(UserCriteria, int, int,
+   *       Language)} throw {@link UnauthorizedException#UnauthorizedException()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "ReadableUserList UserApi.list(MerchantStore, Language, Integer, Integer, String)"
+  })
+  public void testList_givenUserFacadeListByCriteriaThrowUnauthorizedException() throws Exception {
+    // Arrange
+    when(userFacade.listByCriteria(
+            Mockito.<UserCriteria>any(), anyInt(), anyInt(), Mockito.<Language>any()))
+        .thenThrow(new UnauthorizedException());
+    doThrow(new UnauthorizedException())
+        .when(userFacade)
+        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
+    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
+    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
+        .thenReturn(true);
+    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.get("/api/v1/private/users");
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(userApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1409,6 +1483,7 @@ public class UserApiDiffblueTest {
    * <ul>
    *   <li>Given {@link UserFacade} {@link UserFacade#userInRoles(String, List)} return {@code
    *       false}.
+   *   <li>Then status {@link StatusResultMatchers#isOk()}.
    * </ul>
    *
    * <p>Method under test: {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}
@@ -1419,18 +1494,25 @@ public class UserApiDiffblueTest {
   @MethodsUnderTest({
     "ReadableUserList UserApi.list(MerchantStore, Language, Integer, Integer, String)"
   })
-  public void testList_givenUserFacadeUserInRolesReturnFalse() throws Exception {
+  public void testList_givenUserFacadeUserInRolesReturnFalse_thenStatusIsOk() throws Exception {
     // Arrange
+    ReadableUserList readableUserList = new ReadableUserList();
+    readableUserList.setData(new ArrayList<>());
+    readableUserList.setNumber(10);
+    readableUserList.setRecordsFiltered(1);
+    readableUserList.setRecordsTotal(1L);
+    readableUserList.setTotalPages(3);
     when(userFacade.listByCriteria(
             Mockito.<UserCriteria>any(), anyInt(), anyInt(), Mockito.<Language>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
+        .thenReturn(readableUserList);
+    doNothing()
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
     when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
         .thenReturn(false);
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/users");
 
@@ -1439,142 +1521,12 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}.
-   *
-   * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#userInRoles(String, List)} return {@code
-   *       true}.
-   * </ul>
-   *
-   * <p>Method under test: {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "ReadableUserList UserApi.list(MerchantStore, Language, Integer, Integer, String)"
-  })
-  public void testList_givenUserFacadeUserInRolesReturnTrue() throws Exception {
-    // Arrange
-    when(userFacade.listByCriteria(
-            Mockito.<UserCriteria>any(), anyInt(), anyInt(), Mockito.<Language>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
-    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
-        .thenReturn(true);
-    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/users");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(userApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}.
-   *
-   * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#userInRoles(String, List)} return {@code
-   *       true}.
-   *   <li>When empty string.
-   * </ul>
-   *
-   * <p>Method under test: {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "ReadableUserList UserApi.list(MerchantStore, Language, Integer, Integer, String)"
-  })
-  public void testList_givenUserFacadeUserInRolesReturnTrue_whenEmptyString() throws Exception {
-    // Arrange
-    when(userFacade.listByCriteria(
-            Mockito.<UserCriteria>any(), anyInt(), anyInt(), Mockito.<Language>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
-    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
-        .thenReturn(true);
-    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/users").param("emailAddress", "");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(userApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
-  }
-
-  /**
-   * Test {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}.
-   *
-   * <ul>
-   *   <li>Given {@link UserFacade} {@link UserFacade#userInRoles(String, List)} return {@code
-   *       true}.
-   *   <li>When {@code foo}.
-   * </ul>
-   *
-   * <p>Method under test: {@link UserApi#list(MerchantStore, Language, Integer, Integer, String)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "ReadableUserList UserApi.list(MerchantStore, Language, Integer, Integer, String)"
-  })
-  public void testList_givenUserFacadeUserInRolesReturnTrue_whenFoo() throws Exception {
-    // Arrange
-    when(userFacade.listByCriteria(
-            Mockito.<UserCriteria>any(), anyInt(), anyInt(), Mockito.<Language>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
-    when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
-        .thenReturn(true);
-    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.get("/api/v1/private/users").param("emailAddress", "foo");
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(userApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+            content()
+                .string(
+                    "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"data\":[]}"));
   }
 
   /**
@@ -1592,10 +1544,10 @@ public class UserApiDiffblueTest {
   @MethodsUnderTest({"void UserApi.updateEnabled(Long, PersistableUser, MerchantStore)"})
   public void testUpdateEnabled_givenUserFacadeAuthenticatedUserReturnNull() throws Exception {
     // Arrange
-    doThrow(new UnauthorizedException())
+    doNothing()
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    doThrow(new UnauthorizedException())
+    doNothing()
         .when(userFacade)
         .updateEnabled(Mockito.<MerchantStore>any(), Mockito.<PersistableUser>any());
     when(userFacade.authenticatedUser()).thenReturn(null);
@@ -1612,22 +1564,24 @@ public class UserApiDiffblueTest {
     persistableUser.setRepeatPassword("iloveyou");
     persistableUser.setStore("Store");
     persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/user/{id}/enabled", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1661,22 +1615,24 @@ public class UserApiDiffblueTest {
     persistableUser.setRepeatPassword("iloveyou");
     persistableUser.setStore("Store");
     persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/user/{id}/enabled", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1716,18 +1672,79 @@ public class UserApiDiffblueTest {
     persistableUser.setRepeatPassword("iloveyou");
     persistableUser.setStore("Store");
     persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/user/{id}/enabled", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
+  }
+
+  /**
+   * Test {@link UserApi#updateEnabled(Long, PersistableUser, MerchantStore)}.
+   *
+   * <ul>
+   *   <li>Given {@link UserFacade} {@link UserFacade#authorizedGroup(String, List)} throw {@link
+   *       UnauthorizedException#UnauthorizedException()}.
+   * </ul>
+   *
+   * <p>Method under test: {@link UserApi#updateEnabled(Long, PersistableUser, MerchantStore)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"void UserApi.updateEnabled(Long, PersistableUser, MerchantStore)"})
+  public void testUpdateEnabled_givenUserFacadeAuthorizedGroupThrowUnauthorizedException()
+      throws Exception {
+    // Arrange
+    doThrow(new UnauthorizedException())
+        .when(userFacade)
+        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
+    doThrow(new UnauthorizedException())
+        .when(userFacade)
+        .updateEnabled(Mockito.<MerchantStore>any(), Mockito.<PersistableUser>any());
+    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
+    PersistableUser persistableUser = new PersistableUser();
+    persistableUser.setActive(true);
+    persistableUser.setDefaultLanguage("en");
+    persistableUser.setEmailAddress("42 Main St");
+    persistableUser.setFirstName("Jane");
+    persistableUser.setGroups(new ArrayList<>());
+    persistableUser.setId(1L);
+    persistableUser.setLastName("Doe");
+    persistableUser.setPassword("iloveyou");
+    persistableUser.setRepeatPassword("iloveyou");
+    persistableUser.setStore("Store");
+    persistableUser.setUserName("janedoe");
+
+    MockHttpServletRequestBuilder requestBuilder =
+        MockMvcRequestBuilders.patch("/api/v1/private/user/{id}/enabled", 1L)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
+
+    // Act and Assert
+    MockMvcBuilders.standaloneSetup(userApi)
+        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
+        .build()
+        .perform(requestBuilder)
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1745,10 +1762,10 @@ public class UserApiDiffblueTest {
   @MethodsUnderTest({"void UserApi.updateEnabled(Long, PersistableUser, MerchantStore)"})
   public void testUpdateEnabled_thenStatusIsInternalServerError() throws Exception {
     // Arrange
-    doThrow(new UnauthorizedException())
+    doNothing()
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    doThrow(new UnauthorizedException())
+    doNothing()
         .when(userFacade)
         .updateEnabled(Mockito.<MerchantStore>any(), Mockito.<PersistableUser>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
@@ -1765,78 +1782,32 @@ public class UserApiDiffblueTest {
     persistableUser.setRepeatPassword("iloveyou");
     persistableUser.setStore("Store");
     persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
+
+    MockHttpServletRequestBuilder patchResult =
+        MockMvcRequestBuilders.patch("/api/v1/private/user/{id}/enabled", "Uri Vars", "Uri Vars");
+
     MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.patch("/api/v1/private/user/{id}/enabled", "Uri Vars", "Uri Vars")
+        patchResult
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableUser));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isInternalServerError())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"errorCode\":\"500\",\"message\":\"Failed to convert value of type 'java.lang.String' to required type"
                         + " 'java.lang.Long'; nested exception is java.lang.NumberFormatException: For input string: \\\"UriVars\\\","
                         + " For input string: \\\"UriVars\\\"\"}"));
-  }
-
-  /**
-   * Test {@link UserApi#updateEnabled(Long, PersistableUser, MerchantStore)}.
-   *
-   * <ul>
-   *   <li>Then status {@link StatusResultMatchers#isUnauthorized()}.
-   * </ul>
-   *
-   * <p>Method under test: {@link UserApi#updateEnabled(Long, PersistableUser, MerchantStore)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"void UserApi.updateEnabled(Long, PersistableUser, MerchantStore)"})
-  public void testUpdateEnabled_thenStatusIsUnauthorized() throws Exception {
-    // Arrange
-    doThrow(new UnauthorizedException())
-        .when(userFacade)
-        .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    doThrow(new UnauthorizedException())
-        .when(userFacade)
-        .updateEnabled(Mockito.<MerchantStore>any(), Mockito.<PersistableUser>any());
-    when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
-
-    PersistableUser persistableUser = new PersistableUser();
-    persistableUser.setActive(true);
-    persistableUser.setDefaultLanguage("en");
-    persistableUser.setEmailAddress("42 Main St");
-    persistableUser.setFirstName("Jane");
-    persistableUser.setGroups(new ArrayList<>());
-    persistableUser.setId(1L);
-    persistableUser.setLastName("Doe");
-    persistableUser.setPassword("iloveyou");
-    persistableUser.setRepeatPassword("iloveyou");
-    persistableUser.setStore("Store");
-    persistableUser.setUserName("janedoe");
-    String content = new ObjectMapper().writeValueAsString(persistableUser);
-    MockHttpServletRequestBuilder requestBuilder =
-        MockMvcRequestBuilders.patch("/api/v1/private/user/{id}/enabled", 1L)
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
-
-    // Act and Assert
-    MockMvcBuilders.standaloneSetup(userApi)
-        .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
-        .build()
-        .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1856,17 +1827,15 @@ public class UserApiDiffblueTest {
   public void testDelete_givenUserFacadeAuthenticatedUserReturnNull_thenStatusIsUnauthorized()
       throws Exception {
     // Arrange
-    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any()))
-        .thenThrow(new UnauthorizedException());
+    when(userFacade.authorizedStore(Mockito.<String>any(), Mockito.<String>any())).thenReturn(true);
     when(userFacade.userInRoles(Mockito.<String>any(), Mockito.<List<String>>any()))
-        .thenThrow(new UnauthorizedException());
-    doThrow(new UnauthorizedException())
+        .thenReturn(true);
+    doNothing()
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
-    doThrow(new UnauthorizedException())
-        .when(userFacade)
-        .delete(Mockito.<Long>any(), Mockito.<String>any());
+    doNothing().when(userFacade).delete(Mockito.<Long>any(), Mockito.<String>any());
     when(userFacade.authenticatedUser()).thenReturn(null);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/user/{id}", 1L);
 
@@ -1875,11 +1844,9 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1900,6 +1867,7 @@ public class UserApiDiffblueTest {
       throws Exception {
     // Arrange
     when(userFacade.authenticatedUser()).thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/user/{id}", 1L);
 
@@ -1908,11 +1876,9 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1943,6 +1909,7 @@ public class UserApiDiffblueTest {
         .when(userFacade)
         .delete(Mockito.<Long>any(), Mockito.<String>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/user/{id}", 1L);
 
@@ -1951,11 +1918,9 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1983,6 +1948,7 @@ public class UserApiDiffblueTest {
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     doNothing().when(userFacade).delete(Mockito.<Long>any(), Mockito.<String>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/user/{id}", 1L);
 
@@ -1991,7 +1957,7 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -2019,6 +1985,7 @@ public class UserApiDiffblueTest {
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     doNothing().when(userFacade).delete(Mockito.<Long>any(), Mockito.<String>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/user/{id}", 1L);
 
@@ -2027,7 +1994,7 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -2069,20 +2036,21 @@ public class UserApiDiffblueTest {
     UniqueEntity uniqueEntity = new UniqueEntity();
     uniqueEntity.setMerchant("Merchant");
     uniqueEntity.setUnique("Unique");
-    String content = new ObjectMapper().writeValueAsString(uniqueEntity);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/user/unique")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder().findAndAddModules().build().writeValueAsString(uniqueEntity));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"exists\":true}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"exists\":true}"));
   }
 
   /**
@@ -2109,20 +2077,21 @@ public class UserApiDiffblueTest {
     UniqueEntity uniqueEntity = new UniqueEntity();
     uniqueEntity.setMerchant("Merchant");
     uniqueEntity.setUnique("Unique");
-    String content = new ObjectMapper().writeValueAsString(uniqueEntity);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/user/unique")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder().findAndAddModules().build().writeValueAsString(uniqueEntity));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"exists\":false}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"exists\":false}"));
   }
 
   /**
@@ -2149,22 +2118,21 @@ public class UserApiDiffblueTest {
     UniqueEntity uniqueEntity = new UniqueEntity();
     uniqueEntity.setMerchant("Merchant");
     uniqueEntity.setUnique("Unique");
-    String content = new ObjectMapper().writeValueAsString(uniqueEntity);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/user/unique")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder().findAndAddModules().build().writeValueAsString(uniqueEntity));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(userApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -2199,6 +2167,7 @@ public class UserApiDiffblueTest {
     when(userFacade.findByUserName(
             Mockito.<String>any(), Mockito.<String>any(), Mockito.<Language>any()))
         .thenReturn(readableUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/user/profile");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2208,10 +2177,10 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"firstName\":\"Jane\",\"lastName\":\"Doe\",\"emailAddress\":\"42 Main St\",\"defaultLanguage\":\"en\",\"userName"
                         + "\":\"janedoe\",\"active\":true,\"lastAccess\":\"Last Access\",\"loginTime\":\"Login Time\",\"merchant\":\"Merchant\","
@@ -2251,6 +2220,7 @@ public class UserApiDiffblueTest {
     when(userFacade.findByUserName(
             Mockito.<String>any(), Mockito.<String>any(), Mockito.<Language>any()))
         .thenReturn(readableUser);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/user/profile");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2260,10 +2230,10 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string("{\"errorCode\":\"401\",\"message\":\"User principal not not active\"}"));
   }
 
@@ -2286,6 +2256,7 @@ public class UserApiDiffblueTest {
     when(userFacade.findByUserName(
             Mockito.<String>any(), Mockito.<String>any(), Mockito.<Language>any()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/user/profile");
     requestBuilder.principal(new UserPrincipal("principal"));
@@ -2295,10 +2266,8 @@ public class UserApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 }

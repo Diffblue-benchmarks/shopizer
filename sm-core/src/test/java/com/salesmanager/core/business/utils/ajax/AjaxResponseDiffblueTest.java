@@ -3,16 +3,28 @@ package com.salesmanager.core.business.utils.ajax;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
 
+@RunWith(MockitoJUnitRunner.class)
 public class AjaxResponseDiffblueTest {
+  @InjectMocks private AjaxResponse ajaxResponse;
+
+  @Mock private List<Map<String, String>> list;
+
   /**
    * Test {@link AjaxResponse#addDataEntry(Map)}.
    *
@@ -72,10 +84,10 @@ public class AjaxResponseDiffblueTest {
     AjaxResponse ajaxResponse = new AjaxResponse();
 
     // Act
-    ajaxResponse.setErrorString("foo");
+    ajaxResponse.setErrorString("Error String");
 
     // Assert
-    assertEquals("foo", ajaxResponse.getStatusMessage());
+    assertEquals("Error String", ajaxResponse.getStatusMessage());
   }
 
   /**
@@ -190,24 +202,104 @@ public class AjaxResponseDiffblueTest {
 
   /**
    * Test {@link AjaxResponse#toJSONString()}.
-   * <ul>
-   *   <li>Given {@link AjaxResponse} (default constructor) StatusMessage is {@code {}.</li>
-   * </ul>
-   * <p>
-   * Method under test: {@link AjaxResponse#toJSONString()}
+   *
+   * <p>Method under test: {@link AjaxResponse#toJSONString()}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
-  public void testToJSONString_givenAjaxResponseStatusMessageIsLeftCurlyBracket() {
+  public void testToJSONString() {
     // Arrange
     AjaxResponse ajaxResponse = new AjaxResponse();
-    ajaxResponse.setStatusMessage("{");
+    ajaxResponse.addValidationMessage("{", "Not all who wander are lost");
+
+    // Act and Assert
+    assertEquals(
+        "{\"response\":{\"status\":0,\"validations\":[{\"field\":\"{\",\"message\":\"Not all who wander are lost\"}]}}",
+        ajaxResponse.toJSONString());
+  }
+
+  /**
+   * Test {@link AjaxResponse#toJSONString()}.
+   *
+   * <ul>
+   *   <li>Given {@link AjaxResponse} (default constructor) addValidationMessage {@code :} and
+   *       {@code "response"}.
+   * </ul>
+   *
+   * <p>Method under test: {@link AjaxResponse#toJSONString()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
+  public void testToJSONString_givenAjaxResponseAddValidationMessageColonAndResponse() {
+    // Arrange
+    AjaxResponse ajaxResponse = new AjaxResponse();
+    ajaxResponse.addValidationMessage(":", "\"response\"");
+    ajaxResponse.addValidationMessage("{", "Not all who wander are lost");
+
+    // Act and Assert
+    assertEquals(
+        "{\"response\":{\"status\":0,\"validations\":[{\"field\":\":\",\"message\":\"\"response\"\"},{\"field\":\"{\",\"message\":\"Not"
+            + " all who wander are lost\"}]}}",
+        ajaxResponse.toJSONString());
+  }
+
+  /**
+   * Test {@link AjaxResponse#toJSONString()}.
+   *
+   * <ul>
+   *   <li>Given {@link AjaxResponse} (default constructor) Status is zero.
+   *   <li>Then return {@code {"response":{"status":0,"data":[{}]}}}.
+   * </ul>
+   *
+   * <p>Method under test: {@link AjaxResponse#toJSONString()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
+  public void testToJSONString_givenAjaxResponseStatusIsZero_thenReturnResponseStatus0Data() {
+    // Arrange
+    AjaxResponse ajaxResponse = new AjaxResponse();
     ajaxResponse.addDataEntry(new HashMap<>());
+    ajaxResponse.setDataMap(new HashMap<>());
+    ajaxResponse.setValidationMessages(new HashMap<>());
+    ajaxResponse.setStatusMessage("foo");
+    ajaxResponse.setStatus(0);
 
     // Act and Assert
     assertEquals("{\"response\":{\"status\":0,\"data\":[{}]}}", ajaxResponse.toJSONString());
+  }
+
+  /**
+   * Test {@link AjaxResponse#toJSONString()}.
+   *
+   * <ul>
+   *   <li>Given {@link AjaxResponse} (default constructor) Status is zero.
+   *   <li>Then return {@code {"response":{"status":0,"data":[{},{}]}}}.
+   * </ul>
+   *
+   * <p>Method under test: {@link AjaxResponse#toJSONString()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
+  public void testToJSONString_givenAjaxResponseStatusIsZero_thenReturnResponseStatus0Data2() {
+    // Arrange
+    AjaxResponse ajaxResponse = new AjaxResponse();
+    ajaxResponse.addDataEntry(new HashMap<>());
+    ajaxResponse.addDataEntry(new HashMap<>());
+    ajaxResponse.setDataMap(new HashMap<>());
+    ajaxResponse.setValidationMessages(new HashMap<>());
+    ajaxResponse.setStatusMessage("foo");
+    ajaxResponse.setStatus(0);
+
+    // Act and Assert
+    assertEquals("{\"response\":{\"status\":0,\"data\":[{},{}]}}", ajaxResponse.toJSONString());
   }
 
   /**
@@ -231,36 +323,38 @@ public class AjaxResponseDiffblueTest {
 
   /**
    * Test {@link AjaxResponse#toJSONString()}.
-   *
    * <ul>
-   *   <li>Then return a string.
+   *   <li>Given {@link HashMap#HashMap()} {@code "response"} is {@code {}.</li>
+   *   <li>Then return a string.</li>
    * </ul>
-   *
-   * <p>Method under test: {@link AjaxResponse#toJSONString()}
+   * <p>
+   * Method under test: {@link AjaxResponse#toJSONString()}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
-  public void testToJSONString_thenReturnAString() {
+  public void testToJSONString_givenHashMapResponseIsLeftCurlyBracket_thenReturnAString() {
     // Arrange
-    AjaxResponse ajaxResponse = new AjaxResponse();
-    ajaxResponse.addValidationMessage("Field Name", "{");
-    ajaxResponse.addValidationMessage("\"response\"", "{");
-    ajaxResponse.addDataEntry(new HashMap<>());
+    HashMap<String, String> dataEntry = new HashMap<>();
+    dataEntry.put("\"response\"", "{");
+    dataEntry.put("{", "42");
+
+    AjaxPageableResponse ajaxPageableResponse = new AjaxPageableResponse();
+    ajaxPageableResponse.addDataEntry(dataEntry);
 
     // Act and Assert
     assertEquals(
-        "{\"response\":{\"status\":0,\"data\":[{}],\"validations\":[{\"field\":\"\"response\"\",\"message\":\"{\"},{\"field\":\"Field"
-            + " Name\",\"message\":\"{\"}]}}",
-        ajaxResponse.toJSONString());
+        "{\"response\":{\"status\":0,\"startRow\":0,\"endRow\":0,\"totalRows\":1,\"data\":[{\"\\\"response\\\"\":\"{\",\"{"
+            + "\":\"42\"}]}}",
+        ajaxPageableResponse.toJSONString());
   }
 
   /**
    * Test {@link AjaxResponse#toJSONString()}.
    *
    * <ul>
-   *   <li>Then return {@code {"response":{"status":0,"data":[{}]}}}.
+   *   <li>Then return {@code {"response":{"status":0,"data":[]}}}.
    * </ul>
    *
    * <p>Method under test: {@link AjaxResponse#toJSONString()}
@@ -271,40 +365,23 @@ public class AjaxResponseDiffblueTest {
   @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
   public void testToJSONString_thenReturnResponseStatus0Data() {
     // Arrange
-    AjaxResponse ajaxResponse = new AjaxResponse();
-    ajaxResponse.addDataEntry(new HashMap<>());
+    ArrayList<Map<String, String>> mapList = new ArrayList<>();
+    when(list.iterator()).thenReturn(mapList.iterator());
+    when(list.size()).thenReturn(3);
 
-    // Act and Assert
-    assertEquals("{\"response\":{\"status\":0,\"data\":[{}]}}", ajaxResponse.toJSONString());
-  }
+    // Act
+    String actualToJSONStringResult = ajaxResponse.toJSONString();
 
-  /**
-   * Test {@link AjaxResponse#toJSONString()}.
-   *
-   * <ul>
-   *   <li>Then return {@code {"response":{"status":0,"data":[{},{}]}}}.
-   * </ul>
-   *
-   * <p>Method under test: {@link AjaxResponse#toJSONString()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
-  public void testToJSONString_thenReturnResponseStatus0Data2() {
-    // Arrange
-    AjaxResponse ajaxResponse = new AjaxResponse();
-    ajaxResponse.addDataEntry(new HashMap<>());
-    ajaxResponse.addDataEntry(new HashMap<>());
-
-    // Act and Assert
-    assertEquals("{\"response\":{\"status\":0,\"data\":[{},{}]}}", ajaxResponse.toJSONString());
+    // Assert
+    verify(list).iterator();
+    verify(list).size();
+    assertEquals("{\"response\":{\"status\":0,\"data\":[]}}", actualToJSONStringResult);
   }
 
   /**
    * Test {@link AjaxResponse#toJSONString()}.
    * <ul>
-   *   <li>Then return {@code {"response":{"status":0,"data":[{"{":"{"}]}}}.</li>
+   *   <li>Then return {@code {"response":{"status":0,"data":[{"{":"42"}]}}}.</li>
    * </ul>
    * <p>
    * Method under test: {@link AjaxResponse#toJSONString()}
@@ -313,23 +390,27 @@ public class AjaxResponseDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
-  public void testToJSONString_thenReturnResponseStatus0Data3() {
+  public void testToJSONString_thenReturnResponseStatus0Data42() {
     // Arrange
     HashMap<String, String> dataEntry = new HashMap<>();
-    dataEntry.put("{", "{");
+    dataEntry.put("{", "42");
 
     AjaxResponse ajaxResponse = new AjaxResponse();
     ajaxResponse.addDataEntry(dataEntry);
+    ajaxResponse.setDataMap(new HashMap<>());
+    ajaxResponse.setValidationMessages(new HashMap<>());
+    ajaxResponse.setStatusMessage("foo");
+    ajaxResponse.setStatus(0);
 
     // Act and Assert
     assertEquals(
-        "{\"response\":{\"status\":0,\"data\":[{\"{\":\"{\"}]}}", ajaxResponse.toJSONString());
+        "{\"response\":{\"status\":0,\"data\":[{\"{\":\"42\"}]}}", ajaxResponse.toJSONString());
   }
 
   /**
    * Test {@link AjaxResponse#toJSONString()}.
    * <ul>
-   *   <li>Then return {@code {"response":{"status":0,"data":[{"{":null}]}}}.</li>
+   *   <li>Then return {@code {"response":{"status":0,""response"":"{","{":"42"}}}.</li>
    * </ul>
    * <p>
    * Method under test: {@link AjaxResponse#toJSONString()}
@@ -338,116 +419,15 @@ public class AjaxResponseDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
-  public void testToJSONString_thenReturnResponseStatus0DataNull() {
-    // Arrange
-    HashMap<String, String> dataEntry = new HashMap<>();
-    dataEntry.put("{", null);
-
-    AjaxResponse ajaxResponse = new AjaxResponse();
-    ajaxResponse.addDataEntry(dataEntry);
-
-    // Act and Assert
-    assertEquals(
-        "{\"response\":{\"status\":0,\"data\":[{\"{\":null}]}}", ajaxResponse.toJSONString());
-  }
-
-  /**
-   * Test {@link AjaxResponse#toJSONString()}.
-   * <ul>
-   *   <li>Then return {@code {"response":{"status":0,"data":[{}],""response"":"{"}}}.</li>
-   * </ul>
-   * <p>
-   * Method under test: {@link AjaxResponse#toJSONString()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
-  public void testToJSONString_thenReturnResponseStatus0DataResponse() {
+  public void testToJSONString_thenReturnResponseStatus0Response42() {
     // Arrange
     AjaxResponse ajaxResponse = new AjaxResponse();
     ajaxResponse.addEntry("\"response\"", "{");
-    ajaxResponse.addDataEntry(new HashMap<>());
-
-    // Act and Assert
-    assertEquals(
-        "{\"response\":{\"status\":0,\"data\":[{}],\"\"response\"\":\"{\"}}",
-        ajaxResponse.toJSONString());
-  }
-
-  /**
-   * Test {@link AjaxResponse#toJSONString()}.
-   * <ul>
-   *   <li>Then return {@code {"response":{"status":0,"data":[{}],""response"":"{","{":"42"}}}.</li>
-   * </ul>
-   * <p>
-   * Method under test: {@link AjaxResponse#toJSONString()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
-  public void testToJSONString_thenReturnResponseStatus0DataResponse42() {
-    // Arrange
-    AjaxResponse ajaxResponse = new AjaxResponse();
     ajaxResponse.addEntry("{", "42");
-    ajaxResponse.addEntry("\"response\"", "{");
-    ajaxResponse.addDataEntry(new HashMap<>());
 
     // Act and Assert
     assertEquals(
-        "{\"response\":{\"status\":0,\"data\":[{}],\"\"response\"\":\"{\",\"{\":\"42\"}}",
-        ajaxResponse.toJSONString());
-  }
-
-  /**
-   * Test {@link AjaxResponse#toJSONString()}.
-   * <ul>
-   *   <li>Then return {@code {"response":{"status":0,"data":[{"\"response\"":"\"response\"","{":"{"}]}}}.</li>
-   * </ul>
-   * <p>
-   * Method under test: {@link AjaxResponse#toJSONString()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
-  public void testToJSONString_thenReturnResponseStatus0DataResponseResponse() {
-    // Arrange
-    HashMap<String, String> dataEntry = new HashMap<>();
-    dataEntry.put("\"response\"", "\"response\"");
-    dataEntry.put("{", "{");
-
-    AjaxResponse ajaxResponse = new AjaxResponse();
-    ajaxResponse.addDataEntry(dataEntry);
-
-    // Act and Assert
-    assertEquals(
-        "{\"response\":{\"status\":0,\"data\":[{\"\\\"response\\\"\":\"\\\"response\\\"\",\"{\":\"{\"}]}}",
-        ajaxResponse.toJSONString());
-  }
-
-  /**
-   * Test {@link AjaxResponse#toJSONString()}.
-   * <ul>
-   *   <li>Then return {@code {"response":{"status":0,"data":[{}],"validations":[{"field":""response"","message":"{"}]}}}.</li>
-   * </ul>
-   * <p>
-   * Method under test: {@link AjaxResponse#toJSONString()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
-  public void testToJSONString_thenReturnResponseStatus0DataValidationsFieldResponseMessage() {
-    // Arrange
-    AjaxResponse ajaxResponse = new AjaxResponse();
-    ajaxResponse.addValidationMessage("\"response\"", "{");
-    ajaxResponse.addDataEntry(new HashMap<>());
-
-    // Act and Assert
-    assertEquals(
-        "{\"response\":{\"status\":0,\"data\":[{}],\"validations\":[{\"field\":\"\"response\"\",\"message\":\"{\"}]}}",
+        "{\"response\":{\"status\":0,\"\"response\"\":\"{\",\"{\":\"42\"}}",
         ajaxResponse.toJSONString());
   }
 
@@ -494,6 +474,107 @@ public class AjaxResponseDiffblueTest {
     assertEquals(
         "{\"response\":{\"status\":0,\"startRow\":0,\"endRow\":0,\"totalRows\":1,\"data\":[{}]}}",
         ajaxPageableResponse.toJSONString());
+  }
+
+  /**
+   * Test {@link AjaxResponse#toJSONString()}.
+   * <ul>
+   *   <li>Then return {@code {"response":{"status":0,"startRow":0,"endRow":0,"totalRows":1,"data":[{"{":"42"}]}}}.</li>
+   * </ul>
+   * <p>
+   * Method under test: {@link AjaxResponse#toJSONString()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
+  public void testToJSONString_thenReturnResponseStatus0StartRow0EndRow0TotalRows1Data42() {
+    // Arrange
+    HashMap<String, String> dataEntry = new HashMap<>();
+    dataEntry.put("{", "42");
+
+    AjaxPageableResponse ajaxPageableResponse = new AjaxPageableResponse();
+    ajaxPageableResponse.addDataEntry(dataEntry);
+
+    // Act and Assert
+    assertEquals(
+        "{\"response\":{\"status\":0,\"startRow\":0,\"endRow\":0,\"totalRows\":1,\"data\":[{\"{\":\"42\"}]}}",
+        ajaxPageableResponse.toJSONString());
+  }
+
+  /**
+   * Test {@link AjaxResponse#toJSONString()}.
+   * <ul>
+   *   <li>Then return {@code {"response":{"status":0,"startRow":0,"endRow":0,"totalRows":1,"data":[{"{":null}]}}}.</li>
+   * </ul>
+   * <p>
+   * Method under test: {@link AjaxResponse#toJSONString()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
+  public void testToJSONString_thenReturnResponseStatus0StartRow0EndRow0TotalRows1DataNull() {
+    // Arrange
+    HashMap<String, String> dataEntry = new HashMap<>();
+    dataEntry.put("{", null);
+
+    AjaxPageableResponse ajaxPageableResponse = new AjaxPageableResponse();
+    ajaxPageableResponse.addDataEntry(dataEntry);
+
+    // Act and Assert
+    assertEquals(
+        "{\"response\":{\"status\":0,\"startRow\":0,\"endRow\":0,\"totalRows\":1,\"data\":[{\"{\":null}]}}",
+        ajaxPageableResponse.toJSONString());
+  }
+
+  /**
+   * Test {@link AjaxResponse#toJSONString()}.
+   *
+   * <ul>
+   *   <li>Then return {@code {"response":{"status":1,"statusMessage":"foo","data":[{}]}}}.
+   * </ul>
+   *
+   * <p>Method under test: {@link AjaxResponse#toJSONString()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
+  public void testToJSONString_thenReturnResponseStatus1StatusMessageFooData() {
+    // Arrange
+    AjaxResponse ajaxResponse = new AjaxResponse();
+    ajaxResponse.addDataEntry(new HashMap<>());
+    ajaxResponse.setDataMap(new HashMap<>());
+    ajaxResponse.setValidationMessages(new HashMap<>());
+    ajaxResponse.setStatusMessage("foo");
+    ajaxResponse.setStatus(1);
+
+    // Act and Assert
+    assertEquals(
+        "{\"response\":{\"status\":1,\"statusMessage\":\"foo\",\"data\":[{}]}}",
+        ajaxResponse.toJSONString());
+  }
+
+  /**
+   * Test {@link AjaxResponse#toJSONString()}.
+   * <ul>
+   *   <li>Then return {@code {"response":{"status":0,"{":"42"}}}.</li>
+   * </ul>
+   * <p>
+   * Method under test: {@link AjaxResponse#toJSONString()}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"String AjaxResponse.toJSONString()"})
+  public void testToJSONString_thenReturnResponseStatus042() {
+    // Arrange
+    AjaxResponse ajaxResponse = new AjaxResponse();
+    ajaxResponse.addEntry("{", "42");
+
+    // Act and Assert
+    assertEquals("{\"response\":{\"status\":0,\"{\":\"42\"}}", ajaxResponse.toJSONString());
   }
 
   /**

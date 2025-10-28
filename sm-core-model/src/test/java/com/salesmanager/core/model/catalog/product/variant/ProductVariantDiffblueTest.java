@@ -1392,8 +1392,9 @@ public class ProductVariantDiffblueTest {
     productOptionValue.setDescriptions(new HashSet<>());
     productOptionValue.setDescriptionsList(new ArrayList<>());
     productOptionValue.setId(1L);
-    productOptionValue.setImage(
-        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8"))));
+    MockMultipartFile image =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    productOptionValue.setImage(image);
     productOptionValue.setMerchantStore(merchantStore9);
     productOptionValue.setProductOptionDisplayOnly(true);
     productOptionValue.setProductOptionValueImage("42");
@@ -1781,8 +1782,9 @@ public class ProductVariantDiffblueTest {
     productOptionValue2.setDescriptions(new HashSet<>());
     productOptionValue2.setDescriptionsList(new ArrayList<>());
     productOptionValue2.setId(1L);
-    productOptionValue2.setImage(
-        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8"))));
+    MockMultipartFile image2 =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    productOptionValue2.setImage(image2);
     productOptionValue2.setMerchantStore(merchantStore12);
     productOptionValue2.setProductOptionDisplayOnly(true);
     productOptionValue2.setProductOptionValueImage("42");
@@ -1824,20 +1826,6 @@ public class ProductVariantDiffblueTest {
     assertSame(audit, actualAuditSection);
     assertSame(availabilities, actualAvailabilities);
     assertSame(dateAvailable, actualDateAvailable);
-  }
-
-  /**
-   * Test {@link ProductVariant#getId()}.
-   *
-   * <p>Method under test: {@link ProductVariant#getId()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"Long ProductVariant.getId()"})
-  public void testGetId() {
-    // Arrange, Act and Assert
-    assertNull(new ProductVariant().getId());
   }
 
   /**

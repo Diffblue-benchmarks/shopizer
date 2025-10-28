@@ -69,10 +69,9 @@ public class PersistableImageDiffblueTest {
     actualPersistableImage.setBytes(bytes);
     actualPersistableImage.setContentType("text/plain");
     actualPersistableImage.setDefaultImage(true);
-    MultipartFile[] files =
-        new MultipartFile[] {
-          new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")))
-        };
+    MockMultipartFile mockMultipartFile =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    MultipartFile[] files = new MultipartFile[] {mockMultipartFile};
     actualPersistableImage.setFiles(files);
     actualPersistableImage.setImageType(1);
     actualPersistableImage.setImageUrl("https://example.org/example");

@@ -1,9 +1,11 @@
 package com.salesmanager.shop.store.api.v0.system;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.business.services.system.ModuleConfigurationService;
 import com.salesmanager.shop.store.api.exception.FileUploadExceptionAdvice;
 import com.salesmanager.shop.store.api.exception.RestErrorHandler;
@@ -20,7 +22,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ContextConfiguration(
@@ -60,15 +61,17 @@ public class SystemRESTControllerDiffblueTest {
     MockHttpServletRequestBuilder contentTypeResult =
         MockMvcRequestBuilders.post("/services/private/system/module")
             .contentType(MediaType.APPLICATION_JSON);
+
     MockHttpServletRequestBuilder requestBuilder =
-        contentTypeResult.content(new ObjectMapper().writeValueAsString("foo"));
+        contentTypeResult.content(
+            JsonMapper.builder().findAndAddModules().build().writeValueAsString("foo"));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(systemRESTController)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(415));
+        .andExpect(status().is(415));
   }
 
   /**
@@ -88,18 +91,20 @@ public class SystemRESTControllerDiffblueTest {
     MockHttpServletRequestBuilder contentTypeResult =
         MockMvcRequestBuilders.post("/services/private/system/optin")
             .contentType(MediaType.APPLICATION_JSON);
+
     MockHttpServletRequestBuilder requestBuilder =
-        contentTypeResult.content(new ObjectMapper().writeValueAsString("foo"));
+        contentTypeResult.content(
+            JsonMapper.builder().findAndAddModules().build().writeValueAsString("foo"));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(systemRESTController)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"status\":200,\"dataMap\":{},\"validationMessages\":{},\"statusMessage\":null}"));
   }
@@ -121,18 +126,20 @@ public class SystemRESTControllerDiffblueTest {
     MockHttpServletRequestBuilder contentTypeResult =
         MockMvcRequestBuilders.delete("/services/private/system/optin/42")
             .contentType(MediaType.APPLICATION_JSON);
+
     MockHttpServletRequestBuilder requestBuilder =
-        contentTypeResult.content(new ObjectMapper().writeValueAsString("foo"));
+        contentTypeResult.content(
+            JsonMapper.builder().findAndAddModules().build().writeValueAsString("foo"));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(systemRESTController)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"status\":200,\"dataMap\":{},\"validationMessages\":{},\"statusMessage\":null}"));
   }
@@ -155,18 +162,20 @@ public class SystemRESTControllerDiffblueTest {
     MockHttpServletRequestBuilder contentTypeResult =
         MockMvcRequestBuilders.post("/services/private/system/optin/42/customer")
             .contentType(MediaType.APPLICATION_JSON);
+
     MockHttpServletRequestBuilder requestBuilder =
-        contentTypeResult.content(new ObjectMapper().writeValueAsString("foo"));
+        contentTypeResult.content(
+            JsonMapper.builder().findAndAddModules().build().writeValueAsString("foo"));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(systemRESTController)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"status\":200,\"dataMap\":{},\"validationMessages\":{},\"statusMessage\":null}"));
   }

@@ -5,6 +5,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
@@ -18,13 +19,17 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.springframework.dao.DataAccessException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.cache.NullUserCache;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.annotation.DirtiesContext.ClassMode;
 
+@DirtiesContext(classMode = ClassMode.AFTER_EACH_TEST_METHOD)
 @RunWith(MockitoJUnitRunner.class)
 public class JWTCustomerAuthenticationProviderDiffblueTest {
   @InjectMocks private JWTCustomerAuthenticationProvider jWTCustomerAuthenticationProvider;
@@ -34,34 +39,8 @@ public class JWTCustomerAuthenticationProviderDiffblueTest {
   /**
    * Test {@link JWTCustomerAuthenticationProvider#authenticate(Authentication)}.
    *
-   * <p>Method under test: {@link JWTCustomerAuthenticationProvider#authenticate(Authentication)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "Authentication JWTCustomerAuthenticationProvider.authenticate(Authentication)"
-  })
-  public void testAuthenticate() throws AuthenticationException {
-    // Arrange
-    when(userDetailsService.loadUserByUsername(Mockito.<String>any()))
-        .thenThrow(new BadCredentialsException("Msg"));
-
-    // Act and Assert
-    assertThrows(
-        BadCredentialsException.class,
-        () ->
-            jWTCustomerAuthenticationProvider.authenticate(
-                new UsernamePasswordAuthenticationToken("Principal", "Credentials")));
-    verify(userDetailsService).loadUserByUsername("Principal");
-  }
-
-  /**
-   * Test {@link JWTCustomerAuthenticationProvider#authenticate(Authentication)}.
-   *
    * <ul>
-   *   <li>Given {@link UserDetailsService} {@link UserDetailsService#loadUserByUsername(String)}
-   *       return {@code null}.
+   *   <li>Then calls {@link JWTCustomerServicesImpl#loadUserByUsername(String)}.
    * </ul>
    *
    * <p>Method under test: {@link JWTCustomerAuthenticationProvider#authenticate(Authentication)}
@@ -72,10 +51,44 @@ public class JWTCustomerAuthenticationProviderDiffblueTest {
   @MethodsUnderTest({
     "Authentication JWTCustomerAuthenticationProvider.authenticate(Authentication)"
   })
-  public void testAuthenticate_givenUserDetailsServiceLoadUserByUsernameReturnNull()
-      throws AuthenticationException {
+  public void testAuthenticate_thenCallsLoadUserByUsername()
+      throws DataAccessException, AuthenticationException {
     // Arrange
-    when(userDetailsService.loadUserByUsername(Mockito.<String>any())).thenReturn(null);
+    JWTCustomerServicesImpl jwtCustomerDetailsService = mock(JWTCustomerServicesImpl.class);
+    when(jwtCustomerDetailsService.loadUserByUsername(Mockito.<String>any())).thenReturn(null);
+
+    JWTCustomerAuthenticationProvider jwtCustomerAuthenticationProvider =
+        new JWTCustomerAuthenticationProvider();
+    jwtCustomerAuthenticationProvider.setJwtCustomerDetailsService(jwtCustomerDetailsService);
+
+    // Act and Assert
+    assertThrows(
+        BadCredentialsException.class,
+        () ->
+            jwtCustomerAuthenticationProvider.authenticate(
+                new UsernamePasswordAuthenticationToken("Principal", "Credentials")));
+    verify(jwtCustomerDetailsService).loadUserByUsername("Principal");
+  }
+
+  /**
+   * Test {@link JWTCustomerAuthenticationProvider#authenticate(Authentication)}.
+   *
+   * <ul>
+   *   <li>Then calls {@link UserDetailsService#loadUserByUsername(String)}.
+   * </ul>
+   *
+   * <p>Method under test: {@link JWTCustomerAuthenticationProvider#authenticate(Authentication)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "Authentication JWTCustomerAuthenticationProvider.authenticate(Authentication)"
+  })
+  public void testAuthenticate_thenCallsLoadUserByUsername2() throws AuthenticationException {
+    // Arrange
+    when(userDetailsService.loadUserByUsername(Mockito.<String>any()))
+        .thenThrow(new BadCredentialsException("Msg"));
 
     // Act and Assert
     assertThrows(
@@ -97,10 +110,12 @@ public class JWTCustomerAuthenticationProviderDiffblueTest {
   @MethodsUnderTest({"boolean JWTCustomerAuthenticationProvider.supports(Class)"})
   public void testSupports() {
     // Arrange
+    JWTCustomerAuthenticationProvider jwtCustomerAuthenticationProvider =
+        new JWTCustomerAuthenticationProvider();
     Class<Object> authentication = Object.class;
 
     // Act and Assert
-    assertTrue(jWTCustomerAuthenticationProvider.supports(authentication));
+    assertTrue(jwtCustomerAuthenticationProvider.supports(authentication));
   }
 
   /**

@@ -89,6 +89,7 @@ public class ProductVariantServiceImplDiffblueTest {
         .thenReturn(ofResult);
     ProductVariantServiceImpl productVariantServiceImpl =
         new ProductVariantServiceImpl(productVariantRepository);
+
     MerchantStore store = mock(MerchantStore.class);
     when(store.getId()).thenReturn(1);
 
@@ -124,6 +125,7 @@ public class ProductVariantServiceImplDiffblueTest {
         .thenReturn(ofResult);
     ProductVariantServiceImpl productVariantServiceImpl =
         new ProductVariantServiceImpl(productVariantRepository);
+
     MerchantStore store = mock(MerchantStore.class);
     when(store.getId()).thenReturn(1);
 
@@ -161,8 +163,10 @@ public class ProductVariantServiceImplDiffblueTest {
         .thenReturn(new ArrayList<>());
     ProductVariantServiceImpl productVariantServiceImpl =
         new ProductVariantServiceImpl(productVariantRepository);
+
     MerchantStore store = mock(MerchantStore.class);
     when(store.getId()).thenReturn(1);
+
     Product product = mock(Product.class);
     when(product.getId()).thenReturn(1L);
 
@@ -205,8 +209,10 @@ public class ProductVariantServiceImplDiffblueTest {
         .thenReturn(ofResult);
     ProductVariantServiceImpl productVariantServiceImpl =
         new ProductVariantServiceImpl(productVariantRepository);
+
     MerchantStore store = mock(MerchantStore.class);
     when(store.getId()).thenReturn(1);
+
     Language language = mock(Language.class);
     when(language.getId()).thenReturn(1);
 
@@ -226,8 +232,8 @@ public class ProductVariantServiceImplDiffblueTest {
    * Test {@link ProductVariantServiceImpl#getByIds(List, MerchantStore)}.
    *
    * <ul>
-   *   <li>Given two.
-   *   <li>When {@link ArrayList#ArrayList()} add one.
+   *   <li>Given zero.
+   *   <li>When {@link ArrayList#ArrayList()} add zero.
    * </ul>
    *
    * <p>Method under test: {@link ProductVariantServiceImpl#getByIds(List, MerchantStore)}
@@ -236,7 +242,7 @@ public class ProductVariantServiceImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"List ProductVariantServiceImpl.getByIds(List, MerchantStore)"})
-  public void testGetByIds_givenTwo_whenArrayListAddOne() {
+  public void testGetByIds_givenZero_whenArrayListAddZero() {
     //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
     //   Run dcover create --keep-partial-tests to gain insights into why
     //   a non-Spring test was created.
@@ -249,48 +255,9 @@ public class ProductVariantServiceImplDiffblueTest {
         new ProductVariantServiceImpl(productVariantRepository);
 
     ArrayList<Long> ids = new ArrayList<>();
+    ids.add(0L);
     ids.add(1L);
-    ids.add(2L);
-    MerchantStore store = mock(MerchantStore.class);
-    when(store.getId()).thenReturn(1);
 
-    // Act
-    List<ProductVariant> actualByIds = productVariantServiceImpl.getByIds(ids, store);
-
-    // Assert
-    verify(productVariantRepository).findByIds(isA(List.class), eq(1));
-    verify(store).getId();
-    assertTrue(actualByIds.isEmpty());
-  }
-
-  /**
-   * Test {@link ProductVariantServiceImpl#getByIds(List, MerchantStore)}.
-   *
-   * <ul>
-   *   <li>Given two.
-   *   <li>When {@link ArrayList#ArrayList()} add two.
-   * </ul>
-   *
-   * <p>Method under test: {@link ProductVariantServiceImpl#getByIds(List, MerchantStore)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"List ProductVariantServiceImpl.getByIds(List, MerchantStore)"})
-  public void testGetByIds_givenTwo_whenArrayListAddTwo() {
-    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
-    //   Run dcover create --keep-partial-tests to gain insights into why
-    //   a non-Spring test was created.
-
-    // Arrange
-    ProductVariantRepository productVariantRepository = mock(ProductVariantRepository.class);
-    when(productVariantRepository.findByIds(Mockito.<List<Long>>any(), Mockito.<Integer>any()))
-        .thenReturn(new ArrayList<>());
-    ProductVariantServiceImpl productVariantServiceImpl =
-        new ProductVariantServiceImpl(productVariantRepository);
-
-    ArrayList<Long> ids = new ArrayList<>();
-    ids.add(2L);
     MerchantStore store = mock(MerchantStore.class);
     when(store.getId()).thenReturn(1);
 
@@ -328,6 +295,47 @@ public class ProductVariantServiceImplDiffblueTest {
     ProductVariantServiceImpl productVariantServiceImpl =
         new ProductVariantServiceImpl(productVariantRepository);
     ArrayList<Long> ids = new ArrayList<>();
+
+    MerchantStore store = mock(MerchantStore.class);
+    when(store.getId()).thenReturn(1);
+
+    // Act
+    List<ProductVariant> actualByIds = productVariantServiceImpl.getByIds(ids, store);
+
+    // Assert
+    verify(productVariantRepository).findByIds(isA(List.class), eq(1));
+    verify(store).getId();
+    assertTrue(actualByIds.isEmpty());
+  }
+
+  /**
+   * Test {@link ProductVariantServiceImpl#getByIds(List, MerchantStore)}.
+   *
+   * <ul>
+   *   <li>When {@link ArrayList#ArrayList()} add one.
+   * </ul>
+   *
+   * <p>Method under test: {@link ProductVariantServiceImpl#getByIds(List, MerchantStore)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"List ProductVariantServiceImpl.getByIds(List, MerchantStore)"})
+  public void testGetByIds_whenArrayListAddOne() {
+    //   Diffblue Cover was unable to create a Spring-specific test for this Spring method.
+    //   Run dcover create --keep-partial-tests to gain insights into why
+    //   a non-Spring test was created.
+
+    // Arrange
+    ProductVariantRepository productVariantRepository = mock(ProductVariantRepository.class);
+    when(productVariantRepository.findByIds(Mockito.<List<Long>>any(), Mockito.<Integer>any()))
+        .thenReturn(new ArrayList<>());
+    ProductVariantServiceImpl productVariantServiceImpl =
+        new ProductVariantServiceImpl(productVariantRepository);
+
+    ArrayList<Long> ids = new ArrayList<>();
+    ids.add(1L);
+
     MerchantStore store = mock(MerchantStore.class);
     when(store.getId()).thenReturn(1);
 
@@ -1733,8 +1741,9 @@ public class ProductVariantServiceImplDiffblueTest {
     productOptionValue.setDescriptions(new HashSet<>());
     productOptionValue.setDescriptionsList(new ArrayList<>());
     productOptionValue.setId(1L);
-    productOptionValue.setImage(
-        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8"))));
+    MockMultipartFile image =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    productOptionValue.setImage(image);
     productOptionValue.setMerchantStore(merchantStore9);
     productOptionValue.setProductOptionDisplayOnly(true);
     productOptionValue.setProductOptionValueImage("42");
@@ -2155,8 +2164,9 @@ public class ProductVariantServiceImplDiffblueTest {
     productOptionValue2.setDescriptions(new HashSet<>());
     productOptionValue2.setDescriptionsList(new ArrayList<>());
     productOptionValue2.setId(1L);
-    productOptionValue2.setImage(
-        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8"))));
+    MockMultipartFile image2 =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    productOptionValue2.setImage(image2);
     productOptionValue2.setMerchantStore(merchantStore12);
     productOptionValue2.setProductOptionDisplayOnly(true);
     productOptionValue2.setProductOptionValueImage("42");
@@ -2187,6 +2197,7 @@ public class ProductVariantServiceImplDiffblueTest {
     productVariant.setSortOrder(1);
     productVariant.setVariation(variation);
     productVariant.setVariationValue(variationValue);
+
     ProductVariantRepository productVariantRepository = mock(ProductVariantRepository.class);
     when(productVariantRepository.save(Mockito.<ProductVariant>any())).thenReturn(productVariant);
 
@@ -3589,8 +3600,9 @@ public class ProductVariantServiceImplDiffblueTest {
     productOptionValue.setDescriptions(new HashSet<>());
     productOptionValue.setDescriptionsList(new ArrayList<>());
     productOptionValue.setId(1L);
-    productOptionValue.setImage(
-        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8"))));
+    MockMultipartFile image =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    productOptionValue.setImage(image);
     productOptionValue.setMerchantStore(merchantStore9);
     productOptionValue.setProductOptionDisplayOnly(true);
     productOptionValue.setProductOptionValueImage("42");
@@ -4011,8 +4023,9 @@ public class ProductVariantServiceImplDiffblueTest {
     productOptionValue2.setDescriptions(new HashSet<>());
     productOptionValue2.setDescriptionsList(new ArrayList<>());
     productOptionValue2.setId(1L);
-    productOptionValue2.setImage(
-        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8"))));
+    MockMultipartFile image2 =
+        new MockMultipartFile("Name", new ByteArrayInputStream("AXAXAXAX".getBytes("UTF-8")));
+    productOptionValue2.setImage(image2);
     productOptionValue2.setMerchantStore(merchantStore12);
     productOptionValue2.setProductOptionDisplayOnly(true);
     productOptionValue2.setProductOptionValueImage("42");

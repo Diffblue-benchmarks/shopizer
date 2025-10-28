@@ -9,6 +9,7 @@ import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
 import com.salesmanager.core.business.modules.cms.content.aws.S3StaticContentAssetsManagerImpl;
 import com.salesmanager.core.business.modules.cms.impl.DownloadCacheManagerImpl;
+import com.salesmanager.core.business.modules.cms.impl.LocalCacheManagerImpl;
 import com.salesmanager.core.model.content.FileContentType;
 import com.salesmanager.core.model.content.OutputContentFile;
 import java.io.UnsupportedEncodingException;
@@ -28,7 +29,8 @@ public class ContentAssetsManagerDiffblueTest {
   public void testBucketName() {
     // Arrange
     S3StaticContentAssetsManagerImpl instance = S3StaticContentAssetsManagerImpl.getInstance();
-    instance.setCmsManager(new DownloadCacheManagerImpl("Location", null));
+    DownloadCacheManagerImpl cmsManager = new DownloadCacheManagerImpl("Location", null);
+    instance.setCmsManager(cmsManager);
 
     // Act and Assert
     assertEquals(ContentAssetsManager.DEFAULT_BUCKET_NAME, instance.bucketName());
@@ -45,13 +47,11 @@ public class ContentAssetsManagerDiffblueTest {
   @MethodsUnderTest({"String ContentAssetsManager.bucketName()"})
   public void testBucketName2() {
     // Arrange
-    S3StaticContentAssetsManagerImpl s3StaticContentAssetsManagerImpl =
-        new S3StaticContentAssetsManagerImpl();
-    s3StaticContentAssetsManagerImpl.setCmsManager(new DownloadCacheManagerImpl("Location", " "));
+    S3StaticContentAssetsManagerImpl instance = S3StaticContentAssetsManagerImpl.getInstance();
+    instance.setCmsManager(new LocalCacheManagerImpl(ContentAssetsManager.DEFAULT_BUCKET_NAME));
 
     // Act and Assert
-    assertEquals(
-        ContentAssetsManager.DEFAULT_BUCKET_NAME, s3StaticContentAssetsManagerImpl.bucketName());
+    assertEquals(ContentAssetsManager.DEFAULT_BUCKET_NAME, instance.bucketName());
   }
 
   /**
@@ -66,32 +66,10 @@ public class ContentAssetsManagerDiffblueTest {
   public void testBucketName3() {
     // Arrange
     S3StaticContentAssetsManagerImpl instance = S3StaticContentAssetsManagerImpl.getInstance();
-    instance.setCmsManager(new DownloadCacheManagerImpl("Location", ""));
+    instance.setCmsManager(new LocalCacheManagerImpl(""));
 
     // Act and Assert
     assertEquals(ContentAssetsManager.DEFAULT_BUCKET_NAME, instance.bucketName());
-  }
-
-  /**
-   * Test {@link ContentAssetsManager#bucketName()}.
-   *
-   * <ul>
-   *   <li>Then return {@code Root}.
-   * </ul>
-   *
-   * <p>Method under test: {@link ContentAssetsManager#bucketName()}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"String ContentAssetsManager.bucketName()"})
-  public void testBucketName_thenReturnRoot() {
-    // Arrange
-    S3StaticContentAssetsManagerImpl instance = S3StaticContentAssetsManagerImpl.getInstance();
-    instance.setCmsManager(new DownloadCacheManagerImpl("Location", "Root"));
-
-    // Act and Assert
-    assertEquals("Root", instance.bucketName());
   }
 
   /**
@@ -204,12 +182,9 @@ public class ContentAssetsManagerDiffblueTest {
   @ManagedByDiffblue
   @MethodsUnderTest({"OutputContentFile ContentAssetsManager.getOutputContentFile(byte[])"})
   public void testGetOutputContentFile() throws UnsupportedEncodingException {
-    // Arrange
-    StaticContentFileManagerImpl staticContentFileManagerImpl = new StaticContentFileManagerImpl();
-
-    // Act
+    // Arrange and Act
     OutputContentFile actualOutputContentFile =
-        staticContentFileManagerImpl.getOutputContentFile("AXAXAXAX".getBytes("UTF-8"));
+        new StaticContentFileManagerImpl().getOutputContentFile("AXAXAXAX".getBytes("UTF-8"));
 
     // Assert
     assertNull(actualOutputContentFile.getFileContentType());

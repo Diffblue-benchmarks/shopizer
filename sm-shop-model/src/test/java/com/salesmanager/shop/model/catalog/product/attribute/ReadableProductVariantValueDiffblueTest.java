@@ -52,8 +52,7 @@ public class ReadableProductVariantValueDiffblueTest {
 
     // Act and Assert
     assertEquals(readableProductVariantValue, readableProductVariantValue2);
-    int expectedHashCodeResult = readableProductVariantValue.hashCode();
-    assertEquals(expectedHashCodeResult, readableProductVariantValue2.hashCode());
+    assertEquals(readableProductVariantValue.hashCode(), readableProductVariantValue2.hashCode());
   }
 
   /**
@@ -99,8 +98,7 @@ public class ReadableProductVariantValueDiffblueTest {
 
     // Act and Assert
     assertEquals(readableProductVariantValue, readableProductVariantValue2);
-    int expectedHashCodeResult = readableProductVariantValue.hashCode();
-    assertEquals(expectedHashCodeResult, readableProductVariantValue2.hashCode());
+    assertEquals(readableProductVariantValue.hashCode(), readableProductVariantValue2.hashCode());
   }
 
   /**
@@ -146,8 +144,7 @@ public class ReadableProductVariantValueDiffblueTest {
 
     // Act and Assert
     assertEquals(readableProductVariantValue, readableProductVariantValue2);
-    int expectedHashCodeResult = readableProductVariantValue.hashCode();
-    assertEquals(expectedHashCodeResult, readableProductVariantValue2.hashCode());
+    assertEquals(readableProductVariantValue.hashCode(), readableProductVariantValue2.hashCode());
   }
 
   /**
@@ -193,8 +190,7 @@ public class ReadableProductVariantValueDiffblueTest {
 
     // Act and Assert
     assertEquals(readableProductVariantValue, readableProductVariantValue2);
-    int expectedHashCodeResult = readableProductVariantValue.hashCode();
-    assertEquals(expectedHashCodeResult, readableProductVariantValue2.hashCode());
+    assertEquals(readableProductVariantValue.hashCode(), readableProductVariantValue2.hashCode());
   }
 
   /**

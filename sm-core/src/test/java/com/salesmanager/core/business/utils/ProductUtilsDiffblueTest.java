@@ -305,6 +305,7 @@ public class ProductUtilsDiffblueTest {
     LinkedHashSet<OrderProductAttribute> orderProductAttributeSet = new LinkedHashSet<>();
     orderProductAttributeSet.add(orderProductAttribute2);
     orderProductAttributeSet.add(orderProductAttribute);
+
     OrderProduct orderProduct3 = mock(OrderProduct.class);
     when(orderProduct3.getOrderAttributes()).thenReturn(orderProductAttributeSet);
     when(orderProduct3.getProductName()).thenReturn("Product Name");

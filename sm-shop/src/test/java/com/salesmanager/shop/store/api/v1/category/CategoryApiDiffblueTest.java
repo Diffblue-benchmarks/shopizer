@@ -4,10 +4,12 @@ import static org.mockito.Mockito.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
 import com.diffblue.cover.annotations.ManagedByDiffblue;
 import com.diffblue.cover.annotations.MethodsUnderTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.salesmanager.core.model.merchant.MerchantStore;
 import com.salesmanager.core.model.reference.language.Language;
 import com.salesmanager.shop.model.catalog.category.Category;
@@ -32,7 +34,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.result.StatusResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -92,6 +93,7 @@ public class CategoryApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenReturn(readableCategoryList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/category/{id}", "");
 
@@ -100,10 +102,10 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"categories\":[]}"));
   }
@@ -134,6 +136,7 @@ public class CategoryApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/category/{id}", "");
 
@@ -142,11 +145,9 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -175,7 +176,7 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isNotFound());
+        .andExpect(status().isNotFound());
   }
 
   /**
@@ -210,6 +211,7 @@ public class CategoryApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenReturn(readableCategoryList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/category/{friendlyUrl}", "");
 
@@ -218,10 +220,10 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"categories\":[]}"));
   }
@@ -252,6 +254,7 @@ public class CategoryApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/category/{friendlyUrl}", "");
 
@@ -260,11 +263,9 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -289,6 +290,7 @@ public class CategoryApiDiffblueTest {
     // Arrange
     when(categoryFacade.existByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
         .thenReturn(true);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/category/unique").param("code", "foo");
 
@@ -297,9 +299,9 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(MockMvcResultMatchers.content().string("{\"exists\":true}"));
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"exists\":true}"));
   }
 
   /**
@@ -321,6 +323,7 @@ public class CategoryApiDiffblueTest {
     // Arrange
     when(categoryFacade.existByCode(Mockito.<MerchantStore>any(), Mockito.<String>any()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/private/category/unique").param("code", "foo");
 
@@ -329,11 +332,9 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -372,6 +373,7 @@ public class CategoryApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenReturn(readableCategoryList);
+
     MockHttpServletRequestBuilder requestBuilder = MockMvcRequestBuilders.get("/api/v1/category");
 
     // Act and Assert
@@ -379,10 +381,10 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"categories\":[]}"));
   }
@@ -417,6 +419,7 @@ public class CategoryApiDiffblueTest {
             anyInt(),
             anyInt()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder = MockMvcRequestBuilders.get("/api/v1/category");
 
     // Act and Assert
@@ -424,11 +427,9 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -456,6 +457,7 @@ public class CategoryApiDiffblueTest {
     when(categoryFacade.listByProduct(
             Mockito.<MerchantStore>any(), Mockito.<Long>any(), Mockito.<Language>any()))
         .thenReturn(readableCategoryList);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/category/product/{ProductId}", 1L);
 
@@ -464,10 +466,10 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"totalPages\":3,\"number\":10,\"recordsTotal\":1,\"recordsFiltered\":1,\"categories\":[]}"));
   }
@@ -491,6 +493,7 @@ public class CategoryApiDiffblueTest {
     when(categoryFacade.listByProduct(
             Mockito.<MerchantStore>any(), Mockito.<Long>any(), Mockito.<Language>any()))
         .thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.get("/api/v1/category/product/{ProductId}", 1L);
 
@@ -499,11 +502,9 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -548,22 +549,24 @@ public class CategoryApiDiffblueTest {
     persistableCategory.setParent(parent);
     persistableCategory.setSortOrder(1);
     persistableCategory.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/category")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -601,22 +604,24 @@ public class CategoryApiDiffblueTest {
     persistableCategory.setParent(parent);
     persistableCategory.setSortOrder(1);
     persistableCategory.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/category")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -677,21 +682,25 @@ public class CategoryApiDiffblueTest {
     persistableCategory2.setParent(parent2);
     persistableCategory2.setSortOrder(1);
     persistableCategory2.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory2);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/category")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory2));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isCreated())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isCreated())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"code\":\"Code\",\"sortOrder\":1,\"visible\":true,\"featured\":true,\"lineage\":\"Lineage\",\"depth\":2,"
                         + "\"parent\":{\"id\":1,\"code\":\"Code\"},\"descriptions\":[],\"children\":[]}"));
@@ -754,22 +763,24 @@ public class CategoryApiDiffblueTest {
     persistableCategory2.setParent(parent2);
     persistableCategory2.setSortOrder(1);
     persistableCategory2.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory2);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/category")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory2));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -829,22 +840,24 @@ public class CategoryApiDiffblueTest {
     persistableCategory2.setParent(parent2);
     persistableCategory2.setSortOrder(1);
     persistableCategory2.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory2);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.post("/api/v1/private/category")
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory2));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -889,22 +902,24 @@ public class CategoryApiDiffblueTest {
     persistableCategory.setParent(parent);
     persistableCategory.setSortOrder(1);
     persistableCategory.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/category/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -942,22 +957,24 @@ public class CategoryApiDiffblueTest {
     persistableCategory.setParent(parent);
     persistableCategory.setSortOrder(1);
     persistableCategory.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/category/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1018,21 +1035,25 @@ public class CategoryApiDiffblueTest {
     persistableCategory2.setParent(parent2);
     persistableCategory2.setSortOrder(1);
     persistableCategory2.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory2);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/category/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory2));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/json"))
         .andExpect(
-            MockMvcResultMatchers.content()
+            content()
                 .string(
                     "{\"id\":1,\"code\":\"Code\",\"sortOrder\":1,\"visible\":true,\"featured\":true,\"lineage\":\"Lineage\",\"depth\":2,"
                         + "\"parent\":{\"id\":1,\"code\":\"Code\"},\"descriptions\":[],\"children\":[]}"));
@@ -1095,22 +1116,24 @@ public class CategoryApiDiffblueTest {
     persistableCategory2.setParent(parent2);
     persistableCategory2.setSortOrder(1);
     persistableCategory2.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory2);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/category/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory2));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1170,22 +1193,24 @@ public class CategoryApiDiffblueTest {
     persistableCategory2.setParent(parent2);
     persistableCategory2.setSortOrder(1);
     persistableCategory2.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory2);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.put("/api/v1/private/category/{id}", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory2));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1230,18 +1255,22 @@ public class CategoryApiDiffblueTest {
     persistableCategory.setParent(parent);
     persistableCategory.setSortOrder(1);
     persistableCategory.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/category/{id}/visible", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -1285,22 +1314,24 @@ public class CategoryApiDiffblueTest {
     persistableCategory.setParent(parent);
     persistableCategory.setSortOrder(1);
     persistableCategory.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/category/{id}/visible", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1337,22 +1368,24 @@ public class CategoryApiDiffblueTest {
     persistableCategory.setParent(parent);
     persistableCategory.setSortOrder(1);
     persistableCategory.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/category/{id}/visible", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1394,22 +1427,24 @@ public class CategoryApiDiffblueTest {
     persistableCategory.setParent(parent);
     persistableCategory.setSortOrder(1);
     persistableCategory.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/category/{id}/visible", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1453,22 +1488,24 @@ public class CategoryApiDiffblueTest {
     persistableCategory.setParent(parent);
     persistableCategory.setSortOrder(1);
     persistableCategory.setVisible(true);
-    String content = new ObjectMapper().writeValueAsString(persistableCategory);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.patch("/api/v1/private/category/{id}/visible", 1L)
             .contentType(MediaType.APPLICATION_JSON)
-            .content(content);
+            .content(
+                JsonMapper.builder()
+                    .findAndAddModules()
+                    .build()
+                    .writeValueAsString(persistableCategory));
 
     // Act and Assert
     MockMvcBuilders.standaloneSetup(categoryApi)
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1490,7 +1527,7 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().is(400));
+        .andExpect(status().is(400));
   }
 
   /**
@@ -1518,6 +1555,7 @@ public class CategoryApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/category/{id}", 1L);
 
@@ -1526,7 +1564,7 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isOk());
+        .andExpect(status().isOk());
   }
 
   /**
@@ -1553,6 +1591,7 @@ public class CategoryApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/category/{id}", 1L);
 
@@ -1561,11 +1600,9 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1585,6 +1622,7 @@ public class CategoryApiDiffblueTest {
   public void testDelete_givenCategoryFacade_thenStatusIsUnauthorized() throws Exception {
     // Arrange
     when(userFacade.authenticatedUser()).thenThrow(new UnauthorizedException());
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/category/{id}", 1L);
 
@@ -1593,11 +1631,9 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1624,6 +1660,7 @@ public class CategoryApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn(null);
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/category/{id}", 1L);
 
@@ -1632,11 +1669,9 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 
   /**
@@ -1663,6 +1698,7 @@ public class CategoryApiDiffblueTest {
         .when(userFacade)
         .authorizedGroup(Mockito.<String>any(), Mockito.<List<String>>any());
     when(userFacade.authenticatedUser()).thenReturn("Authenticated User");
+
     MockHttpServletRequestBuilder requestBuilder =
         MockMvcRequestBuilders.delete("/api/v1/private/category/{id}", 1L);
 
@@ -1671,10 +1707,8 @@ public class CategoryApiDiffblueTest {
         .setControllerAdvice(fileUploadExceptionAdvice, restErrorHandler, shopErrorController)
         .build()
         .perform(requestBuilder)
-        .andExpect(MockMvcResultMatchers.status().isUnauthorized())
-        .andExpect(MockMvcResultMatchers.content().contentType("application/json"))
-        .andExpect(
-            MockMvcResultMatchers.content()
-                .string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().contentType("application/json"))
+        .andExpect(content().string("{\"errorCode\":null,\"message\":\"Not authorized\"}"));
   }
 }

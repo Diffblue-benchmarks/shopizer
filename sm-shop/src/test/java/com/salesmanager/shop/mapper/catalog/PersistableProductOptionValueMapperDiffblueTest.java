@@ -49,7 +49,7 @@ public class PersistableProductOptionValueMapperDiffblueTest {
    *
    * <ul>
    *   <li>Given {@code null}.
-   *   <li>Then return Id is {@code null}.
+   *   <li>When {@link ProductOptionValueDescription} (default constructor) Id is {@code null}.
    * </ul>
    *
    * <p>Method under test: {@link
@@ -61,7 +61,8 @@ public class PersistableProductOptionValueMapperDiffblueTest {
   @MethodsUnderTest({
     "ProductOptionValueDescription PersistableProductOptionValueMapper.description(ProductOptionValueDescription)"
   })
-  public void testDescription_givenNull_thenReturnIdIsNull() throws Exception {
+  public void testDescription_givenNull_whenProductOptionValueDescriptionIdIsNull()
+      throws Exception {
     // Arrange
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
@@ -159,7 +160,7 @@ public class PersistableProductOptionValueMapperDiffblueTest {
    *
    * <ul>
    *   <li>Given zero.
-   *   <li>When {@link ProductOptionValueDescription} (default constructor) Id is zero.
+   *   <li>Then return Id is {@code null}.
    * </ul>
    *
    * <p>Method under test: {@link
@@ -171,8 +172,7 @@ public class PersistableProductOptionValueMapperDiffblueTest {
   @MethodsUnderTest({
     "ProductOptionValueDescription PersistableProductOptionValueMapper.description(ProductOptionValueDescription)"
   })
-  public void testDescription_givenZero_whenProductOptionValueDescriptionIdIsZero()
-      throws Exception {
+  public void testDescription_givenZero_thenReturnIdIsNull() throws Exception {
     // Arrange
     AuditSection auditSection = new AuditSection();
     auditSection.setDateCreated(
@@ -232,7 +232,7 @@ public class PersistableProductOptionValueMapperDiffblueTest {
         .thenThrow(new ServiceRuntimeException("An error occurred"));
 
     ProductOptionValueDescription description = new ProductOptionValueDescription();
-    description.setId(null);
+    description.setId(0L);
     description.setLanguage("The characteristics of someone or something");
 
     // Act and Assert

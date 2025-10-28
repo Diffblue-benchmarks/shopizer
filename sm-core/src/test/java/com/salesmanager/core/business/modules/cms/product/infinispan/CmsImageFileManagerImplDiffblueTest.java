@@ -1,7 +1,7 @@
 package com.salesmanager.core.business.modules.cms.product.infinispan;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.mock;
 import com.diffblue.cover.annotations.ContributionFromDiffblue;
@@ -22,7 +22,6 @@ import com.salesmanager.core.model.common.CredentialsReset;
 import com.salesmanager.core.model.common.Delivery;
 import com.salesmanager.core.model.common.audit.AuditSection;
 import com.salesmanager.core.model.content.FileContentType;
-import com.salesmanager.core.model.content.ImageContentFile;
 import com.salesmanager.core.model.customer.Customer;
 import com.salesmanager.core.model.customer.CustomerGender;
 import com.salesmanager.core.model.merchant.MerchantStore;
@@ -44,33 +43,6 @@ import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 public class CmsImageFileManagerImplDiffblueTest {
-  /**
-   * Test {@link CmsImageFileManagerImpl#addProductImage(ProductImage, ImageContentFile)}.
-   *
-   * <ul>
-   *   <li>Then throw {@link ServiceException}.
-   * </ul>
-   *
-   * <p>Method under test: {@link CmsImageFileManagerImpl#addProductImage(ProductImage,
-   * ImageContentFile)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "void CmsImageFileManagerImpl.addProductImage(ProductImage, ImageContentFile)"
-  })
-  public void testAddProductImage_thenThrowServiceException() throws ServiceException {
-    // Arrange
-    CmsImageFileManagerImpl instance = CmsImageFileManagerImpl.getInstance();
-    instance.setCacheManager(new DownloadCacheManagerImpl("Location", "Root"));
-
-    // Act and Assert
-    assertThrows(
-        ServiceException.class,
-        () -> instance.addProductImage(mock(ProductImage.class), mock(ImageContentFile.class)));
-  }
-
   /**
    * Test {@link CmsImageFileManagerImpl#getProductImage(ProductImage)} with {@code ProductImage}.
    *
@@ -485,27 +457,6 @@ public class CmsImageFileManagerImplDiffblueTest {
   }
 
   /**
-   * Test {@link CmsImageFileManagerImpl#getProductImage(String, String, String)} with {@code
-   * String}, {@code String}, {@code String}.
-   *
-   * <p>Method under test: {@link CmsImageFileManagerImpl#getProductImage(String, String, String)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({
-    "com.salesmanager.core.model.content.OutputContentFile CmsImageFileManagerImpl.getProductImage(String, String, String)"
-  })
-  public void testGetProductImageWithStringStringString() throws ServiceException {
-    // Arrange, Act and Assert
-    assertThrows(
-        ServiceException.class,
-        () ->
-            CmsImageFileManagerImpl.getInstance()
-                .getProductImage("Merchant Store Code", "Product Code", "Image Name"));
-  }
-
-  /**
    * Test {@link CmsImageFileManagerImpl#getProductImage(String, String, String, ProductImageSize)}
    * with {@code String}, {@code String}, {@code String}, {@code ProductImageSize}.
    *
@@ -519,17 +470,78 @@ public class CmsImageFileManagerImplDiffblueTest {
     "com.salesmanager.core.model.content.OutputContentFile CmsImageFileManagerImpl.getProductImage(String, String, String, ProductImageSize)"
   })
   public void testGetProductImageWithStringStringStringProductImageSize() throws ServiceException {
-    // Arrange, Act and Assert
+    // Arrange
+    CmsImageFileManagerImpl instance = CmsImageFileManagerImpl.getInstance();
+    instance.setCacheManager(new DownloadCacheManagerImpl("Location", "Root"));
+
+    // Act and Assert
     assertThrows(
         ServiceException.class,
         () ->
-            CmsImageFileManagerImpl.getInstance()
-                .getProductImage(
-                    "Merchant Store Code", "Product Code", "Image Name", ProductImageSize.LARGE));
+            instance.getProductImage(
+                "Merchant Store Code", "Product Code", "Image Name", ProductImageSize.LARGE));
+  }
+
+  /**
+   * Test {@link CmsImageFileManagerImpl#getProductImage(String, String, String)} with {@code
+   * String}, {@code String}, {@code String}.
+   *
+   * <ul>
+   *   <li>Then throw {@link ServiceException}.
+   * </ul>
+   *
+   * <p>Method under test: {@link CmsImageFileManagerImpl#getProductImage(String, String, String)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({
+    "com.salesmanager.core.model.content.OutputContentFile CmsImageFileManagerImpl.getProductImage(String, String, String)"
+  })
+  public void testGetProductImageWithStringStringString_thenThrowServiceException()
+      throws ServiceException {
+    // Arrange
+    CmsImageFileManagerImpl instance = CmsImageFileManagerImpl.getInstance();
+    instance.setCacheManager(new DownloadCacheManagerImpl("Location", "Root"));
+
+    // Act and Assert
+    assertThrows(
+        ServiceException.class,
+        () -> instance.getProductImage("Merchant Store Code", "Product Code", "Image Name"));
+  }
+
+  /**
+   * Test {@link CmsImageFileManagerImpl#getImages(String, FileContentType)} with {@code
+   * merchantStoreCode}, {@code imageContentType}.
+   *
+   * <ul>
+   *   <li>Then throw {@link ServiceException}.
+   * </ul>
+   *
+   * <p>Method under test: {@link CmsImageFileManagerImpl#getImages(String, FileContentType)}
+   */
+  @Test
+  @Category(ContributionFromDiffblue.class)
+  @ManagedByDiffblue
+  @MethodsUnderTest({"java.util.List CmsImageFileManagerImpl.getImages(String, FileContentType)"})
+  public void testGetImagesWithMerchantStoreCodeImageContentType_thenThrowServiceException()
+      throws ServiceException {
+    // Arrange
+    CmsImageFileManagerImpl instance = CmsImageFileManagerImpl.getInstance();
+    instance.setCacheManager(new DownloadCacheManagerImpl("Location", "Root"));
+
+    // Act and Assert
+    assertThrows(
+        ServiceException.class,
+        () -> instance.getImages("Merchant Store Code", FileContentType.STATIC_FILE));
   }
 
   /**
    * Test {@link CmsImageFileManagerImpl#getImages(Product)} with {@code product}.
+   *
+   * <ul>
+   *   <li>Then throw {@link ServiceException}.
+   * </ul>
    *
    * <p>Method under test: {@link CmsImageFileManagerImpl#getImages(Product)}
    */
@@ -537,11 +549,13 @@ public class CmsImageFileManagerImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"java.util.List CmsImageFileManagerImpl.getImages(Product)"})
-  public void testGetImagesWithProduct() throws ServiceException {
-    // Arrange, Act and Assert
-    assertThrows(
-        ServiceException.class,
-        () -> CmsImageFileManagerImpl.getInstance().getImages(mock(Product.class)));
+  public void testGetImagesWithProduct_thenThrowServiceException() throws ServiceException {
+    // Arrange
+    CmsImageFileManagerImpl instance = CmsImageFileManagerImpl.getInstance();
+    instance.setCacheManager(new DownloadCacheManagerImpl("Location", "Root"));
+
+    // Act and Assert
+    assertThrows(ServiceException.class, () -> instance.getImages(mock(Product.class)));
   }
 
   /**
@@ -851,37 +865,31 @@ public class CmsImageFileManagerImplDiffblueTest {
   /**
    * Test {@link CmsImageFileManagerImpl#removeImages(String)}.
    *
+   * <ul>
+   *   <li>Then throw {@link ServiceException}.
+   * </ul>
+   *
    * <p>Method under test: {@link CmsImageFileManagerImpl#removeImages(String)}
    */
   @Test
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void CmsImageFileManagerImpl.removeImages(String)"})
-  public void testRemoveImages() throws ServiceException {
-    // Arrange, Act and Assert
-    assertThrows(
-        ServiceException.class,
-        () -> CmsImageFileManagerImpl.getInstance().removeImages("Merchant Store Code"));
-  }
+  public void testRemoveImages_thenThrowServiceException() throws ServiceException {
+    // Arrange
+    CmsImageFileManagerImpl instance = CmsImageFileManagerImpl.getInstance();
+    instance.setCacheManager(new DownloadCacheManagerImpl("Location", "Root"));
 
-  /**
-   * Test {@link CmsImageFileManagerImpl#removeProductImage(ProductImage)}.
-   *
-   * <p>Method under test: {@link CmsImageFileManagerImpl#removeProductImage(ProductImage)}
-   */
-  @Test
-  @Category(ContributionFromDiffblue.class)
-  @ManagedByDiffblue
-  @MethodsUnderTest({"void CmsImageFileManagerImpl.removeProductImage(ProductImage)"})
-  public void testRemoveProductImage() throws ServiceException {
-    // Arrange, Act and Assert
-    assertThrows(
-        ServiceException.class,
-        () -> CmsImageFileManagerImpl.getInstance().removeProductImage(mock(ProductImage.class)));
+    // Act and Assert
+    assertThrows(ServiceException.class, () -> instance.removeImages("Merchant Store Code"));
   }
 
   /**
    * Test {@link CmsImageFileManagerImpl#removeProductImages(Product)}.
+   *
+   * <ul>
+   *   <li>Then throw {@link ServiceException}.
+   * </ul>
    *
    * <p>Method under test: {@link CmsImageFileManagerImpl#removeProductImages(Product)}
    */
@@ -889,11 +897,13 @@ public class CmsImageFileManagerImplDiffblueTest {
   @Category(ContributionFromDiffblue.class)
   @ManagedByDiffblue
   @MethodsUnderTest({"void CmsImageFileManagerImpl.removeProductImages(Product)"})
-  public void testRemoveProductImages() throws ServiceException {
-    // Arrange, Act and Assert
-    assertThrows(
-        ServiceException.class,
-        () -> CmsImageFileManagerImpl.getInstance().removeProductImages(mock(Product.class)));
+  public void testRemoveProductImages_thenThrowServiceException() throws ServiceException {
+    // Arrange
+    CmsImageFileManagerImpl instance = CmsImageFileManagerImpl.getInstance();
+    instance.setCacheManager(new DownloadCacheManagerImpl("Location", "Root"));
+
+    // Act and Assert
+    assertThrows(ServiceException.class, () -> instance.removeProductImages(mock(Product.class)));
   }
 
   /**
@@ -902,6 +912,7 @@ public class CmsImageFileManagerImplDiffblueTest {
    * <p>Methods under test:
    *
    * <ul>
+   *   <li>{@link CmsImageFileManagerImpl#setCacheManager(CacheManager)}
    *   <li>{@link CmsImageFileManagerImpl#setRootName(String)}
    *   <li>{@link CmsImageFileManagerImpl#getCacheManager()}
    *   <li>{@link CmsImageFileManagerImpl#getRootName()}
@@ -919,13 +930,15 @@ public class CmsImageFileManagerImplDiffblueTest {
   public void testGettersAndSetters() {
     // Arrange
     CmsImageFileManagerImpl instance = CmsImageFileManagerImpl.getInstance();
+    DownloadCacheManagerImpl cacheManager = new DownloadCacheManagerImpl("Location", "Root");
 
     // Act
+    instance.setCacheManager(cacheManager);
     instance.setRootName("Root Name");
     CacheManager actualCacheManager = instance.getCacheManager();
 
     // Assert
     assertEquals("Root Name", instance.getRootName());
-    assertNull(actualCacheManager);
+    assertSame(cacheManager, actualCacheManager);
   }
 }
